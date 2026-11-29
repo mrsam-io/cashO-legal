@@ -73,7 +73,7 @@
 </head>
 <body>
 <header>
-  <a href="./"><img class="logo-light" id="logoL" src="assets/logo-light.webp" alt="Casho"><img class="logo-dark" id="logoD" src="assets/logo-dark.webp" alt="Casho"></a>
+  <a href="./"><img class="logo-light" id="logoL" src="assets/logo-light.webp" alt="Casho"><img class="logo-dark" id="logoD" src="assets/logo-dark.webp?v=2" alt="Casho"></a>
   <button id="lang" type="button">العربية</button>
 </header>
 <main>
@@ -106,7 +106,7 @@
   function applyLang() {
     var t = T[lang];
     document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    $("logoL").src = lang === "ar" ? "assets/logo-ar-light.webp" : "assets/logo-light.webp"; $("logoD").src = lang === "ar" ? "assets/logo-ar-dark.webp" : "assets/logo-dark.webp";
+    $("logoL").src = lang === "ar" ? "assets/logo-ar-light.webp" : "assets/logo-light.webp"; $("logoD").src = lang === "ar" ? "assets/logo-ar-dark.webp" : "assets/logo-dark.webp?v=2";
     $("lang").textContent = t.other; $("open").textContent = t.open; $("hint").textContent = t.hint; $("storeText").textContent = APP_STORE_URL ? t.store : t.soon;
     $("fTerms").textContent = t.terms; $("fPriv").textContent = t.priv; $("from").textContent = t.from; $("live").textContent = t.live;
     if (data) draw(); else if (!$("bad").hidden) $("badt").textContent = t.bad;
