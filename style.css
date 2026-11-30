@@ -4,16 +4,16 @@
 @media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth; } }
 html { scroll-padding-top:12px; }
 /* Casho brand kit: emerald, deep emerald, forest, ivory, cream, mint, gold */
-:root { --emerald:#188B67; --deep:#126C50; --forest:#122D24; --ivory:#F1E8D6; --gold:#BFA060;
-  --bg:var(--ivory); --card:#FFFDF8; --fg:#122D24; --mut:#5f6f66; --line:#e3d8c0; --link:#126C50; --head:#126C50; }
-@media (prefers-color-scheme: dark) { :root { --bg:#122D24; --card:#183A2F; --fg:#F5EEDD; --mut:#a9bdb3; --line:#27493c; --link:#48C5A2; --head:#FFEBC6; } }
+:root { --emerald:#ff6f7d; --deep:#6b35d4; --forest:#101014; --ivory:#ffffff; --gold:#ff6f7d;
+  --bg:var(--ivory); --card:#f6f6f8; --fg:#101014; --mut:#5b5b66; --line:#e4e4ea; --link:#6b35d4; --head:#101014; }
+@media (prefers-color-scheme: dark) { :root { --bg:#101014; --card:#1b1b21; --fg:#f5f5f7; --mut:#a7a7b4; --line:#2c2c34; --link:#a970ff; --head:#ffffff; } }
 * { box-sizing:border-box; }
 body { margin:0; padding:20px 16px 64px; background:var(--bg); color:var(--fg); font:16px/1.65 "Manrope","Tajawal",-apple-system,"Segoe UI",sans-serif; }
 [lang=ar] { font-family:"Tajawal","Manrope",-apple-system,"Segoe UI",sans-serif; }
 header.brand { max-width:760px; margin:0 auto 14px; padding:0 4px; }
 header.brand img { height:50px; width:auto; display:block; } header.brand .logo-dark { display:none; }
 @media (prefers-color-scheme: dark) { header.brand .logo-light { display:none; } header.brand .logo-dark { display:block; } }
-main { max-width:760px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:8px 28px 36px; box-shadow:0 10px 30px rgba(18,45,36,.10); }
+main { max-width:760px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:8px 28px 36px; box-shadow:0 10px 30px rgba(16,16,20,.10); }
 h1 { font-size:30px; margin:20px 0 4px; color:var(--head); } h2 { font-size:20px; margin:30px 0 6px; color:var(--head); }
 p, li { margin:8px 0; } ul { padding-inline-start:22px; } li::marker { color:var(--emerald); }
 a { color:var(--link); } .mut { color:var(--mut); font-size:14px; }
