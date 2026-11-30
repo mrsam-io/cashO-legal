@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Casho</title>
+<link rel="icon" href="assets/icon.png">
+<style>
+  :root { --bg:#ffffff; --fg:#101014; --card:#f6f6f8; --line:#e4e4ea; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#101014; --fg:#f5f5f7; --card:#1b1b21; --line:#2c2c34; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.6 -apple-system,"Segoe UI",Tahoma,sans-serif; display:flex; min-height:100vh; align-items:center; justify-content:center; padding:20px; }
+  main { max-width:420px; width:100%; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:28px 24px; text-align:center; }
+  img { width:72px; height:72px; border-radius:18px; }
+  h1 { font-size:22px; margin:14px 0 6px; } p { margin:8px 0; }
+</style>
+</head>
+<body>
+<!-- Tamara sends the buyer here after the payment page (?s=success|failure|cancel&o=<order>). The Casho app catches this address by itself and never loads this page;
+     it only shows if the payment page was opened outside the app. -->
+<main>
+  <img src="assets/icon.png" alt="Casho">
+  <h1 id="t">Return to Casho</h1>
+  <p id="m">You can close this page and go back to the Casho app. Your order status is in Orders.</p>
+  <p dir="rtl" id="a">يمكنك إغلاق هذه الصفحة والرجوع إلى تطبيق كاشو. حالة طلبك في «طلباتي».</p>
+</main>
+<script>
+  var s = new URLSearchParams(location.search).get("s");
+  if (s === "failure") document.getElementById("t").textContent = "The payment was not completed";
+  if (s === "cancel") document.getElementById("t").textContent = "The payment was cancelled";
+  if (s === "success") document.getElementById("t").textContent = "Thank you";
+</script>
+</body>
+</html>
