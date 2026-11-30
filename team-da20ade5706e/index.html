@@ -5,13 +5,13 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Casho Admin</title>
-<link rel="icon" href="https://appcasho.com/assets/icon.png?v=4"><meta name="theme-color" content="#101014">
+<link rel="icon" href="https://appcasho.com/assets/icon.png?v=5"><meta name="theme-color" content="#101014">
 <style>
   @font-face { font-family:"Manrope"; src:url(https://appcasho.com/assets/fonts/Manrope-Variable.ttf) format("truetype"); font-weight:200 800; font-display:swap; }
   @font-face { font-family:"Tajawal"; src:url(https://appcasho.com/assets/fonts/Tajawal-Regular.ttf) format("truetype"); font-weight:400; font-display:swap; }
   /* Casho brand kit */
-  :root { --emerald:#ff6f7d; --deep:#6b35d4; --forest:#101014; --gold:#ff6f7d; --bg:#ffffff; --fg:#101014; --mut:#5b5b66; --line:#e4e4ea; --card:#f6f6f8; --btn:#ff6f7d; --btnfg:#101014; --bad:#c62828; --ok:#1f7a4d; --head:#6b35d4; --bar:#ff6f7d; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#101014; --fg:#f5f5f7; --mut:#a7a7b4; --line:#2c2c34; --card:#1b1b21; --btn:#ff6f7d; --btnfg:#101014; --bad:#ef7b76; --ok:#34c38f; --head:#ffffff; --bar:#a970ff; } }
+  :root { --emerald:#28d17c; --deep:#1f57d6; --forest:#101014; --gold:#28d17c; --bg:#ffffff; --fg:#101014; --mut:#5b5b66; --line:#e4e4ea; --card:#f6f6f8; --btn:#28d17c; --btnfg:#101014; --bad:#c62828; --ok:#1f7a4d; --head:#1f57d6; --bar:#28d17c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#101014; --fg:#f5f5f7; --mut:#a7a7b4; --line:#2c2c34; --card:#1b1b21; --btn:#28d17c; --btnfg:#101014; --bad:#ef7b76; --ok:#34c38f; --head:#ffffff; --bar:#3478ff; } }
   * { box-sizing:border-box; }
   body { margin:0; padding:16px; background:var(--bg); color:var(--fg); font:15px/1.45 "Manrope","Tajawal",-apple-system,system-ui,sans-serif; max-width:1240px; margin-inline:auto; }
   header.brand { display:flex; align-items:center; gap:12px; padding:6px 0 14px; border-bottom:2px solid var(--gold); margin-bottom:12px; }
@@ -24,7 +24,7 @@
   #tabs { position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:8px; }
   #tabs .grp { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); font-weight:800; margin:14px 10px 4px; }
   #tabs button { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; text-align:left; border:0; background:transparent; padding:8px 10px; border-radius:10px; font-weight:600; }
-  #tabs button:hover { background:rgba(255,111,125,.12); } #tabs button.on { background:var(--deep); color:#fff; }
+  #tabs button:hover { background:rgba(40,209,124,.12); } #tabs button.on { background:var(--deep); color:#fff; }
   .pill { background:var(--bad); color:#fff; border-radius:999px; font-size:12px; line-height:20px; min-width:20px; padding:0 6px; text-align:center; font-weight:800; }
   #tabs button.on .pill { background:#fff; color:var(--deep); }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr)); gap:12px; margin:10px 0; }
@@ -40,7 +40,7 @@
   .mut { color:var(--mut); font-size:13px; } .bad { color:var(--bad); } .ok { color:var(--ok); }
   table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:break-word; } th { color:var(--head); }
   #msg { min-height:20px; margin:8px 0; }
-  a { color:var(--deep); } @media (prefers-color-scheme: dark) { a { color:var(--mint,#a970ff); } }
+  a { color:var(--deep); } @media (prefers-color-scheme: dark) { a { color:var(--mint,#3478ff); } }
   [hidden] { display:none !important; }
   /* a cleaner look: visible focus, soft hover, striped tables, calmer headings */
   button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline:2px solid var(--emerald); outline-offset:2px; }
@@ -55,7 +55,7 @@
   #bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
   #findWrap { position:relative; flex:1 1 260px; min-width:200px; } #findWrap input { width:100%; box-sizing:border-box; }
   #findRes { position:absolute; z-index:30; left:0; right:0; top:calc(100% + 4px); background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.25); overflow:hidden; }
-  #findRes button { display:block; width:100%; text-align:left; border:0; border-radius:0; background:transparent; padding:9px 12px; } #findRes button b { display:block; } #findRes button.sel, #findRes button:hover { background:rgba(255,111,125,.14); }
+  #findRes button { display:block; width:100%; text-align:left; border:0; border-radius:0; background:transparent; padding:9px 12px; } #findRes button b { display:block; } #findRes button.sel, #findRes button:hover { background:rgba(40,209,124,.14); }
   #refresh.spin { opacity:.6; }
   /* picture viewer: click a photo to zoom (wheel, +/-, drag, double-click, arrow keys) */
   .lb { position:fixed; inset:0; background:rgba(0,0,0,.93); z-index:100; display:flex; flex-direction:column; }
@@ -64,7 +64,7 @@
   .lbbar { display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap; padding:10px 12px; color:#fff; } .lbbar button { min-width:42px; }
   .thumbs { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; } .thumbs img { height:116px; width:auto; max-width:100%; border-radius:10px; border:1px solid var(--line); cursor:zoom-in; display:block; transition:transform .12s, box-shadow .12s; } .thumbs img:hover { transform:scale(1.03); box-shadow:0 6px 18px rgba(0,0,0,.3); }
   .claim { padding:16px; } .claim .head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; } .claim .amt { font-weight:800; font-size:18px; }
-  .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.02em; background:rgba(255,111,125,.16); color:var(--deep); } .badge.warn { background:rgba(214,140,0,.18); color:#a86400; } .badge.bad { background:rgba(198,40,40,.15); color:var(--bad); }
+  .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.02em; background:rgba(40,209,124,.16); color:var(--deep); } .badge.warn { background:rgba(214,140,0,.18); color:#a86400; } .badge.bad { background:rgba(198,40,40,.15); color:var(--bad); }
   @media (prefers-color-scheme: dark) { .badge { color:var(--ok); } .badge.warn { color:#f0b44c; } }
   .claim .box { border:1px solid var(--line); border-radius:12px; padding:10px 12px; } .claim .box h4 { margin:0 0 4px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); }
   .claim details { margin-top:10px; } .claim summary { cursor:pointer; font-weight:700; }
@@ -73,7 +73,7 @@
   html { scroll-padding-top:70px; } body { max-width:1320px; font-variant-numeric:tabular-nums; }
   th { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); font-weight:800; white-space:nowrap; }
   table { border-collapse:separate; border-spacing:0; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
-  tr:last-child td { border-bottom:0; } tr:hover td { background:rgba(255,111,125,.09); } th { background:rgba(255,111,125,.14); }
+  tr:last-child td { border-bottom:0; } tr:hover td { background:rgba(40,209,124,.09); } th { background:rgba(40,209,124,.14); }
   #tabs { box-shadow:0 4px 14px rgba(16,16,20,.07); } #tabs button { transition:background .15s; } #tabs button.on { box-shadow:inset 3px 0 0 var(--gold); font-weight:800; }
   #tabs .grp { color:var(--gold); } #q { width:100%; max-width:620px; } #count { margin:4px 0; min-height:18px; }
   #stamp { margin-inline-start:4px; } #msg { padding:2px 0; } .card h3:first-child, .card h4:first-child { margin-top:0; }
@@ -103,7 +103,7 @@
 </style>
 </head>
 <body>
-<header class="brand"><img class="logo-light" src="https://appcasho.com/assets/logo-light.png?v=4" alt="Casho"><img class="logo-dark" src="https://appcasho.com/assets/logo-dark.png?v=4" alt="Casho"><span>Admin</span><button id="guideBtn" class="primary" style="margin-inline-start:auto" hidden>Guide</button></header>
+<header class="brand"><img class="logo-light" src="https://appcasho.com/assets/logo-light.png?v=5" alt="Casho"><img class="logo-dark" src="https://appcasho.com/assets/logo-dark.png?v=5" alt="Casho"><span>Admin</span><button id="guideBtn" class="primary" style="margin-inline-start:auto" hidden>Guide</button></header>
 <div class="row" id="loginRow">
   <input id="secret" type="password" placeholder="Admin secret" autocomplete="off" size="36">
   <button class="primary" id="go">Open</button>
