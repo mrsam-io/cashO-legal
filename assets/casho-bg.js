@@ -5,7 +5,7 @@
   var c = document.getElementById("bg"); if (!c || !c.getContext) return;
   function start() {
     var x = c.getContext("2d"), cs = getComputedStyle(document.documentElement);
-    var mint = cs.getPropertyValue("--mint").trim() || "#48C5A2", gold = cs.getPropertyValue("--gold").trim() || "#BFA060";
+    var mint = cs.getPropertyValue("--mint").trim() || "#a970ff", gold = cs.getPropertyValue("--gold").trim() || "#ff6f7d";
     var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     var weak = (navigator.hardwareConcurrency || 8) <= 4;
     var W = 0, H = 0, sparks = [], last = 0;
