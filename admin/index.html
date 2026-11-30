@@ -500,21 +500,21 @@ const TABS = {
         el("button", { class: "danger", onclick: () => confirm(f.live_status === "live" ? "End this live now? The stream stops." : "Mark it as handled? The live already ended.") && act("admin", { action: "live_flag_decide", id: f.id, decision: "end" }, "Done: live ended") }, f.live_status === "live" ? "End the live" : "Handled"))));
     v.append(el("h3", {}, "Flagged photos"));
     const { photos } = await call("admin", { action: "flagged_photos" });
-    v.append(el("p", { class: "mut" }, "Every listing photo is checked automatically. These looked unsafe to the check (nudity, violence, drugs, alcohol...). Some are fine (for example swimwear or a bottle): press Looks fine. If the photo breaks the rules, remove only that photo (the listing stays, the seller adds another). If too few photos would be left, or the whole listing is the problem, remove the listing."));
+    v.append(el("p", { class: "mut" }, "Every listing photo and every picture sent in a private chat is checked automatically. These looked unsafe to the check (nudity, violence, drugs, alcohol...). Some are fine (for example swimwear or a bottle): press Looks fine. If the photo breaks the rules, remove only that photo (the listing stays, the seller adds another). If too few photos would be left, or the whole listing is the problem, remove the listing."));
     if (!photos.length) v.append(el("p", {}, "No flagged photos."));
-    const kindName = { product: "item", vehicle: "vehicle", property: "property" };
+    const kindName = { product: "item", vehicle: "vehicle", property: "property", chat: "chat picture" };
     for (const p of photos) {
       const live = p.kind === "product" ? p.listing_state === "active" : p.listing_state === "live";
       const done = async () => { await call("admin", { action: "photo_flag", id: p.id, decision: "removed" }); await show(tab); };
       v.append(el("div", { class: "card" },
         el("img", { src: p.photo_url, style: "width:180px;height:180px;object-fit:cover;border-radius:8px;display:block;margin:8px 0" }),
         el("b", {}, `${kindName[p.kind]}: ${p.title}`),
-        el("div", { class: "mut" }, `${p.seller} (@${p.username}) · ${p.listing_state} · checked ${when(p.checked_at)}`),
+        el("div", { class: "mut" }, p.kind === "chat" ? `sent by ${p.seller} (@${p.username}) · checked ${when(p.checked_at)}` : `${p.seller} (@${p.username}) · ${p.listing_state} · checked ${when(p.checked_at)}`),
         el("div", {}, (p.labels || []).map((l) => `${l.parent ? l.parent + " > " : ""}${l.name} ${l.confidence}%`).join(" · ")),
         el("div", { class: "row" },
           el("button", { onclick: () => act("admin", { action: "photo_flag", id: p.id, decision: "cleared" }, "Photo marked as fine") }, "Looks fine"),
-          el("button", { class: "danger", onclick: () => confirm("Remove only this photo? The listing stays and the seller is emailed to add another.") && act("admin", { action: "photo_remove", id: p.id }, "Photo removed, seller emailed") }, "Remove this photo"),
-          live ? el("button", { class: "danger", onclick: async () => {
+          el("button", { class: "danger", onclick: () => confirm(p.kind === "chat" ? "Remove this picture from the chat? The message stays, the picture is deleted and the sender is emailed." : "Remove only this photo? The listing stays and the seller is emailed to add another.") && act("admin", { action: "photo_remove", id: p.id }, p.kind === "chat" ? "Picture removed, sender emailed" : "Photo removed, seller emailed") }, p.kind === "chat" ? "Remove this picture" : "Remove this photo"),
+          p.kind === "chat" ? el("button", { class: "danger", onclick: () => confirm(`BAN ${p.seller}? They cannot sign in at all.`) && act("admin", { action: "ban_user", user_id: p.seller_id, banned: true }, "Account banned") }, "Ban the sender") : live ? el("button", { class: "danger", onclick: async () => {
             if (p.kind === "product") { if (!confirm("Remove this item? Paid orders that are not shipped yet are refunded. The seller is emailed.")) return; if (await removeProductFlow({ product_id: p.listing_id, reason: "offensive", strike: false })) await done(); return; }
             const why = prompt("Reason for the seller (they get it by email). The listing fee is kept."); if (!why || !why.trim()) return;
             try { await call("admin", { action: p.kind === "vehicle" ? "vehicle_takedown" : "property_takedown", id: p.listing_id, reason: why.trim(), strike: false }); say("Listing taken down, seller emailed", "ok"); await done(); } catch (e) { say(e.message, "bad"); }
