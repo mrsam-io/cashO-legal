@@ -22,6 +22,8 @@
  .chat{height:58vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
  .msg{background:#14141a;border-radius:10px;padding:6px 10px;word-break:break-word} .msg.seller{border-left:3px solid #f1c40f} .msg.sale{background:#16306b;font-weight:600}
  .msg .who{color:var(--mut);font-size:12px} .msg .acts{float:right;display:flex;gap:6px}
+ .msg{display:flex;gap:10px;align-items:flex-start} .msg .body{flex:1;min-width:0} .msg.note{background:none;padding:2px 4px;color:var(--mut);font-size:12px}
+ .msg .av{width:32px;height:32px;flex:0 0 32px;border-radius:50%;object-fit:cover;background:#3a3a44} .msg .av.ph{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px;font-weight:700}
  .pinned{background:#3a3412;border-radius:10px;padding:6px 10px;margin-bottom:8px;display:flex;gap:8px;align-items:center}
  .prod{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;border:1px solid var(--line);margin-bottom:8px}.prod.on{border-color:#f1c40f;background:#2a2a14}
  .prod img{width:48px;height:48px;object-fit:cover;border-radius:8px;background:#000} .prod .t{flex:1;min-width:0} .prod .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -263,20 +265,34 @@ function enterRoom() {
   window.onbeforeunload = (e) => { e.preventDefault(); e.returnValue = ""; };
 }
 const chatBox = () => $("chat");
+const MEDIA = "https://d352xpzo3kf3re.cloudfront.net";   /* the same picture address the app uses (avatars/<path>) */
+function avatarOf(m) {
+  const ph = () => el("div", ((m.sender_name || "?").trim()[0] || "?").toUpperCase(), "av ph");
+  if (!m.sender_avatar) return ph();
+  const i = el("img", null, "av"); i.alt = ""; i.loading = "lazy"; i.src = MEDIA + "/avatars/" + m.sender_avatar;
+  i.onerror = () => i.replaceWith(ph());   /* a picture that does not load becomes the letter circle */
+  return i;
+}
 function addMsg(m) {
   const d = el("div", null, "msg" + (m.is_seller ? " seller" : "") + (m.kind === "sale" ? " sale" : ""));
+  if (m.kind !== "sale") d.append(avatarOf(m));   /* the sender's round picture, like in the app */
+  const b = el("div", null, "body"); d.append(b);
   if (m.user_id && m.user_id !== me.id && m.kind !== "sale") {
     const a = el("span", null, "acts"); const mu = el("button", "Mute", "small"), pn = el("button", "Pin", "small");
     mu.onclick = async () => { const { error } = await sb.from("live_mutes").insert({ live_id: live.id, user_id: m.user_id }); if (error) liveErr(error.message); else mu.textContent = "Muted"; };
     pn.onclick = () => pinComment(m.body, m.sender_name);
-    a.append(pn, mu); d.append(a);
+    a.append(pn, mu); b.append(a);
   }
-  if (m.kind !== "sale") d.append(el("div", m.sender_name || "", "who"));
-  d.append(el("div", m.body)); const box = chatBox(); const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 30; box.append(d); if (atEnd) box.scrollTop = box.scrollHeight;
+  if (m.kind !== "sale") b.append(el("div", m.sender_name || "", "who"));
+  b.append(el("div", m.body));
+  const box = chatBox(); const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 30; box.append(d);
+  while (box.children.length > 101) box.children[1].remove();   /* the newest 100 lines stay; child 0 is the grey first line */
+  if (atEnd) box.scrollTop = box.scrollHeight;   /* scrolled up to read older lines: the chat stays where you are */
 }
 function liveErr(t) { $("liveErr").textContent = t || ""; }
 async function loadChat() {
-  const { data } = await sb.from("live_messages").select("*").eq("live_id", live.id).order("id", { ascending: false }).limit(30);
+  chatBox().replaceChildren(el("div", "This LIVE is monitored to make sure it follows our Community Guidelines.", "msg note"));   /* the first line of every live chat, as in the app */
+  const { data } = await sb.from("live_messages").select("*").eq("live_id", live.id).order("id", { ascending: false }).limit(60);
   (data || []).reverse().forEach(addMsg);
 }
 async function pinComment(body, name) {
