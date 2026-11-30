@@ -16,7 +16,7 @@
       sparks.length = n;
     }
     function spark(anywhere) {
-      return { x: Math.random() * W, y: anywhere ? Math.random() * H : H + 10, s: 3 + Math.random() * 5.5, vy: .14 + Math.random() * .32, sway: Math.random() * 6.28, sp: .004 + Math.random() * .01, a: .3 + Math.random() * .5, g: Math.random() < .72 };
+      return { x: Math.random() * W, y: anywhere ? Math.random() * H : H + 10, s: 3 + Math.random() * 5.5, vy: .14 + Math.random() * .32, sway: Math.random() * 6.28, sp: .004 + Math.random() * .01, a: .14 + Math.random() * .26, g: Math.random() < .72 };
     }
     function diamond(px, py, s, filled) { x.beginPath(); x.moveTo(px, py - s); x.lineTo(px + s, py); x.lineTo(px, py + s); x.lineTo(px - s, py); x.closePath(); if (filled) x.fill(); else x.stroke(); }
     function draw(dt) {
