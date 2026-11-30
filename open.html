@@ -9,9 +9,9 @@
 <meta property="og:site_name" content="Casho · كاشو">
 <meta property="og:title" content="Casho · كاشو">
 <meta property="og:description" content="Shop live from sellers in Saudi Arabia. Watch, bid and buy on Casho.">
-<meta property="og:image" content="https://appcasho.com/assets/og.png">
+<meta property="og:image" content="https://appcasho.com/assets/og.png?v=4">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#122D24">
+<meta name="theme-color" content="#101014">
 <link rel="icon" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/icon.png">
 <style>
@@ -21,12 +21,12 @@
 
   /* Casho brand kit v1: emerald, deep emerald, forest, ivory, cream, mint, gold */
   :root {
-    --emerald:#188B67; --deep:#126C50; --forest:#122D24; --ivory:#F1E8D6; --cream:#FFEBC6; --mint:#48C5A2; --gold:#BFA060;
-    --bg:var(--ivory); --card:#FFFDF8; --fg:#122D24; --mut:#5f6f66; --line:#e3d8c0; --price:var(--deep); --btn:var(--emerald); --btnfg:#fff;
+    --emerald:#ff6f7d; --deep:#6b35d4; --forest:#101014; --ivory:#ffffff; --cream:#ffffff; --mint:#a970ff; --gold:#ff6f7d;
+    --bg:var(--ivory); --card:#f6f6f8; --fg:#101014; --mut:#5b5b66; --line:#e4e4ea; --price:var(--deep); --btn:var(--emerald); --btnfg:#101014;
     --font: "Manrope","Tajawal",-apple-system,"Segoe UI",sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:var(--forest); --card:#183A2F; --fg:#F5EEDD; --mut:#a9bdb3; --line:#27493c; --price:var(--cream); --btn:var(--emerald); }
+    :root { --bg:var(--forest); --card:#1b1b21; --fg:#f5f5f7; --mut:#a7a7b4; --line:#2c2c34; --price:var(--cream); --btn:var(--emerald); }
   }
   * { box-sizing:border-box; }
   html[lang=ar] { --font: "Tajawal","Manrope",-apple-system,"Segoe UI",sans-serif; }
@@ -36,7 +36,7 @@
   .logo-dark { display:none; } @media (prefers-color-scheme: dark) { .logo-light { display:none; } .logo-dark { display:block; } }
   #lang { background:none; border:1px solid var(--line); color:var(--fg); font:600 14px var(--font); padding:6px 14px; border-radius:999px; cursor:pointer; }
   main { flex:1; width:100%; max-width:560px; margin:0 auto; padding:4px 20px 28px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:22px; overflow:hidden; box-shadow:0 10px 30px rgba(18,45,36,.12); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:22px; overflow:hidden; box-shadow:0 10px 30px rgba(16,16,20,.12); }
   #pic { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:var(--line); }
   .body { padding:18px 20px 20px; }
   .chip { display:inline-block; background:var(--forest); color:var(--cream); font-weight:700; font-size:12px; letter-spacing:.04em; text-transform:uppercase; padding:4px 12px; border-radius:999px; border:1px solid var(--gold); }
@@ -48,7 +48,7 @@
   .brandcard h1 { margin-top:16px; }
   .actions { display:grid; gap:12px; margin-top:20px; }
   .btn { display:flex; align-items:center; justify-content:center; gap:10px; min-height:54px; border-radius:16px; font:800 17px var(--font); text-decoration:none; text-align:center; padding:0 18px; }
-  .btn.primary { background:var(--btn); color:var(--btnfg); box-shadow:0 6px 16px rgba(24,139,103,.35); }
+  .btn.primary { background:var(--btn); color:var(--btnfg); box-shadow:0 6px 16px rgba(255,111,125,.35); }
   .btn.second { background:transparent; color:var(--fg); border:1.5px solid var(--gold); }
   .btn.second img { width:26px; height:26px; border-radius:7px; }
   .btn[aria-disabled=true] { opacity:.75; cursor:default; }
@@ -62,7 +62,7 @@
 </head>
 <body>
 <header>
-  <a href="./"><img class="logo-light" id="logoL" src="assets/logo-light.webp?v=3" alt="Casho"><img class="logo-dark" id="logoD" src="assets/logo-dark.webp?v=3" alt="Casho"></a>
+  <a href="./"><img class="logo-light" id="logoL" src="assets/logo-light.webp?v=4" alt="Casho"><img class="logo-dark" id="logoD" src="assets/logo-dark.webp?v=4" alt="Casho"></a>
   <button id="lang" type="button">العربية</button>
 </header>
 <main>
@@ -114,8 +114,8 @@
   function applyLang() {
     var t = T[lang];
     document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    $("logoL").src = lang === "ar" ? "assets/logo-ar-light.webp?v=3" : "assets/logo-light.webp?v=3";
-    $("logoD").src = lang === "ar" ? "assets/logo-ar-dark.webp?v=3" : "assets/logo-dark.webp?v=3";
+    $("logoL").src = lang === "ar" ? "assets/logo-ar-light.webp?v=4" : "assets/logo-light.webp?v=4";
+    $("logoD").src = lang === "ar" ? "assets/logo-ar-dark.webp?v=4" : "assets/logo-dark.webp?v=4";
     $("lang").textContent = t.other; $("open").textContent = t.open; $("hint").textContent = t.hint;
     $("storeText").textContent = APP_STORE_URL ? t.store : t.soon;
     $("fTerms").textContent = t.terms; $("fPriv").textContent = t.priv; $("from").textContent = t.from;
