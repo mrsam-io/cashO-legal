@@ -870,6 +870,89 @@ const TABS = {
         el("div", { class: "row" }, inp, el("button", { onclick: () => act("admin", { action: "fees_set", key: f.key, value: Number(inp.value) }, "Saved") }, "Save"))));
     }
   },
+  async Games(v) {   // 253: spin wheels, spin rules and quests, owner only
+    const r = await call("admin", { action: "games_overview" }), S = r.settings || {}, on = S.games_enabled === 1;
+    const KINDS = [["", "All products"], ["electronics", "Electronics"], ["watches", "Watches"], ["accessories", "Accessories"], ["handmade", "Handmade"], ["other", "Other"], ["custom", "Custom-made"]];
+    const kindName = (a) => !a || !a.length ? "all products" : a.map((x) => (KINDS.find((k) => k[0] === x) || [0, x])[1]).join(", ");
+    const loc = (iso) => { if (!iso) return ""; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+    const save = (type, id, fields, msg) => act("admin", { action: "games_save", type, id, fields }, msg || "Saved");
+    const del = (type, id, what) => confirm(`Delete ${what}? This cannot be undone.`) && act("admin", { action: "games_delete", type, id }, "Deleted");
+    // a small form: spec = [{k, label, t: text|num|sar|date|check|sel|scope, opts, help}], init = current values; onSave(fields)
+    const form = (title, spec, init, onSave, btn) => {
+      const get = {}, rows = spec.map((f) => {
+        const cur = init[f.k]; let inp;
+        if (f.t === "check") { inp = el("input", { type: "checkbox" }); inp.checked = cur === undefined ? true : !!cur; get[f.k] = () => inp.checked; }
+        else if (f.t === "sel") { inp = el("select", {}, ...f.opts.map((o) => el("option", { value: o[0] }, o[1]))); inp.value = cur ?? f.opts[0][0]; get[f.k] = () => inp.value; }
+        else if (f.t === "scope") { const boxes = KINDS.slice(1).map((k) => { const c = el("input", { type: "checkbox" }); c.checked = (cur || []).includes(k[0]); return [k, c]; }); inp = el("span", {}, el("span", { class: "mut" }, "None ticked = all products. "), ...boxes.map(([k, c]) => el("label", { style: "margin-right:10px" }, c, " " + k[1]))); get[f.k] = () => boxes.filter(([, c]) => c.checked).map(([k]) => k[0]); }
+        else if (f.t === "date") { inp = el("input", { type: "datetime-local", value: loc(cur) }); get[f.k] = () => inp.value ? new Date(inp.value).toISOString() : null; }
+        else if (f.t === "num" || f.t === "sar") { inp = el("input", { type: "number", min: 0, step: f.t === "sar" ? "0.5" : "1", style: "width:110px", value: cur === null || cur === undefined ? "" : f.t === "sar" ? cur / 100 : cur }); get[f.k] = () => inp.value === "" ? (f.nullable ? null : 0) : f.t === "sar" ? Math.round(Number(inp.value) * 100) : Number(inp.value); }
+        else { inp = el("input", { type: "text", value: cur ?? "", style: "width:260px", dir: "auto" }); get[f.k] = () => inp.value; }
+        return el("div", { class: "row", style: "margin:4px 0" }, el("span", { style: "min-width:190px" }, f.label), inp, f.help ? el("span", { class: "mut" }, f.help) : null);
+      });
+      return el("div", { class: "card" }, el("b", {}, title), ...rows, el("div", { class: "row" }, el("button", { class: "primary", onclick: () => { const o = {}; for (const f of spec) o[f.k] = get[f.k](); onSave(o); } }, btn || "Save")));
+    };
+    const wheelOpts = r.wheels.map((w) => [w.id, w.title_en]);
+    v.append(el("div", { class: "card" }, el("b", {}, "How games work"),
+      el("div", {}, "You make a WHEEL with prizes (cashback in riyals, or nothing) and RULES that hand out spins: after a purchase, to new people, or to everybody during an event (Ramadan, Eid ...). You also make QUESTS (buy 3 items, sell 1 item ...) with a reward. Prizes are credits the buyer uses at checkout; Casho pays them."),
+      el("div", { class: "mut" }, "Your limits protect the money: a budget for all games per month, a cap per person per month, a stock per prize and a budget per quest. When a limit is reached the wheel simply lands on a no-money slice.")));
+    const num = (label, name, val, help) => { const i = el("input", { type: "number", min: 0, value: val, style: "width:110px" }); return el("div", { class: "row", style: "margin:4px 0" }, el("span", { style: "min-width:230px" }, label), i, el("button", { onclick: () => act("admin", { action: "games_setting", name, value: Number(i.value) }, "Saved") }, "Save"), help ? el("span", { class: "mut" }, help) : null); };
+    const left = Math.max(0, (S.games_month_budget_halalas ?? 100000) - r.month_spent);
+    v.append(el("div", { class: "card" }, el("b", {}, `Games: ${on ? "ON" : "OFF"}`), el("div", { class: "mut" }, "OFF = nobody gets spins or can claim quests, and the Rewards screen is hidden in the app."),
+      el("button", { class: on ? "danger" : "", onclick: () => act("admin", { action: "games_setting", name: "enabled", value: on ? 0 : 1 }, "Saved") }, on ? "Turn OFF" : "Turn ON"),
+      el("h4", {}, `This month: ${sar(r.month_spent)} given, ${sar(left)} left of the budget`),
+      num("Monthly budget for all games (SAR)", "budget", (S.games_month_budget_halalas ?? 100000) / 100), num("Most one person can win per month (SAR)", "user_cap", (S.games_user_month_cap_halalas ?? 5000) / 100),
+      num("Days a prize credit stays valid", "credit_days", S.games_credit_days ?? 30), num("A person counts as new for (days)", "new_user_days", S.games_new_user_days ?? 14)));
+
+    v.append(el("h3", {}, "Wheels"));
+    for (const w of r.wheels) {
+      const total = w.prizes.reduce((a, p) => a + p.weight, 0) || 1, cost = w.prizes.reduce((a, p) => a + p.weight * p.amount_halalas, 0) / total;
+      const spec = [{ k: "label_en", label: "Prize name (English)" }, { k: "label_ar", label: "Prize name (Arabic)" }, { k: "amount_halalas", label: "Cashback (SAR, 0 = nothing)", t: "sar" }, { k: "weight", label: "Weight (bigger = more often)", t: "num" }, { k: "stock", label: "Stock (empty = unlimited)", t: "num", nullable: true }, { k: "sort", label: "Position on the wheel", t: "num" }];
+      v.append(el("div", { class: "card" }, el("b", {}, `${w.title_en}${w.title_ar ? " · " + w.title_ar : ""} ${w.active ? "" : "(paused)"}`),
+        el("div", { class: "mut" }, `Average cost of one spin: ${sar(cost)} · spins given ${w.stats.given}, used ${w.stats.used}, paid out ${sar(w.stats.paid)}`),
+        el("table", {}, el("tr", {}, ...["Prize", "Cashback", "Chance", "Stock", "Won", ""].map((h) => el("th", {}, h))),
+          ...w.prizes.map((p) => el("tr", {}, el("td", { dir: "auto" }, p.label_en + (p.label_ar ? " · " + p.label_ar : "")), el("td", {}, p.amount_halalas ? sar(p.amount_halalas) : "nothing"), el("td", {}, (100 * p.weight / total).toFixed(1) + "%"), el("td", {}, p.stock === null ? "unlimited" : p.stock - p.won + " left"), el("td", {}, p.won),
+            el("td", {}, el("button", { onclick: () => { document.getElementById("gedit").replaceChildren(form("Edit prize", spec, p, (f) => save("prize", p.id, f))); document.getElementById("gedit").scrollIntoView(); } }, "Edit"), el("button", { class: "danger", onclick: () => del("prize", p.id, `the prize "${p.label_en}"`) }, "Delete"))))),
+        el("div", { class: "row" },
+          el("button", { onclick: () => { document.getElementById("gedit").replaceChildren(form(`Add a prize to ${w.title_en}`, spec, { weight: 10, sort: w.prizes.length + 1 }, (f) => save("prize", null, { ...f, wheel_id: w.id }, "Prize added"))); document.getElementById("gedit").scrollIntoView(); } }, "Add a prize"),
+          el("button", { onclick: () => { document.getElementById("gedit").replaceChildren(form("Edit wheel", [{ k: "title_en", label: "Name (English)" }, { k: "title_ar", label: "Name (Arabic)" }, { k: "active", label: "Active", t: "check" }], w, (f) => save("wheel", w.id, f))); document.getElementById("gedit").scrollIntoView(); } }, "Rename / pause"),
+          el("button", { class: "danger", onclick: () => del("wheel", w.id, `the wheel "${w.title_en}" with its prizes and rules`) }, "Delete wheel")),
+        w.prizes.length < 2 ? el("div", { class: "bad" }, "A wheel needs at least 2 prizes (add a 'Try again' with cashback 0).") : null));
+    }
+    v.append(el("button", { class: "primary", onclick: () => { document.getElementById("gedit").replaceChildren(form("New wheel", [{ k: "title_en", label: "Name (English)" }, { k: "title_ar", label: "Name (Arabic)" }], {}, (f) => save("wheel", null, f, "Wheel created. Now add its prizes."))); document.getElementById("gedit").scrollIntoView(); } }, "New wheel"));
+
+    v.append(el("h3", {}, "Spin rules: who gets spins"));
+    const rspec = [{ k: "title", label: "Name (for you), e.g. Ramadan spins" }, { k: "wheel_id", label: "Wheel", t: "sel", opts: wheelOpts.length ? wheelOpts : [["", "(make a wheel first)"]] },
+      { k: "kind", label: "Who gets them", t: "sel", opts: [["purchase", "After every purchase"], ["new_user", "A new person (once)"], ["everyone", "Everybody, once (an event)"]] }, { k: "spins", label: "Spins each time", t: "num" },
+      { k: "min_item_halalas", label: "Purchase at least (SAR)", t: "sar", help: "only for purchases" }, { k: "scope", label: "Products that count", t: "scope", help: "only for purchases" },
+      { k: "starts_at", label: "Starts", t: "date" }, { k: "ends_at", label: "Ends (empty = no end)", t: "date" }, { k: "expires_days", label: "Spin valid for (days)", t: "num" }, { k: "max_per_user", label: "Most spins per person (empty = no limit)", t: "num", nullable: true }, { k: "active", label: "Active", t: "check" }];
+    if (!r.rules.length) v.append(el("p", { class: "mut" }, "No rules yet: nobody gets spins until you make one."));
+    for (const x of r.rules) {
+      const w = r.wheels.find((y) => y.id === x.wheel_id), tot = w ? w.prizes.reduce((a, p) => a + p.weight, 0) || 1 : 1, cost = w ? w.prizes.reduce((a, p) => a + p.weight * p.amount_halalas, 0) / tot : 0;
+      v.append(el("div", { class: "card" }, el("b", {}, `${x.title || "(no name)"} ${x.active ? "" : "(paused)"}`),
+        el("div", { class: "mut" }, `${x.kind === "purchase" ? "After a purchase of at least " + sar(x.min_item_halalas) + " (" + kindName(x.scope) + ")" : x.kind === "new_user" ? "A new person, once" : "Everybody, once"} · ${x.spins} spin(s) of "${w ? w.title_en : "?"}" · ${when(x.starts_at)} → ${x.ends_at ? when(x.ends_at) : "no end"} · valid ${x.expires_days} days`),
+        el("div", { class: "mut" }, `Cost for Casho: about ${sar(cost * x.spins)} per ${x.kind === "purchase" ? "purchase" : "person"} if every spin is used`),
+        el("div", { class: "row" }, el("button", { onclick: () => { document.getElementById("gedit").replaceChildren(form("Edit rule", rspec, x, (f) => save("rule", x.id, f))); document.getElementById("gedit").scrollIntoView(); } }, "Edit"), el("button", { class: "danger", onclick: () => del("rule", x.id, "this rule") }, "Delete"))));
+    }
+    v.append(el("button", { class: "primary", disabled: !wheelOpts.length, onclick: () => { document.getElementById("gedit").replaceChildren(form("New spin rule", rspec, { kind: "purchase", spins: 1, expires_days: 14, starts_at: new Date().toISOString(), wheel_id: wheelOpts[0][0], min_item_halalas: 2500 }, (f) => save("rule", null, f, "Rule created"))); document.getElementById("gedit").scrollIntoView(); } }, "New spin rule"));
+
+    v.append(el("h3", {}, "Quests"));
+    const qspec = [{ k: "title_en", label: "Title (English)" }, { k: "title_ar", label: "Title (Arabic)" }, { k: "desc_en", label: "Short text (English)" }, { k: "desc_ar", label: "Short text (Arabic)" },
+      { k: "kind", label: "What the person does", t: "sel", opts: [["buy_count", "Buys N items"], ["buy_spend", "Spends N riyals buying"], ["sell_count", "Sells N items"]] }, { k: "target", label: "N (items; for 'spends' use halalas: 50000 = 500 SAR)", t: "num" },
+      { k: "min_item_halalas", label: "Each item at least (SAR)", t: "sar" }, { k: "scope", label: "Products that count", t: "scope" },
+      { k: "reward_halalas", label: "Reward: cashback (SAR)", t: "sar" }, { k: "reward_spins", label: "Reward: free spins", t: "num" }, { k: "wheel_id", label: "Wheel for the spins", t: "sel", opts: [["", "(none)"], ...wheelOpts] },
+      { k: "starts_at", label: "Starts", t: "date" }, { k: "ends_at", label: "Ends", t: "date" }, { k: "budget_halalas", label: "Most Casho pays in total (SAR, empty = no limit)", t: "sar", nullable: true }, { k: "max_claims", label: "Most winners (empty = no limit)", t: "num", nullable: true }, { k: "active", label: "Active", t: "check" }];
+    const qfix = (f) => ({ ...f, wheel_id: f.wheel_id || null });
+    if (!r.quests.length) v.append(el("p", { class: "mut" }, "No quests yet."));
+    for (const x of r.quests) {
+      v.append(el("div", { class: "card" }, el("b", { dir: "auto" }, `${x.title_en}${x.title_ar ? " · " + x.title_ar : ""} ${x.active ? "" : "(paused)"}`),
+        el("div", { class: "mut" }, `${x.kind === "buy_count" ? "Buy " + x.target + " item(s)" : x.kind === "sell_count" ? "Sell " + x.target + " item(s)" : "Spend " + sar(x.target)} (${kindName(x.scope)}, each at least ${sar(x.min_item_halalas)}) → ${x.reward_halalas ? sar(x.reward_halalas) : ""}${x.reward_halalas && x.reward_spins ? " + " : ""}${x.reward_spins ? x.reward_spins + " spin(s)" : ""}`),
+        el("div", { class: "mut" }, `${when(x.starts_at)} → ${when(x.ends_at)} · claimed by ${x.claims.n}${x.max_claims ? " of " + x.max_claims : ""} · paid ${sar(x.claims.paid)}${x.budget_halalas ? " of " + sar(x.budget_halalas) : ""}`),
+        el("div", { class: "row" }, el("button", { onclick: () => { document.getElementById("gedit").replaceChildren(form("Edit quest", qspec, x, (f) => save("quest", x.id, qfix(f)))); document.getElementById("gedit").scrollIntoView(); } }, "Edit"), el("button", { class: "danger", onclick: () => del("quest", x.id, "this quest") }, "Delete"))));
+    }
+    const nextWeek = new Date(Date.now() + 7 * 864e5).toISOString();
+    v.append(el("button", { class: "primary", onclick: () => { document.getElementById("gedit").replaceChildren(form("New quest", qspec, { kind: "buy_count", target: 3, reward_halalas: 500, starts_at: new Date().toISOString(), ends_at: nextWeek }, (f) => save("quest", null, qfix(f), "Quest created"))); document.getElementById("gedit").scrollIntoView(); } }, "New quest"));
+    v.append(el("div", { id: "gedit", style: "margin-top:16px" }));
+  },
   async Services(v) {
     const r = await call("admin", { action: "services", status: "all" }), S = r.settings || {};
     const on = (k) => S[k] === 1;
@@ -1251,6 +1334,7 @@ const FIND = [
   ["Auctions", "auctions bids bidders withdrawn strikes strike cancel auction"],
   ["Vehicles", "vehicles cars motorbikes listings"],
   ["Properties", "properties real estate houses apartments listings"],
+  ["Games", "games spin wheel quests prizes cashback ramadan eid rewards"],
   ["Fees", "fees commission rates prices listing fee percent"],
   ["Services", "services providers photographer plumber tutor listings"],
   ["Ads", "ads advertising banners campaigns"],
@@ -1352,12 +1436,12 @@ $("code").addEventListener("keydown", (e) => { if (e.key === "Enter") $("codeGo"
 async function enter(me) {
   // a helper (a friend) only gets the tabs they are allowed to use; the server checks it again on every call
   isOwner = !!me.owner;
-  const GROUPS = [["Money", ["Dashboard", "Money", "Fees", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Ads", "Promotions", "Live video"]],
+  const GROUPS = [["Money", ["Dashboard", "Money", "Fees", "Games", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Ads", "Promotions", "Live video"]],
     ["People", ["Sellers", "Badges", "Banned", "Email users", "Team"]], ["Safety and support", ["Reports", "Photos", "Tickets", "Suggestions", "Words"]]];
   const placed = new Set(GROUPS.flatMap((g) => g[1]));
   const left = Object.keys(TABS).filter((n) => !placed.has(n) && n !== "Guide" && n !== "Home");
   if (left.length) GROUPS.push(["More", left]);   // a tab nobody grouped yet still shows up
-  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Team", "Payouts", "Referrals", "Refunds", "Email users", "Ads", "Promotions", "Trades", "Live video"].includes(n));
+  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Games", "Team", "Payouts", "Referrals", "Refunds", "Email users", "Ads", "Promotions", "Trades", "Live video"].includes(n));
   canOpen = allowed;
   say((me.owner ? "Signed in as the owner." : `Signed in as ${me.name} (helper: everything except the money pages and team).`) + (me.twofa ? "" : " Tip: turn on your authenticator code (More > Security)."), "ok");
   $("shell").hidden = false;
