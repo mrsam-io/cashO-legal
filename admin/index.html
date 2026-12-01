@@ -870,7 +870,7 @@ const TABS = {
         el("div", { class: "row" }, inp, el("button", { onclick: () => act("admin", { action: "fees_set", key: f.key, value: Number(inp.value) }, "Saved") }, "Save"))));
     }
   },
-  async Games(v) {   // 253: spin wheels, spin rules and quests, owner only
+  async Rewards(v) {   // 253: spin wheels, spin rules and quests, owner only
     const r = await call("admin", { action: "games_overview" }), S = r.settings || {}, on = S.games_enabled === 1;
     const KINDS = [["", "All products"], ["electronics", "Electronics"], ["watches", "Watches"], ["accessories", "Accessories"], ["handmade", "Handmade"], ["other", "Other"], ["custom", "Custom-made"]];
     const kindName = (a) => !a || !a.length ? "all products" : a.map((x) => (KINDS.find((k) => k[0] === x) || [0, x])[1]).join(", ");
@@ -892,15 +892,15 @@ const TABS = {
       return el("div", { class: "card" }, el("b", {}, title), ...rows, el("div", { class: "row" }, el("button", { class: "primary", onclick: () => { const o = {}; for (const f of spec) o[f.k] = get[f.k](); onSave(o); } }, btn || "Save")));
     };
     const wheelOpts = r.wheels.map((w) => [w.id, w.title_en]);
-    v.append(el("div", { class: "card" }, el("b", {}, "How games work"),
+    v.append(el("div", { class: "card" }, el("b", {}, "How rewards work"),
       el("div", {}, "You make a WHEEL with prizes (cashback in riyals, or nothing) and RULES that hand out spins: after a purchase, to new people, or to everybody during an event (Ramadan, Eid ...). You also make QUESTS (buy 3 items, sell 1 item ...) with a reward. Prizes are credits the buyer uses at checkout; Casho pays them."),
-      el("div", { class: "mut" }, "Your limits protect the money: a budget for all games per month, a cap per person per month, a stock per prize and a budget per quest. When a limit is reached the wheel simply lands on a no-money slice.")));
+      el("div", { class: "mut" }, "Your limits protect the money: a budget for all rewards per month, a cap per person per month, a stock per prize and a budget per quest. When a limit is reached the wheel simply lands on a no-money slice.")));
     const num = (label, name, val, help) => { const i = el("input", { type: "number", min: 0, value: val, style: "width:110px" }); return el("div", { class: "row", style: "margin:4px 0" }, el("span", { style: "min-width:230px" }, label), i, el("button", { onclick: () => act("admin", { action: "games_setting", name, value: Number(i.value) }, "Saved") }, "Save"), help ? el("span", { class: "mut" }, help) : null); };
     const left = Math.max(0, (S.games_month_budget_halalas ?? 100000) - r.month_spent);
-    v.append(el("div", { class: "card" }, el("b", {}, `Games: ${on ? "ON" : "OFF"}`), el("div", { class: "mut" }, "OFF = nobody gets spins or can claim quests, and the Rewards screen is hidden in the app."),
+    v.append(el("div", { class: "card" }, el("b", {}, `Rewards: ${on ? "ON" : "OFF"}`), el("div", { class: "mut" }, "OFF = nobody gets spins or can claim quests, and the Rewards screen is hidden in the app."),
       el("button", { class: on ? "danger" : "", onclick: () => act("admin", { action: "games_setting", name: "enabled", value: on ? 0 : 1 }, "Saved") }, on ? "Turn OFF" : "Turn ON"),
       el("h4", {}, `This month: ${sar(r.month_spent)} given, ${sar(left)} left of the budget`),
-      num("Monthly budget for all games (SAR)", "budget", (S.games_month_budget_halalas ?? 100000) / 100), num("Most one person can win per month (SAR)", "user_cap", (S.games_user_month_cap_halalas ?? 5000) / 100),
+      num("Monthly budget for all rewards (SAR)", "budget", (S.games_month_budget_halalas ?? 100000) / 100), num("Most one person can win per month (SAR)", "user_cap", (S.games_user_month_cap_halalas ?? 5000) / 100),
       num("Days a prize credit stays valid", "credit_days", S.games_credit_days ?? 30), num("A person counts as new for (days)", "new_user_days", S.games_new_user_days ?? 14)));
 
     v.append(el("h3", {}, "Wheels"));
@@ -1334,7 +1334,7 @@ const FIND = [
   ["Auctions", "auctions bids bidders withdrawn strikes strike cancel auction"],
   ["Vehicles", "vehicles cars motorbikes listings"],
   ["Properties", "properties real estate houses apartments listings"],
-  ["Games", "games spin wheel quests prizes cashback ramadan eid rewards"],
+  ["Rewards", "rewards games spin wheel quests prizes cashback ramadan eid"],
   ["Fees", "fees commission rates prices listing fee percent"],
   ["Services", "services providers photographer plumber tutor listings"],
   ["Ads", "ads advertising banners campaigns"],
@@ -1436,12 +1436,12 @@ $("code").addEventListener("keydown", (e) => { if (e.key === "Enter") $("codeGo"
 async function enter(me) {
   // a helper (a friend) only gets the tabs they are allowed to use; the server checks it again on every call
   isOwner = !!me.owner;
-  const GROUPS = [["Money", ["Dashboard", "Money", "Fees", "Games", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Ads", "Promotions", "Live video"]],
+  const GROUPS = [["Money", ["Dashboard", "Money", "Fees", "Rewards", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Ads", "Promotions", "Live video"]],
     ["People", ["Sellers", "Badges", "Banned", "Email users", "Team"]], ["Safety and support", ["Reports", "Photos", "Tickets", "Suggestions", "Words"]]];
   const placed = new Set(GROUPS.flatMap((g) => g[1]));
   const left = Object.keys(TABS).filter((n) => !placed.has(n) && n !== "Guide" && n !== "Home");
   if (left.length) GROUPS.push(["More", left]);   // a tab nobody grouped yet still shows up
-  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Games", "Team", "Payouts", "Referrals", "Refunds", "Email users", "Ads", "Promotions", "Trades", "Live video"].includes(n));
+  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Rewards", "Team", "Payouts", "Referrals", "Refunds", "Email users", "Ads", "Promotions", "Trades", "Live video"].includes(n));
   canOpen = allowed;
   say((me.owner ? "Signed in as the owner." : `Signed in as ${me.name} (helper: everything except the money pages and team).`) + (me.twofa ? "" : " Tip: turn on your authenticator code (More > Security)."), "ok");
   $("shell").hidden = false;
