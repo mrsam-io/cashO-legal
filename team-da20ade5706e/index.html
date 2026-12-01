@@ -937,17 +937,18 @@ const TABS = {
 
     v.append(el("h3", {}, "Quests"));
     const qspec = [{ k: "title_en", label: "Title (English)" }, { k: "title_ar", label: "Title (Arabic)" }, { k: "desc_en", label: "Short text (English)" }, { k: "desc_ar", label: "Short text (Arabic)" },
-      { k: "kind", label: "What the person does", t: "sel", opts: [["buy_count", "Buys N items"], ["buy_spend", "Spends N riyals buying"], ["sell_count", "Sells N items"]] }, { k: "target", label: "N (items; for 'spends' use halalas: 50000 = 500 SAR)", t: "num" },
+      { k: "kind", label: "What the person does", t: "sel", opts: [["buy_count", "Buys N items"], ["buy_spend", "Spends N riyals buying"], ["sell_count", "Sells N items"]] }, { k: "target", label: "N: number of items, or riyals when it is 'Spends'", t: "num" },
       { k: "min_item_halalas", label: "Each item at least (SAR)", t: "sar" }, { k: "scope", label: "Products that count", t: "scope" },
       { k: "reward_halalas", label: "Reward: cashback (SAR)", t: "sar" }, { k: "reward_spins", label: "Reward: free spins", t: "num" }, { k: "wheel_id", label: "Wheel for the spins", t: "sel", opts: [["", "(none)"], ...wheelOpts] },
       { k: "starts_at", label: "Starts", t: "date" }, { k: "ends_at", label: "Ends", t: "date" }, { k: "budget_halalas", label: "Most Casho pays in total (SAR, empty = no limit)", t: "sar", nullable: true }, { k: "max_claims", label: "Most winners (empty = no limit)", t: "num", nullable: true }, { k: "active", label: "Active", t: "check" }];
-    const qfix = (f) => ({ ...f, wheel_id: f.wheel_id || null });
+    const qfix = (f) => ({ ...f, wheel_id: f.wheel_id || null, target: f.kind === "buy_spend" ? Math.round(Number(f.target) * 100) : f.target });   // "Spends" is typed in riyals, stored in halalas
+    const qshow = (x) => ({ ...x, target: x.kind === "buy_spend" ? x.target / 100 : x.target });
     if (!r.quests.length) v.append(el("p", { class: "mut" }, "No quests yet."));
     for (const x of r.quests) {
       v.append(el("div", { class: "card" }, el("b", { dir: "auto" }, `${x.title_en}${x.title_ar ? " · " + x.title_ar : ""} ${x.active ? "" : "(paused)"}`),
         el("div", { class: "mut" }, `${x.kind === "buy_count" ? "Buy " + x.target + " item(s)" : x.kind === "sell_count" ? "Sell " + x.target + " item(s)" : "Spend " + sar(x.target)} (${kindName(x.scope)}, each at least ${sar(x.min_item_halalas)}) → ${x.reward_halalas ? sar(x.reward_halalas) : ""}${x.reward_halalas && x.reward_spins ? " + " : ""}${x.reward_spins ? x.reward_spins + " spin(s)" : ""}`),
         el("div", { class: "mut" }, `${when(x.starts_at)} → ${when(x.ends_at)} · claimed by ${x.claims.n}${x.max_claims ? " of " + x.max_claims : ""} · paid ${sar(x.claims.paid)}${x.budget_halalas ? " of " + sar(x.budget_halalas) : ""}`),
-        el("div", { class: "row" }, el("button", { onclick: () => { document.getElementById("gedit").replaceChildren(form("Edit quest", qspec, x, (f) => save("quest", x.id, qfix(f)))); document.getElementById("gedit").scrollIntoView(); } }, "Edit"), el("button", { class: "danger", onclick: () => del("quest", x.id, "this quest") }, "Delete"))));
+        el("div", { class: "row" }, el("button", { onclick: () => { document.getElementById("gedit").replaceChildren(form("Edit quest", qspec, qshow(x), (f) => save("quest", x.id, qfix(f)))); document.getElementById("gedit").scrollIntoView(); } }, "Edit"), el("button", { class: "danger", onclick: () => del("quest", x.id, "this quest") }, "Delete"))));
     }
     const nextWeek = new Date(Date.now() + 7 * 864e5).toISOString();
     v.append(el("button", { class: "primary", onclick: () => { document.getElementById("gedit").replaceChildren(form("New quest", qspec, { kind: "buy_count", target: 3, reward_halalas: 500, starts_at: new Date().toISOString(), ends_at: nextWeek }, (f) => save("quest", null, qfix(f), "Quest created"))); document.getElementById("gedit").scrollIntoView(); } }, "New quest"));
