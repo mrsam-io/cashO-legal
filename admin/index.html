@@ -607,6 +607,7 @@ const TABS = {
             : !c || c.status === "ok" ? el("button", { class: "primary", onclick: () => confirm(`Does the proof show IBAN ${s.iban} in the name ${s.full_name}?`) && act("admin", { action: "verify_iban", user_id: s.user_id, verified: true }, "IBAN verified") }, "Mark IBAN verified") : null,
           el("button", { class: s.suspended ? "" : "danger", onclick: () => confirm(s.suspended ? `Allow ${s.full_name} to sell again?` : `Suspend ${s.full_name}? Their live ends now and they cannot sell.`) && act("admin", { action: "set_suspended", user_id: s.user_id, suspended: !s.suspended }, s.suspended ? "Seller un-suspended" : "Seller suspended") }, s.suspended ? "Un-suspend" : "Suspend"),
           !s.suspended ? el("button", { class: "danger", onclick: () => confirm(`Make ${s.full_name} a normal buyer? Selling is switched off, the products are hidden and the live ends. ${s.open_orders ? `WARNING: ${s.open_orders} open order(s) as a seller: look at them in the Orders tab.` : "No open orders."} They can still buy.`) && act("admin", { action: "seller_to_buyer", user_id: s.user_id }, "Now a normal buyer") }, "Make buyer only") : null,
+          el("button", { onclick: () => { const v = prompt(`Commission for ${s.full_name} on NEW orders, in percent (0 = none). Casho's normal rate is used when you leave it empty and press OK.`, s.commission_bps === null || s.commission_bps === undefined ? "" : String(s.commission_bps / 100)); if (v === null) return; const pct = v.trim() === "" ? null : Number(v); if (pct !== null && !(pct >= 0 && pct <= 100)) return alert("Type a number from 0 to 100"); act("admin", { action: "seller_commission", user_id: s.user_id, percent: pct }, pct === null ? "Back to the normal commission" : `Commission is ${pct}% for this seller`); } }, s.commission_bps === null || s.commission_bps === undefined ? "Set own commission" : `Commission: ${s.commission_bps / 100}% (change)`),
           el("button", { onclick: () => confirm(`Switch followers-only OFF for ${s.full_name}? Everything they locked opens to everybody now, and they cannot lock again.`) && act("admin", { action: "followers_only_block", user_id: s.user_id, blocked: true }, "Followers-only is off for this seller") }, "Block followers-only"),
           el("button", { onclick: () => act("admin", { action: "followers_only_block", user_id: s.user_id, blocked: false }, "Followers-only allowed again") }, "Allow followers-only"),
           el("button", { class: "danger", onclick: () => confirm(`BAN ${s.full_name}? They cannot sign in at all.`) && act("admin", { action: "ban_user", user_id: s.user_id, banned: true }, "Account banned") }, "Ban")));
@@ -628,7 +629,7 @@ const TABS = {
       el("div", { class: "row" }, el("button", { class: cf.enabled ? "danger" : "primary", onclick: () => confirm(cf.enabled ? "Switch the Support Casho button OFF?" : "Switch the Support Casho button ON for everyone?") && act("admin", { action: "coffee", on: !cf.enabled }, "Saved") }, cf.enabled ? "Switch OFF" : "Switch ON"))));
     v.append(
       el("h3", {}, "Your profit"),
-      card("Commission earned (completed orders)", sar(m.commission_earned), "The 15% you keep. Counted only when the claim window is over and the sale is final.", "ok"),
+      card("Commission earned (completed orders)", sar(m.commission_earned), "The commission you keep. Counted only when the claim window is over and the sale is final.", "ok"),
       card("Estimated Moyasar fees (worst case)", sar(m.est_fees), "Card payments only. Worst case from your Moyasar offer: 2.74% + 1 SAR per payment + 1 SAR per refund (Mada is only 0.99%). The real fees are in your Moyasar dashboard."),
       card("Estimated Tamara fees", sar(m.tamara_fees ?? 0), `Casho pays this, not the buyer. Your Tamara contract: 6.99% + 1.50 SAR per order, on ${sar(m.tamara_sales ?? 0)} paid with Tamara (VAT not included). The real fees are in the Tamara portal.`),
       card("Estimated profit", sar(m.commission_earned - m.est_fees - (m.tamara_fees ?? 0)), "Commission minus the fee estimates. Before your other costs (AWS, Supabase, etc).", "ok"),
@@ -855,6 +856,20 @@ const TABS = {
         el("button", { class: "danger", onclick: () => { const why = prompt("Reason for the seller (they get it by email). The fee is kept."); if (why && why.trim()) act("admin", { action: "property_takedown", id: x.id, reason: why.trim() }, "Listing taken down"); } }, "Take down")) : null));
   },
 
+  async Fees(v) {   // 253: every fee and rate, owner only
+    const r = await call("admin", { action: "fees_get" });
+    const L = { commission_bps: ["Commission on every sale (%)", "Casho keeps this share of the item price on shop, live and auction orders. A seller can have an own rate in the Sellers tab."], vehicle_cut_bps: ["Vehicle auction cut (%)", "What Casho keeps when a car auction is sold."],
+      referral_share_bps: ["Influencer share (%)", "The share of Casho's commission an influencer code earns (a code can have its own share)."], vehicle_fee_car: ["Listing fee: car (SAR)", "Paid by the seller to list a car."],
+      vehicle_fee_motorcycle: ["Listing fee: motorcycle (SAR)", ""], vehicle_fee_other: ["Listing fee: other vehicle (SAR)", ""], property_fee: ["Listing fee: property (SAR)", ""], service_fee: ["Listing fee: service (SAR)", "0 = free."],
+      promo_price_per_day_halalas: ["Promotion price per day (SAR)", "What a seller pays to promote an item for one day."], min_item_price_halalas: ["Lowest price of an item (SAR)", "No item can be sold below this."],
+      referral_discount_halalas: ["Influencer code discount (SAR)", "What the buyer saves with an influencer code."], claim_credit_halalas: ["Credit after a valid claim (SAR)", "Given to a buyer whose claim was right."] };
+    v.append(el("p", { class: "mut" }, "Change any number here, any time. It counts for the NEXT order or listing; things already made keep what they had. Set 0 where you want it free."));
+    for (const f of r.fees) {
+      const inp = el("input", { type: "number", min: 0, max: f.max, step: "0.01", value: f.value, style: "width:110px" });
+      v.append(el("div", { class: "card" }, el("b", {}, (L[f.key] || [f.key])[0]), el("div", { class: "mut" }, (L[f.key] || [])[1] || ""),
+        el("div", { class: "row" }, inp, el("button", { onclick: () => act("admin", { action: "fees_set", key: f.key, value: Number(inp.value) }, "Saved") }, "Save"))));
+    }
+  },
   async Services(v) {
     const r = await call("admin", { action: "services", status: "all" }), S = r.settings || {};
     const on = (k) => S[k] === 1;
@@ -1236,6 +1251,7 @@ const FIND = [
   ["Auctions", "auctions bids bidders withdrawn strikes strike cancel auction"],
   ["Vehicles", "vehicles cars motorbikes listings"],
   ["Properties", "properties real estate houses apartments listings"],
+  ["Fees", "fees commission rates prices listing fee percent"],
   ["Services", "services providers photographer plumber tutor listings"],
   ["Ads", "ads advertising banners campaigns"],
   ["Promotions", "promotions promote boost paid promotion"],
@@ -1336,12 +1352,12 @@ $("code").addEventListener("keydown", (e) => { if (e.key === "Enter") $("codeGo"
 async function enter(me) {
   // a helper (a friend) only gets the tabs they are allowed to use; the server checks it again on every call
   isOwner = !!me.owner;
-  const GROUPS = [["Money", ["Dashboard", "Money", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Ads", "Promotions", "Live video"]],
+  const GROUPS = [["Money", ["Dashboard", "Money", "Fees", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Ads", "Promotions", "Live video"]],
     ["People", ["Sellers", "Badges", "Banned", "Email users", "Team"]], ["Safety and support", ["Reports", "Photos", "Tickets", "Suggestions", "Words"]]];
   const placed = new Set(GROUPS.flatMap((g) => g[1]));
   const left = Object.keys(TABS).filter((n) => !placed.has(n) && n !== "Guide" && n !== "Home");
   if (left.length) GROUPS.push(["More", left]);   // a tab nobody grouped yet still shows up
-  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Team", "Payouts", "Referrals", "Refunds", "Email users", "Ads", "Promotions", "Trades", "Live video"].includes(n));
+  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Team", "Payouts", "Referrals", "Refunds", "Email users", "Ads", "Promotions", "Trades", "Live video"].includes(n));
   canOpen = allowed;
   say((me.owner ? "Signed in as the owner." : `Signed in as ${me.name} (helper: everything except the money pages and team).`) + (me.twofa ? "" : " Tip: turn on your authenticator code (More > Security)."), "ok");
   $("shell").hidden = false;
