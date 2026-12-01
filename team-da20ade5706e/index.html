@@ -740,6 +740,12 @@ const TABS = {
       if (p.removed_by_admin) {
         card.append(el("div", { class: "row" }, el("button", { onclick: () => confirm("Restore this product? The seller can use it again.") && act("admin", { action: "restore_product", product_id: p.id }, "Restored") }, "Restore")));
       } else {
+        if (isOwner) {   // 255: a tag for buyers on the product (Mega offer, Fast offer, Exclusive)
+          const bs = el("select", {}, ...[["", "No tag"], ["mega", "Mega offer"], ["fast", "Fast offer"], ["exclusive", "Exclusive"]].map(([k, t]) => el("option", { value: k }, t))); bs.value = p.badge || "";
+          const bd = el("input", { type: "number", min: 1, max: 365, placeholder: "days", style: "width:80px" });
+          card.append(el("div", { class: "row" }, el("span", { class: "mut" }, p.badge ? `Tag: ${p.badge}${p.badge_until ? " until " + when(p.badge_until) : ""}` : "Tag for buyers:"), bs, bd,
+            el("button", { onclick: () => act("admin", { action: "product_badge", product_id: p.id, badge: bs.value || null, days: bd.value === "" ? null : Number(bd.value) }, "Tag saved") }, "Save tag")));
+        }
         const sel = el("select", {}, ...Object.entries(reasons).map(([k, t]) => el("option", { value: k }, t)));
         const strike = el("input", { type: "checkbox", checked: "" });
         card.append(el("div", { class: "row" }, sel, el("label", {}, strike, " also give the seller a strike"),
