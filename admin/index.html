@@ -157,6 +157,18 @@ async function call(fn, body) {
 async function act(fn, body, done) {   // run an action, show the result, reload the tab
   try { const j = await call(fn, body); say((done || "Done") + (j.emailed === true ? " · seller emailed" : j.emailed === false ? " · no email sent (seller has no email or email not set up)" : ""), "ok"); await show(tab); return j; } catch (e) { say(e.message, "bad"); }
 }
+async function tagSection(v, kind, live) {   // 256: owner tags (Mega offer, Fast offer, Exclusive) for live cars, properties and services
+  if (!isOwner || !live.length) return;
+  const { badges } = await call("admin", { action: "listing_badges", kind, ids: live.map((x) => x.id) });
+  const cur = new Map(badges.map((b) => [b.id, b]));
+  v.append(el("h3", {}, `Tags for buyers (${live.length} live)`), el("p", { class: "mut" }, "Mega offer, Fast offer or Exclusive on the photo. Optional days: the tag ends by itself."));
+  for (const x of live) {
+    const c = cur.get(x.id), bs = el("select", {}, ...[["", "No tag"], ["mega", "Mega offer"], ["fast", "Fast offer"], ["exclusive", "Exclusive"]].map(([k, t]) => el("option", { value: k }, t))); bs.value = c?.badge || "";
+    const bd = el("input", { type: "number", min: 1, max: 365, placeholder: "days", style: "width:80px" });
+    v.append(el("div", { class: "card" }, el("div", { class: "row" }, el("b", { dir: "auto" }, x.title), el("span", { class: "mut" }, c?.badge ? `Tag: ${c.badge}${c.badge_until ? " until " + when(c.badge_until) : ""}` : "No tag")),
+      el("div", { class: "row" }, bs, bd, el("button", { onclick: () => act("admin", { action: "listing_badge", kind, id: x.id, badge: bs.value || null, days: bd.value === "" ? null : Number(bd.value) }, "Tag saved") }, "Save tag"))));
+  }
+}
 async function removeProductFlow(a) {   // a = {product_id, reason, strike, report_id?}: removes a product, then handles the refunds
   try {
     const j = a.report_id
@@ -819,6 +831,7 @@ const TABS = {
           el("button", { class: "primary", onclick: () => confirm(`Approve "${x.title}"? It goes live now.`) && act("admin", { action: "review_vehicle", id: x.id, approve: true }, "Approved") }, "Approve"),
           el("button", { class: "danger", onclick: () => { const why = prompt("Reason for the seller (they get it by email). They can fix it and send it again for free. The fee is not refunded."); if (why && why.trim()) act("admin", { action: "review_vehicle", id: x.id, approve: false, reason: why.trim() }, "Rejected"); } }, "Reject"))));
     }
+    await tagSection(v, "vehicle", rest.filter((x) => x.status === "live"));
     v.append(el("h3", {}, `Other listings (${rest.length})`));
     for (const x of rest) v.append(el("div", { class: "card" }, el("b", {}, `${x.title} · ${x.status}`),
       el("div", { class: "mut" }, `${x.seller || "?"} (@${x.username || "?"}) · ${x.sale_type} · fee ${sar(x.fee_halalas)}`),
@@ -855,6 +868,7 @@ const TABS = {
           el("button", { class: "primary", onclick: () => confirm(`Approve "${x.title}"? It goes live now.`) && act("admin", { action: "review_property", id: x.id, approve: true }, "Approved") }, "Approve"),
           el("button", { class: "danger", onclick: () => { const why = prompt("Reason for the seller (they get it by email). The fee is refunded."); if (why && why.trim()) act("admin", { action: "review_property", id: x.id, approve: false, reason: why.trim() }, "Rejected and fee refunded"); } }, "Reject + refund fee"))));
     }
+    await tagSection(v, "property", rest.filter((x) => x.status === "live"));
     v.append(el("h3", {}, `Other listings (${rest.length})`));
     for (const x of rest) v.append(el("div", { class: "card" }, el("b", {}, `${x.title} · ${x.status}`),
       el("div", { class: "mut" }, `${x.seller || "?"} (@${x.username || "?"}) · ${x.city} · fee ${sar(x.fee_halalas)}${["rejected", "cancelled"].includes(x.status) && !x.fee_refunded_at ? " · check the fee refund" : ""}`),
@@ -875,6 +889,36 @@ const TABS = {
       v.append(el("div", { class: "card" }, el("b", {}, (L[f.key] || [f.key])[0]), el("div", { class: "mut" }, (L[f.key] || [])[1] || ""),
         el("div", { class: "row" }, inp, el("button", { onclick: () => act("admin", { action: "fees_set", key: f.key, value: Number(inp.value) }, "Saved") }, "Save"))));
     }
+  },
+  async Events(v) {   // 256: Shop events (Ramadan Specials ...), owner only
+    const r = await call("admin", { action: "events_list" });
+    const loc = (iso) => { if (!iso) return ""; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+    v.append(el("div", { class: "card" }, el("b", {}, "How events work"),
+      el("div", {}, "An event (Ramadan Specials, Eid, White Friday ...) becomes a chip in the Shop filters while it is on. Sellers tick the event on their own items in the product form (up to 3 events per item), and the item gets the event tag on its photo. When the event ends the chip and the tags disappear by themselves."),
+      el("div", { class: "mut" }, "Sellers join at once, with no approval. You can take any item out of an event, or delete the event.")));
+    const edit = (e) => {
+      const en = el("input", { value: e?.name_en || "", placeholder: "Ramadan Specials", dir: "ltr", style: "width:240px" }), ar = el("input", { value: e?.name_ar || "", placeholder: "عروض رمضان", dir: "rtl", style: "width:240px" });
+      const st = el("input", { type: "datetime-local", value: loc(e?.starts_at || new Date().toISOString()) }), en2 = el("input", { type: "datetime-local", value: loc(e?.ends_at) });
+      const ac = el("input", { type: "checkbox" }); ac.checked = e ? e.active : true;
+      const f = el("div", { class: "card" }, el("b", {}, e ? "Edit event" : "New event"),
+        el("div", { class: "row" }, el("span", { style: "min-width:150px" }, "Name (English)"), en), el("div", { class: "row" }, el("span", { style: "min-width:150px" }, "Name (Arabic)"), ar),
+        el("div", { class: "row" }, el("span", { style: "min-width:150px" }, "Starts"), st), el("div", { class: "row" }, el("span", { style: "min-width:150px" }, "Ends (empty = no end)"), en2),
+        el("div", { class: "row" }, el("span", { style: "min-width:150px" }, "On"), ac),
+        el("div", { class: "row" }, el("button", { class: "primary", onclick: () => act("admin", { action: "event_save", id: e?.id, fields: { name_en: en.value, name_ar: ar.value, starts_at: st.value ? new Date(st.value).toISOString() : null, ends_at: en2.value ? new Date(en2.value).toISOString() : null, active: ac.checked } }, "Saved") }, "Save")));
+      document.getElementById("evedit").replaceChildren(f); f.scrollIntoView();
+    };
+    if (!r.events.length) v.append(el("p", { class: "mut" }, "No events yet."));
+    for (const e of r.events) {
+      const now = Date.now(), live = e.active && Date.parse(e.starts_at) <= now && (!e.ends_at || Date.parse(e.ends_at) > now);
+      const box = el("div", {});
+      v.append(el("div", { class: "card" }, el("b", { dir: "auto" }, `${e.name_en}${e.name_ar ? " · " + e.name_ar : ""} ${live ? "(ON now)" : e.active ? "(not started or ended)" : "(paused)"}`),
+        el("div", { class: "mut" }, `${when(e.starts_at)} → ${e.ends_at ? when(e.ends_at) : "no end"} · ${e.items} item(s)`),
+        el("div", { class: "row" }, el("button", { onclick: () => edit(e) }, "Edit"),
+          el("button", { onclick: async () => { const m = await call("admin", { action: "event_members", id: e.id }); box.replaceChildren(...(m.items.length ? m.items.map((p) => el("div", { class: "row" }, el("span", { dir: "auto" }, `${p.title} · @${p.username} · ${sar(p.price_halalas)} · qty ${p.quantity}`), el("button", { class: "danger", onclick: () => act("admin", { action: "event_remove", event_id: e.id, product_id: p.id }, "Removed from the event") }, "Remove"))) : [el("div", { class: "mut" }, "No items yet.")])); } }, "Show items"),
+          el("button", { class: "danger", onclick: () => confirm(`Delete "${e.name_en}"? Every item leaves the event.`) && act("admin", { action: "event_delete", id: e.id }, "Deleted") }, "Delete")), box));
+    }
+    v.append(el("button", { class: "primary", onclick: () => edit(null) }, "New event"));
+    v.append(el("div", { id: "evedit", style: "margin-top:16px" }));
   },
   async Rewards(v) {   // 253: spin wheels, spin rules and quests, owner only
     const r = await call("admin", { action: "games_overview" }), S = r.settings || {}, on = S.games_enabled === 1;
@@ -989,6 +1033,7 @@ const TABS = {
           el("button", { class: "primary", onclick: () => confirm(`Approve "${x.title}"? It goes live now.`) && act("admin", { action: "review_service", id: x.id, approve: true }, "Approved") }, "Approve"),
           el("button", { class: "danger", onclick: () => { const why = prompt("Reason for the provider (they get it by email). A paid fee is refunded."); if (why && why.trim()) act("admin", { action: "review_service", id: x.id, approve: false, reason: why.trim() }, "Rejected"); } }, "Reject (fee refunded)"))));
     }
+    await tagSection(v, "service", rest.filter((x) => x.status === "live"));
     v.append(el("h3", {}, `Other listings (${rest.length})`));
     for (const x of rest) v.append(el("div", { class: "card" }, el("b", {}, `${x.title} · ${x.status}`),
       el("div", { class: "mut" }, `${x.seller || "?"} (@${x.username || "?"}) · ${x.city} · fee ${sar(x.fee_halalas)}${["rejected", "cancelled"].includes(x.status) && x.fee_halalas > 0 && !x.fee_refunded_at ? " · check the fee refund" : ""}`),
@@ -1341,6 +1386,7 @@ const FIND = [
   ["Auctions", "auctions bids bidders withdrawn strikes strike cancel auction"],
   ["Vehicles", "vehicles cars motorbikes listings"],
   ["Properties", "properties real estate houses apartments listings"],
+  ["Events", "events ramadan eid specials filter chip campaign"],
   ["Rewards", "rewards games spin wheel quests prizes cashback ramadan eid"],
   ["Fees", "fees commission rates prices listing fee percent"],
   ["Services", "services providers photographer plumber tutor listings"],
@@ -1443,12 +1489,12 @@ $("code").addEventListener("keydown", (e) => { if (e.key === "Enter") $("codeGo"
 async function enter(me) {
   // a helper (a friend) only gets the tabs they are allowed to use; the server checks it again on every call
   isOwner = !!me.owner;
-  const GROUPS = [["Money", ["Dashboard", "Money", "Fees", "Rewards", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Ads", "Promotions", "Live video"]],
+  const GROUPS = [["Money", ["Dashboard", "Money", "Fees", "Rewards", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Events", "Ads", "Promotions", "Live video"]],
     ["People", ["Sellers", "Badges", "Banned", "Email users", "Team"]], ["Safety and support", ["Reports", "Photos", "Tickets", "Suggestions", "Words"]]];
   const placed = new Set(GROUPS.flatMap((g) => g[1]));
   const left = Object.keys(TABS).filter((n) => !placed.has(n) && n !== "Guide" && n !== "Home");
   if (left.length) GROUPS.push(["More", left]);   // a tab nobody grouped yet still shows up
-  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Rewards", "Team", "Payouts", "Referrals", "Refunds", "Email users", "Ads", "Promotions", "Trades", "Live video"].includes(n));
+  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Rewards", "Events", "Team", "Payouts", "Referrals", "Refunds", "Email users", "Ads", "Promotions", "Trades", "Live video"].includes(n));
   canOpen = allowed;
   say((me.owner ? "Signed in as the owner." : `Signed in as ${me.name} (helper: everything except the money pages and team).`) + (me.twofa ? "" : " Tip: turn on your authenticator code (More > Security)."), "ok");
   $("shell").hidden = false;
