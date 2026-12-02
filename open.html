@@ -19,168 +19,261 @@
   @font-face { font-family:"Tajawal"; src:url(assets/fonts/Tajawal-Regular-ar.woff2) format("woff2"); font-weight:400; font-display:swap; unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F; }
   @font-face { font-family:"Tajawal"; src:url(assets/fonts/Tajawal-Bold-ar.woff2) format("woff2"); font-weight:700 800; font-display:swap; unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F; }
 
-  /* Casho brand kit v1: emerald, deep emerald, forest, ivory, cream, mint, gold */
+  /* Casho brand: emerald green, blue, ink black, white */
   :root {
-    --emerald:#28d17c; --deep:#1f57d6; --forest:#101014; --ivory:#ffffff; --cream:#ffffff; --mint:#3478ff; --gold:#28d17c;
-    --bg:var(--ivory); --card:#f6f6f8; --fg:#101014; --mut:#5b5b66; --line:#e4e4ea; --price:var(--deep); --btn:var(--emerald); --btnfg:#101014;
+    --emerald:#28d17c; --blue:#1f57d6; --ink:#101014;
+    --bg:#ffffff; --card:#f6f6f8; --fg:#101014; --mut:#5b5b66; --line:#e4e4ea; --price:var(--blue); --pill:#ffffff; --pillfg:#101014; --bar:rgba(255,255,255,.92);
     --font: "Manrope","Tajawal",-apple-system,"Segoe UI",sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:var(--forest); --card:#1b1b21; --fg:#f5f5f7; --mut:#a7a7b4; --line:#2c2c34; --price:var(--cream); --btn:var(--emerald); }
+    :root { --bg:#101014; --card:#1b1b21; --fg:#f5f5f7; --mut:#a7a7b4; --line:#2c2c34; --price:#ffffff; --bar:rgba(16,16,20,.92); }
   }
   * { box-sizing:border-box; }
   html[lang=ar] { --font: "Tajawal","Manrope",-apple-system,"Segoe UI",sans-serif; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 var(--font); min-height:100vh; display:flex; flex-direction:column; }
-  header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; max-width:560px; width:100%; margin:0 auto; }
-  header img { height:34px; width:auto; display:block; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 var(--font); min-height:100vh; padding-bottom:96px; }
+  .wrap { max-width:560px; margin:0 auto; padding:0 16px; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:14px 0; }
+  header img { height:32px; width:auto; display:block; }
   .logo-dark { display:none; } @media (prefers-color-scheme: dark) { .logo-light { display:none; } .logo-dark { display:block; } }
   #lang { background:none; border:1px solid var(--line); color:var(--fg); font:600 14px var(--font); padding:6px 14px; border-radius:999px; cursor:pointer; }
-  main { flex:1; width:100%; max-width:560px; margin:0 auto; padding:4px 20px 28px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:22px; overflow:hidden; box-shadow:0 10px 30px rgba(16,16,20,.12); }
-  #pic { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:var(--line); }
-  .body { padding:18px 20px 20px; }
-  .chip { display:inline-block; background:var(--forest); color:var(--cream); font-weight:700; font-size:12px; letter-spacing:.04em; text-transform:uppercase; padding:4px 12px; border-radius:999px; border:1px solid var(--gold); }
-  h1 { font-size:26px; line-height:1.25; font-weight:800; margin:12px 0 6px; overflow-wrap:anywhere; }
-  .price { font-size:24px; font-weight:800; color:var(--price); margin:0 0 6px; }
-  .meta, .by { color:var(--mut); font-size:15px; margin:2px 0; }
-  .desc { margin:12px 0 0; white-space:pre-line; color:var(--fg); opacity:.9; overflow-wrap:anywhere; }
-  .brandcard { text-align:center; padding:34px 20px; } .brandcard img { width:96px; height:96px; border-radius:22px; }
-  .brandcard h1 { margin-top:16px; }
-  .actions { display:grid; gap:12px; margin-top:20px; }
-  .btn { display:flex; align-items:center; justify-content:center; gap:10px; min-height:54px; border-radius:16px; font:800 17px var(--font); text-decoration:none; text-align:center; padding:0 18px; }
-  .btn.primary { background:var(--btn); color:var(--btnfg); box-shadow:0 6px 16px rgba(40,209,124,.35); }
-  .btn.second { background:transparent; color:var(--fg); border:1.5px solid var(--gold); }
-  .btn.second img { width:26px; height:26px; border-radius:7px; }
-  .btn[aria-disabled=true] { opacity:.75; cursor:default; }
-  .hint { color:var(--mut); font-size:14px; text-align:center; margin:14px 0 0; }
-  .skel { height:220px; background:linear-gradient(90deg,var(--line),transparent,var(--line)); background-size:200% 100%; animation:sh 1.4s infinite linear; }
+  :focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+
+  /* photos: swipe sideways */
+  .gal { position:relative; border-radius:24px; overflow:hidden; background:var(--line); }
+  .gal .strip { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; aspect-ratio:4/5; max-height:70vh; width:100%; }
+  .gal .strip::-webkit-scrollbar { display:none; }
+  .gal .strip img { flex:none; width:100%; height:100%; object-fit:cover; scroll-snap-align:center; display:block; }
+  .gal .count { position:absolute; bottom:12px; inset-inline-end:12px; background:rgba(0,0,0,.55); color:#fff; font:700 13px var(--font); padding:3px 11px; border-radius:999px; }
+  .gal .kind { position:absolute; top:12px; inset-inline-start:12px; background:var(--pill); color:var(--pillfg); font:800 13px var(--font); padding:5px 13px; border-radius:999px; box-shadow:0 2px 10px rgba(0,0,0,.2); }
+  .skel { aspect-ratio:4/5; max-height:70vh; border-radius:24px; background:linear-gradient(90deg,var(--line),transparent,var(--line)); background-size:200% 100%; animation:sh 1.4s infinite linear; }
   @keyframes sh { to { background-position:-200% 0; } }
-  footer { text-align:center; color:var(--mut); font-size:13px; padding:8px 20px 28px; }
+  @media (prefers-reduced-motion: reduce) { .skel { animation:none; } }
+
+  .info { padding:18px 2px 4px; }
+  h1 { font-size:26px; line-height:1.25; font-weight:800; margin:0 0 8px; overflow-wrap:anywhere; }
+  .prow { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 12px; }
+  .price { font-size:32px; line-height:1.1; font-weight:800; color:var(--price); }
+  .was { color:var(--mut); text-decoration:line-through; font-size:16px; }
+  .off { background:#e5254b; color:#fff; font:800 13px var(--font); padding:2px 9px; border-radius:999px; }
+  .tamara { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-top:14px; }
+  .tamara b { display:block; font-size:15px; } .tamara span { color:var(--mut); font-size:13px; }
+  .tamara .tm { font:800 15px var(--font); padding:4px 12px; border-radius:999px; color:#101014; background:linear-gradient(90deg,#ffb8c6,#c4a4ff); flex:none; }
+  .facts { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 0; padding:0; list-style:none; }
+  .facts li { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:5px 13px; font-size:14px; }
+
+  .box { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-top:14px; }
+  .box h2 { font-size:17px; font-weight:800; margin:0 0 8px; }
+  .seller { display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--fg); }
+  .seller img { width:48px; height:48px; border-radius:50%; object-fit:cover; background:var(--line); flex:none; }
+  .seller b { display:block; } .seller span { color:var(--mut); font-size:14px; }
+  .seller .go { margin-inline-start:auto; color:var(--mut); font-size:22px; }
+  [dir=rtl] .seller .go { transform:scaleX(-1); }
+  .desc { margin:0; white-space:pre-line; overflow-wrap:anywhere; }
+
+  .why { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
+  .why div { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 8px; text-align:center; font-size:13px; line-height:1.35; }
+  .why svg { width:26px; height:26px; stroke:var(--emerald); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; display:block; margin:0 auto 6px; }
+
+  .app { margin-top:22px; border-radius:24px; background:var(--ink); color:#fff; padding:22px 20px 0; overflow:hidden; }
+  .app h2 { font-size:22px; line-height:1.25; font-weight:800; margin:0 0 6px; }
+  .app p { margin:0 0 16px; color:#c9c9d4; font-size:15px; }
+  .app .shots { display:flex; justify-content:center; gap:12px; margin-top:20px; }
+  .app .shots img { width:44%; max-width:200px; height:auto; display:block; border-radius:20px 20px 0 0; border:1px solid #2c2c34; border-bottom:0; }
+  .app .shots img + img { margin-top:26px; }
+
+  .btn { display:flex; align-items:center; justify-content:center; gap:10px; min-height:52px; border-radius:16px; font:800 17px var(--font); text-decoration:none; text-align:center; padding:0 18px; }
+  .btn.primary { background:var(--emerald); color:#101014; box-shadow:0 6px 16px rgba(40,209,124,.35); }
+  .btn.second { background:transparent; color:inherit; border:1.5px solid var(--emerald); }
+  .btn.second img { width:24px; height:24px; border-radius:7px; }
+  .btn[aria-disabled=true] { opacity:.8; cursor:default; }
+  .brandcard { text-align:center; padding:40px 20px; background:var(--card); border:1px solid var(--line); border-radius:24px; }
+  .brandcard img { width:96px; height:96px; border-radius:22px; }
+  .brandcard h1 { margin-top:16px; } .brandcard p { color:var(--mut); margin:0; }
+
+  .bar { position:fixed; left:0; right:0; bottom:0; background:var(--bar); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--line); padding:10px 16px calc(10px + env(safe-area-inset-bottom)); z-index:5; }
+  .bar .in { max-width:560px; margin:0 auto; display:flex; align-items:center; gap:12px; }
+  .bar img { width:44px; height:44px; border-radius:11px; flex:none; }
+  .bar .t { flex:1; min-width:0; font-size:13px; line-height:1.3; color:var(--mut); } .bar .t b { display:block; color:var(--fg); font-size:15px; }
+  .bar .btn { min-height:46px; font-size:16px; border-radius:14px; flex:none; }
+  footer { text-align:center; color:var(--mut); font-size:13px; padding:22px 20px 12px; }
   footer a { color:var(--mut); margin:0 8px; }
   [hidden] { display:none !important; }
 </style>
 </head>
 <body>
-<header>
-  <a href="./"><img class="logo-light" id="logoL" src="assets/logo-light.webp?v=5" alt="Casho"><img class="logo-dark" id="logoD" src="assets/logo-dark.webp?v=5" alt="Casho"></a>
-  <button id="lang" type="button">العربية</button>
-</header>
-<main>
-  <div class="card" id="card">
+<div class="wrap">
+  <header>
+    <a href="./"><img class="logo-light" id="logoL" src="assets/logo-light.webp?v=5" alt="Casho"><img class="logo-dark" id="logoD" src="assets/logo-dark.webp?v=5" alt="Casho"></a>
+    <button id="lang" type="button">العربية</button>
+  </header>
+  <main>
     <div class="skel" id="skel"></div>
-    <img id="pic" alt="" hidden>
-    <div class="body" id="body" hidden>
-      <span class="chip" id="chip"></span>
-      <h1 id="name"></h1>
-      <p class="price" id="price"></p>
-      <p class="meta" id="meta"></p>
-      <p class="by" id="by"></p>
-      <p class="desc" id="desc"></p>
+    <div id="view" hidden>
+      <div class="gal"><div class="strip" id="strip"></div><span class="kind" id="chip"></span><span class="count" id="count" hidden></span></div>
+      <div class="info">
+        <h1 id="name"></h1>
+        <div class="prow"><span class="price" id="price"></span><span class="was" id="was" hidden></span><span class="off" id="off" hidden></span></div>
+        <div class="tamara" id="tamara" hidden><div><b id="tamaraT"></b><span id="tamaraS"></span></div><span class="tm">tamara</span></div>
+        <ul class="facts" id="facts"></ul>
+      </div>
+      <a class="box seller" id="seller" hidden><img id="sav" alt=""><div><b><bdi id="sname"></bdi></b><span id="sun"></span></div><span class="go">›</span></a>
+      <div class="box" id="descBox" hidden><h2 id="descT"></h2><p class="desc" id="desc"></p></div>
     </div>
     <div class="brandcard" id="brandcard" hidden>
       <img src="assets/icon.png" alt="">
       <h1 id="bname">Casho</h1>
-      <p class="meta" id="bdesc"></p>
+      <p id="bdesc"></p>
     </div>
-  </div>
-  <div class="actions">
+
+    <div class="why" id="why">
+      <div><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="3"/><path d="m17 10 4-2v8l-4-2"/></svg><span id="w1"></span></div>
+      <div><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span id="w2"></span></div>
+      <div><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg><span id="w3"></span></div>
+    </div>
+
+    <section class="app">
+      <h2 id="appT"></h2>
+      <p id="appP"></p>
+      <a id="open2" class="btn primary" href="#"></a>
+      <div class="shots"><img src="assets/shot-shop.jpg" alt="" loading="lazy"><img src="assets/shot-explore.jpg" alt="" loading="lazy"></div>
+    </section>
+  </main>
+  <footer>
+    <a href="terms.html" id="fTerms"></a>·<a href="privacy.html" id="fPriv"></a>
+    <div id="from"></div>
+  </footer>
+</div>
+<div class="bar">
+  <div class="in">
+    <img src="assets/icon.png" alt="">
+    <div class="t"><b id="barT"></b><span id="barS"></span></div>
     <a id="open" class="btn primary" href="#"></a>
-    <a id="store" class="btn second" href="#" aria-disabled="true"><img src="assets/icon.png" alt=""><span id="storeText"></span></a>
   </div>
-  <p class="hint" id="hint"></p>
-</main>
-<footer>
-  <a href="terms.html" id="fTerms"></a>·<a href="privacy.html" id="fPriv"></a>
-  <div id="from"></div>
-</footer>
+</div>
 <script>
   // ?l=<live id>  ?p=<product id>  ?s=<seller id>  ?v=<product id of the video>  ?c=<vehicle listing id>  ?h=<property id>  ?r=<referral code>
-  // The page shows a small preview (read-only public data) and, on a phone, also tries to open the app.
+  // The page shows a preview (read-only public data) and, on a phone, also tries to open the app.
   // MEDIA = CloudFront cache in front of Supabase Storage. To go back to plain Supabase: API + "/storage/v1/object/public"
   var MEDIA = "https://d352xpzo3kf3re.cloudfront.net", API = "https://api.appcasho.com", KEY = "sb_publishable_P3xgBpTMeKfP2aN0P2psgQ_9KXIE4bl";
   var APP_STORE_URL = "";   // put the App Store link here when the app is live; until then the button says "coming soon"
+  var TAMARA_ON = true, TAMARA_MIN = 10000;   // the "pay in 4" line shows under item prices of 100 SAR or more (same as the app); set TAMARA_ON false to hide it
   var T = {
-    en: { open: "Open in Casho", store: "Download the app", soon: "Coming soon on the App Store", hint: "If nothing happens, Casho is not installed on this phone yet.", terms: "Terms", priv: "Privacy", from: "from Mrsam", other: "العربية",
+    en: { open: "Open in Casho", store: "Download the app", soon: "Coming soon on the App Store", terms: "Terms", priv: "Privacy", from: "from Mrsam", other: "العربية",
           tagline: "Shop live from sellers in Saudi Arabia. Watch, bid and buy.", bad: "This link is not valid.", item: "Item", video: "Video", car: "Vehicle", auction: "Auction", property: "Property", seller: "Seller",
-          sale: "For sale", rent: "For rent", code: "Referral code", codeHint: "Open Casho and enter this code at checkout for a discount.", ask: "Ask the seller for the price", watch: "Watch lives and shop on Casho." },
-    ar: { open: "افتح في كاشو", store: "حمّل التطبيق", soon: "قريبًا على App Store", hint: "إذا لم يحدث شيء فلم يتم تثبيت كاشو على هذا الجوال بعد.", terms: "الشروط", priv: "الخصوصية", from: "من مرسام", other: "English",
+          sale: "For sale", rent: "For rent", code: "Referral code", codeHint: "Open Casho and enter this code at checkout for a discount.", ask: "Ask the seller for the price", watch: "Watch lives and shop on Casho.",
+          barT: "Casho", barS: "Shop live in Saudi Arabia", appT: "See it live on Casho", appP: "Watch sellers go live, chat with them, bid in auctions and pay safely, all in one app.",
+          w1: "Watch sellers live", w2: "Secure checkout", w3: "Chat with the seller", desc: "Description", by: "Sold by", view: "View shop",
+          tmT: "Pay in 4 payments of ", tmS: "Sharia-compliant, with Tamara", photos: "photos",
+          cond: { new: "New", used: "Used", custom: "Made to order", damaged: "Damaged", for_parts: "For parts only", under_construction: "Under construction" }, km: "km", beds: "bedrooms", year: "Year" },
+    ar: { open: "افتح في كاشو", store: "حمّل التطبيق", soon: "قريبًا على App Store", terms: "الشروط", priv: "الخصوصية", from: "من مرسام", other: "English",
           tagline: "تسوق مباشرة من بائعين في السعودية. شاهد وزايد واشتر.", bad: "هذا الرابط غير صالح.", item: "منتج", video: "فيديو", car: "مركبة", auction: "مزاد", property: "عقار", seller: "بائع",
-          sale: "للبيع", rent: "للإيجار", code: "رمز الإحالة", codeHint: "افتح كاشو وأدخل هذا الرمز عند الدفع للحصول على خصم.", ask: "اسأل البائع عن السعر", watch: "شاهد البثوث المباشرة وتسوق على كاشو." }
+          sale: "للبيع", rent: "للإيجار", code: "رمز الإحالة", codeHint: "افتح كاشو وأدخل هذا الرمز عند الدفع للحصول على خصم.", ask: "اسأل البائع عن السعر", watch: "شاهد البثوث المباشرة وتسوق على كاشو.",
+          barT: "كاشو", barS: "تسوق مباشرة في السعودية", appT: "شاهده مباشرة على كاشو", appP: "شاهد البائعين مباشرة، وتحدث معهم، وزايد في المزادات، وادفع بأمان، كل ذلك في تطبيق واحد.",
+          w1: "شاهد البائعين مباشرة", w2: "دفع آمن", w3: "تحدث مع البائع", desc: "الوصف", by: "البائع", view: "عرض المتجر",
+          tmT: "ادفع على 4 دفعات، كل دفعة ", tmS: "متوافق مع الشريعة، عبر تمارا", photos: "صور",
+          cond: { new: "جديد", used: "مستعمل", custom: "حسب الطلب", damaged: "متضرر", for_parts: "قطع غيار فقط", under_construction: "تحت الإنشاء" }, km: "كم", beds: "غرف نوم", year: "السنة" }
   };
   var lang = (localStorage.getItem("casho_lang") || ((navigator.language || "").toLowerCase().indexOf("ar") === 0 ? "ar" : "en"));
   var $ = function (x) { return document.getElementById(x); };
-  var current = null;   // what the card shows, so a language switch can redraw it
+  var current = null;   // what the page shows, so a language switch can redraw it
 
   function applyLang() {
     var t = T[lang];
     document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     $("logoL").src = lang === "ar" ? "assets/logo-ar-light.webp?v=5" : "assets/logo-light.webp?v=5";
     $("logoD").src = lang === "ar" ? "assets/logo-ar-dark.webp?v=5" : "assets/logo-dark.webp?v=5";
-    $("lang").textContent = t.other; $("open").textContent = t.open; $("hint").textContent = t.hint;
-    $("storeText").textContent = APP_STORE_URL ? t.store : t.soon;
+    $("lang").textContent = t.other; $("open").textContent = t.open; $("open2").textContent = t.open;
+    $("barT").textContent = t.barT; $("barS").textContent = t.barS; $("appT").textContent = t.appT; $("appP").textContent = t.appP;
+    $("w1").textContent = t.w1; $("w2").textContent = t.w2; $("w3").textContent = t.w3; $("descT").textContent = t.desc;
     $("fTerms").textContent = t.terms; $("fPriv").textContent = t.priv; $("from").textContent = t.from;
     $("bdesc").textContent = t.tagline; $("bname").textContent = lang === "ar" ? "كاشو" : "Casho";
     if (current) draw();
   }
   $("lang").onclick = function () { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("casho_lang", lang); } catch (e) {} applyLang(); };
-  if (APP_STORE_URL) { $("store").href = APP_STORE_URL; $("store").removeAttribute("aria-disabled"); } else { $("store").onclick = function (e) { e.preventDefault(); }; }
 
   function sar(h) { return (h / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " SAR"; }
   function get(path) { return fetch(API + "/rest/v1/" + path, { headers: hdr }).then(function (r) { return r.json(); }); }
   var hdr = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
   function rpc(name, body) { return fetch(API + "/rest/v1/rpc/" + name, { method: "POST", headers: hdr, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  function esc(s) { return String(s == null ? "" : s); }
 
-  // c = what to show: { chip: key, title, price: text or key, meta: text, by, desc, photo }
+  // c = what to show: { chip, title, price: text or "ask", was, facts: [text or function], seller: {name, username, avatar}, desc, photos: [paths], tamara: halalas }
   function show(c) { current = c; draw(); }
   function draw() {
     var t = T[lang], c = current;
-    $("skel").hidden = true; $("brandcard").hidden = true; $("body").hidden = false;
+    $("skel").hidden = true; $("brandcard").hidden = true; $("view").hidden = false;
     $("chip").textContent = t[c.chip] || c.chip;
-    $("name").textContent = c.title || ""; $("price").textContent = c.price === "ask" ? t.ask : (c.price || ""); $("price").hidden = !c.price;
-    $("meta").textContent = typeof c.meta === "function" ? c.meta(t) : (c.meta || ""); $("meta").hidden = !$("meta").textContent;
-    $("by").textContent = ""; if (c.by) { var bd = document.createElement("bdi"); bd.textContent = c.by; $("by").appendChild(bd); } $("by").hidden = !c.by; $("desc").textContent = (c.desc || "").slice(0, 300); $("desc").hidden = !c.desc;
-    if (c.photo) { $("pic").src = MEDIA + "/product-photos/" + encodeURI(c.photo); $("pic").hidden = false; } else { $("pic").hidden = true; }
+    $("name").textContent = c.title || "";
+    $("price").textContent = c.price === "ask" ? t.ask : (c.price || ""); $("price").hidden = !c.price;
+    var off = c.was && c.rawPrice && c.was > c.rawPrice ? Math.round((c.was - c.rawPrice) * 100 / c.was) : 0;
+    $("was").hidden = $("off").hidden = !off; if (off) { $("was").textContent = sar(c.was); $("off").textContent = "-" + off + "%"; }
+    var tm = TAMARA_ON && c.tamara && c.tamara >= TAMARA_MIN; $("tamara").hidden = !tm;
+    if (tm) { $("tamaraT").textContent = t.tmT + sar(Math.round(c.tamara / 4)); $("tamaraS").textContent = t.tmS; }
+    $("facts").textContent = "";
+    (c.facts || []).forEach(function (f) { var x = typeof f === "function" ? f(t) : f; if (!x) return; var li = document.createElement("li"); li.textContent = x; $("facts").appendChild(li); });
+    var strip = $("strip"), ph = c.photos || [];
+    if (strip.getAttribute("data-k") !== ph.join("|")) {
+      strip.textContent = ""; strip.setAttribute("data-k", ph.join("|"));
+      ph.forEach(function (p, i) { var im = document.createElement("img"); im.alt = ""; if (i) im.loading = "lazy"; im.src = MEDIA + "/product-photos/" + encodeURI(p); strip.appendChild(im); });
+      strip.onscroll = function () { var i = Math.round(Math.abs(strip.scrollLeft) / strip.clientWidth) + 1; $("count").textContent = i + "/" + ph.length; };
+    }
+    $("count").hidden = ph.length < 2; if (ph.length > 1) $("count").textContent = "1/" + ph.length;
+    $("view").querySelector(".gal").hidden = !ph.length;
+    var s = c.seller; $("seller").hidden = !s || !s.name;
+    if (s && s.name) {
+      $("sname").textContent = s.name; $("sun").textContent = (s.username ? "@" + s.username + " · " : "") + t.view;
+      $("sav").src = s.avatar ? MEDIA + "/avatars/" + encodeURI(s.avatar) : "assets/icon.png";
+      if (s.username) $("seller").href = "/@" + s.username; else $("seller").removeAttribute("href");
+    }
+    $("desc").textContent = (c.desc || "").slice(0, 600); $("descBox").hidden = !c.desc;
     document.title = (c.title || "Casho") + " · Casho";
   }
-  function brand(title, desc) { $("skel").hidden = true; $("body").hidden = true; $("pic").hidden = true; $("brandcard").hidden = false; if (title) $("bname").textContent = title; if (desc) $("bdesc").textContent = desc; }
+  function brand(title, desc) { $("skel").hidden = true; $("view").hidden = true; $("brandcard").hidden = false; if (title) $("bname").textContent = title; if (desc) $("bdesc").textContent = desc; }
+  function who(v) { return v.seller_name ? { name: v.seller_name, username: v.seller_username, avatar: v.seller_avatar } : null; }
 
   var q = new URLSearchParams(location.search), kind = ["p", "s", "v", "c", "h", "r", "l"].find(function (k) { return q.get(k); });
   var id = kind && q.get(kind);
+  if (!(kind === "r" || kind === "l" || kind === "s") && id) $("why").hidden = false;
   applyLang();
   if (kind === "r" ? /^[A-Za-z0-9]{3,20}$/.test(id || "") : (id && /^[0-9a-f-]{36}$/i.test(id))) {
     var app = "ocash://" + kind + "/" + id;
-    $("open").href = app;
+    $("open").href = app; $("open2").href = app;
+    if (APP_STORE_URL) { $("open2").insertAdjacentHTML("afterend", '<a class="btn second" style="margin:12px 0 0" href="' + APP_STORE_URL + '"><img src="assets/icon.png" alt="">' + T[lang].store + '</a>'); }
     if (kind === "r") { brand("Casho", T[lang].code + ": " + id.toUpperCase() + ". " + T[lang].codeHint); }
     else if (kind === "c") rpc("vehicle_listing", { p_id: id }).then(function (v) {
       if (!v || !v.title) return brand();
       show({ chip: v.sale_type === "auction" ? "auction" : "car", title: v.title, price: v.sale_type === "auction" ? "" : (v.price_halalas ? sar(v.price_halalas) : "ask"),
-             meta: [v.brand, v.model, v.year].filter(Boolean).join(" ") + (v.km ? " · " + v.km.toLocaleString("en-US") + " km" : ""),
-             by: v.seller_name ? "@" + (v.seller_username || v.seller_name) : "", desc: v.description, photo: (v.photos || [])[0] });
+             facts: [[v.brand, v.model].filter(Boolean).join(" "), v.year ? String(v.year) : "", v.km ? v.km.toLocaleString("en-US") + " km" : "", function (t) { return t.cond[v.condition] || ""; }],
+             seller: who(v), desc: v.description, photos: v.photos || [] });
     }).catch(function () { brand(); });
     else if (kind === "h") rpc("property_listing", { p_id: id }).then(function (v) {
       if (!v || !v.title) return brand();
       show({ chip: "property", title: v.title, price: v.price_text || "ask",
-             meta: function (t) { return [v.purpose === "rent" ? t.rent : t.sale, v.city, v.area_sqm ? v.area_sqm + " m²" : ""].filter(Boolean).join(" · "); },
-             by: v.seller_name ? "@" + (v.seller_username || v.seller_name) : "", desc: v.description, photo: (v.photos || [])[0] });
+             facts: [function (t) { return v.purpose === "rent" ? t.rent : t.sale; }, [v.city, v.district].filter(Boolean).join(" · "), v.area_sqm ? v.area_sqm + " m²" : "",
+                     function (t) { return v.bedrooms ? v.bedrooms + " " + t.beds : ""; }, function (t) { return t.cond[v.condition] || ""; }],
+             seller: who(v), desc: v.description, photos: v.photos || [] });
     }).catch(function () { brand(); });
-    else if (kind === "l") get("lives?id=eq." + id + "&select=title,status,seller_id&limit=1").then(function (r) {
+    else if (kind === "l") { $("why").hidden = true; get("lives?id=eq." + id + "&select=title,status,seller_id&limit=1").then(function (r) {
       var l = r && r[0]; if (!l) return brand();
       var txt = { en: { on: "● LIVE NOW", off: "This live has ended" }, ar: { on: "● بث مباشر الآن", off: "انتهى هذا البث" } };
       get("profiles?id=eq." + l.seller_id + "&select=display_name,username&limit=1").then(function (s2) {
-        var who = s2 && s2[0] ? (s2[0].display_name || "@" + s2[0].username) : "";
-        brand(l.title, (l.status === "live" ? txt[lang].on : txt[lang].off) + (who ? " · " + who : ""));
+        var w = s2 && s2[0] ? (s2[0].display_name || "@" + s2[0].username) : "";
+        brand(l.title, (l.status === "live" ? txt[lang].on : txt[lang].off) + (w ? " · " + w : ""));
       }).catch(function () { brand(l.title); });
-    }).catch(function () { brand(); });
-    else if (kind === "s") get("profiles?id=eq." + id + "&select=display_name,username&limit=1").then(function (r) {
-      if (r && r[0]) brand(r[0].display_name || "@" + r[0].username, T[lang].watch + (r[0].username ? "  @" + r[0].username : "")); else brand();
-    }).catch(function () { brand(); });
-    else get("products?id=eq." + id + "&select=title,price_halalas,photos,description,seller_id&limit=1").then(function (r) {
+    }).catch(function () { brand(); }); }
+    else if (kind === "s") { $("why").hidden = true; get("profiles?id=eq." + id + "&select=display_name,username&limit=1").then(function (r) {
+      if (r && r[0]) { if (r[0].username) { location.replace("/@" + r[0].username); return; } brand(r[0].display_name, T[lang].watch); } else brand();
+    }).catch(function () { brand(); }); }
+    else get("products?id=eq." + id + "&select=title,price_halalas,price_was_halalas,photos,description,seller_id,condition&limit=1").then(function (r) {
       var p = r && r[0]; if (!p) return brand();
-      show({ chip: "item", title: p.title, price: sar(p.price_halalas), desc: p.description, photo: (p.photos || [])[0] });
-      get("profiles?id=eq." + p.seller_id + "&select=display_name,username&limit=1").then(function (s) { if (s && s[0] && current) { current.by = "@" + (s[0].username || s[0].display_name); draw(); } });
+      show({ chip: "item", title: p.title, price: sar(p.price_halalas), rawPrice: p.price_halalas, was: p.price_was_halalas, tamara: p.price_halalas,
+             facts: [function (t) { return t.cond[p.condition] || ""; }], desc: p.description, photos: p.photos || [] });
+      get("profiles?id=eq." + p.seller_id + "&select=display_name,username,avatar_path&limit=1").then(function (s) {
+        if (s && s[0] && current) { current.seller = { name: s[0].display_name || s[0].username, username: s[0].username, avatar: s[0].avatar_path }; draw(); }
+      });
     }).catch(function () { brand(); });
     if (/iPhone|iPad|Android/i.test(navigator.userAgent)) location.href = app;   // on a phone, also try to open the app
-  } else { brand("Casho", T[lang].bad); $("open").href = "./"; }
+  } else { brand("Casho", T[lang].bad); $("open").href = "./"; $("open2").href = "./"; $("why").hidden = true; }
 </script>
 </body>
 </html>
