@@ -19,86 +19,160 @@
   @font-face { font-family:"Tajawal"; src:url(assets/fonts/Tajawal-Regular-ar.woff2) format("woff2"); font-weight:400; font-display:swap; unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F; }
   @font-face { font-family:"Tajawal"; src:url(assets/fonts/Tajawal-Bold-ar.woff2) format("woff2"); font-weight:700 800; font-display:swap; unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F; }
 
-  /* Casho brand kit v1: emerald, deep emerald, forest, ivory, cream, mint, gold */
+  /* Casho brand: emerald green, blue, ink black, white */
   :root {
-    --emerald:#28d17c; --deep:#1f57d6; --forest:#101014; --ivory:#ffffff; --cream:#ffffff; --mint:#3478ff; --gold:#28d17c;
-    --bg:var(--ivory); --card:#f6f6f8; --fg:#101014; --mut:#5b5b66; --line:#e4e4ea; --price:var(--deep); --btn:var(--emerald); --btnfg:#101014;
+    --emerald:#28d17c; --blue:#1f57d6; --ink:#101014;
+    --bg:#ffffff; --card:#f6f6f8; --fg:#101014; --mut:#5b5b66; --line:#e4e4ea; --price:var(--blue); --pill:#ffffff; --pillfg:#101014; --bar:rgba(255,255,255,.92);
     --font: "Manrope","Tajawal",-apple-system,"Segoe UI",sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:var(--forest); --card:#1b1b21; --fg:#f5f5f7; --mut:#a7a7b4; --line:#2c2c34; --price:var(--cream); --btn:var(--emerald); }
+    :root { --bg:#101014; --card:#1b1b21; --fg:#f5f5f7; --mut:#a7a7b4; --line:#2c2c34; --price:#ffffff; --bar:rgba(16,16,20,.92); }
   }
   * { box-sizing:border-box; }
   html[lang=ar] { --font: "Tajawal","Manrope",-apple-system,"Segoe UI",sans-serif; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 var(--font); min-height:100vh; display:flex; flex-direction:column; }
-  header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; max-width:560px; width:100%; margin:0 auto; }
-  header img { height:34px; width:auto; display:block; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 var(--font); min-height:100vh; padding-bottom:96px; }
+  .wrap { max-width:560px; margin:0 auto; padding:0 16px; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:14px 0; }
+  header img { height:32px; width:auto; display:block; }
   .logo-dark { display:none; } @media (prefers-color-scheme: dark) { .logo-light { display:none; } .logo-dark { display:block; } }
   #lang { background:none; border:1px solid var(--line); color:var(--fg); font:600 14px var(--font); padding:6px 14px; border-radius:999px; cursor:pointer; }
-  main { flex:1; width:100%; max-width:560px; margin:0 auto; padding:4px 20px 28px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:22px; overflow:hidden; box-shadow:0 10px 30px rgba(16,16,20,.12); }
-  #pic { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:var(--line); }
-  .body { padding:18px 20px 20px; }
-  .chip { display:inline-block; background:var(--forest); color:var(--cream); font-weight:700; font-size:12px; letter-spacing:.04em; text-transform:uppercase; padding:4px 12px; border-radius:999px; border:1px solid var(--gold); }
-  h1 { font-size:26px; line-height:1.25; font-weight:800; margin:12px 0 6px; overflow-wrap:anywhere; }
-  .price { font-size:24px; font-weight:800; color:var(--price); margin:0 0 6px; }
-  .meta, .by { color:var(--mut); font-size:15px; margin:2px 0; }
-  .desc { margin:12px 0 0; white-space:pre-line; color:var(--fg); opacity:.9; overflow-wrap:anywhere; }
-  .brandcard { text-align:center; padding:34px 20px; } .brandcard img { width:96px; height:96px; border-radius:22px; }
-  .brandcard h1 { margin-top:16px; }
-  .actions { display:grid; gap:12px; margin-top:20px; }
-  .btn { display:flex; align-items:center; justify-content:center; gap:10px; min-height:54px; border-radius:16px; font:800 17px var(--font); text-decoration:none; text-align:center; padding:0 18px; }
-  .btn.primary { background:var(--btn); color:var(--btnfg); box-shadow:0 6px 16px rgba(40,209,124,.35); }
-  .btn.second { background:transparent; color:var(--fg); border:1.5px solid var(--gold); }
-  .btn.second img { width:26px; height:26px; border-radius:7px; }
-  .btn[aria-disabled=true] { opacity:.75; cursor:default; }
-  .hint { color:var(--mut); font-size:14px; text-align:center; margin:14px 0 0; }
-  .skel { height:220px; background:linear-gradient(90deg,var(--line),transparent,var(--line)); background-size:200% 100%; animation:sh 1.4s infinite linear; }
-  @keyframes sh { to { background-position:-200% 0; } }
-  footer { text-align:center; color:var(--mut); font-size:13px; padding:8px 20px 28px; }
-  footer a { color:var(--mut); margin:0 8px; }
-  [hidden] { display:none !important; }
+  :focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
 
-  .who { display:flex; gap:16px; align-items:center; padding:20px; }
-  .who img { width:84px; height:84px; border-radius:50%; object-fit:cover; background:var(--line); flex:none; }
-  .who h1 { margin:0; font-size:24px; } .who .meta { margin:2px 0; }
-  .live { display:inline-block; background:#e5254b; color:#fff; font-weight:800; font-size:12px; padding:2px 10px; border-radius:999px; margin-inline-start:8px; vertical-align:middle; }
-  .bio { padding:0 20px 20px; margin:0; white-space:pre-line; overflow-wrap:anywhere; }
-  h2 { font-size:20px; font-weight:800; margin:26px 0 10px; }
+  /* photos: swipe sideways */
+  .gal { position:relative; border-radius:24px; overflow:hidden; background:var(--line); }
+  .gal .strip { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; aspect-ratio:4/5; max-height:70vh; width:100%; }
+  .gal .strip::-webkit-scrollbar { display:none; }
+  .gal .strip img { flex:none; width:100%; height:100%; object-fit:cover; scroll-snap-align:center; display:block; }
+  .gal .count { position:absolute; bottom:12px; inset-inline-end:12px; background:rgba(0,0,0,.55); color:#fff; font:700 13px var(--font); padding:3px 11px; border-radius:999px; }
+  .gal .kind { position:absolute; top:12px; inset-inline-start:12px; background:var(--pill); color:var(--pillfg); font:800 13px var(--font); padding:5px 13px; border-radius:999px; box-shadow:0 2px 10px rgba(0,0,0,.2); }
+  .skel { aspect-ratio:4/5; max-height:70vh; border-radius:24px; background:linear-gradient(90deg,var(--line),transparent,var(--line)); background-size:200% 100%; animation:sh 1.4s infinite linear; }
+  @keyframes sh { to { background-position:-200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation:none; } }
+
+  .info { padding:18px 2px 4px; }
+  h1 { font-size:26px; line-height:1.25; font-weight:800; margin:0 0 8px; overflow-wrap:anywhere; }
+  .prow { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 12px; }
+  .price { font-size:32px; line-height:1.1; font-weight:800; color:var(--price); }
+  .was { color:var(--mut); text-decoration:line-through; font-size:16px; }
+  .off { background:#e5254b; color:#fff; font:800 13px var(--font); padding:2px 9px; border-radius:999px; }
+  .tamara { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-top:14px; }
+  .tamara b { display:block; font-size:15px; } .tamara span { color:var(--mut); font-size:13px; }
+  .tamara .tm { font:800 15px var(--font); padding:4px 12px; border-radius:999px; color:#101014; background:linear-gradient(90deg,#ffb8c6,#c4a4ff); flex:none; }
+  .facts { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 0; padding:0; list-style:none; }
+  .facts li { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:5px 13px; font-size:14px; }
+
+  .box { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-top:14px; }
+  .box h2 { font-size:17px; font-weight:800; margin:0 0 8px; }
+  .seller { display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--fg); }
+  .seller img { width:48px; height:48px; border-radius:50%; object-fit:cover; background:var(--line); flex:none; }
+  .seller b { display:block; } .seller span { color:var(--mut); font-size:14px; }
+  .seller .go { margin-inline-start:auto; color:var(--mut); font-size:22px; }
+  [dir=rtl] .seller .go { transform:scaleX(-1); }
+  .desc { margin:0; white-space:pre-line; overflow-wrap:anywhere; }
+
+  .why { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
+  .why div { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 8px; text-align:center; font-size:13px; line-height:1.35; }
+  .why svg { width:26px; height:26px; stroke:var(--emerald); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; display:block; margin:0 auto 6px; }
+
+  .app { margin-top:22px; border-radius:24px; background:var(--ink); color:#fff; padding:22px 20px 0; overflow:hidden; }
+  .app h2 { font-size:22px; line-height:1.25; font-weight:800; margin:0 0 6px; }
+  .app p { margin:0 0 16px; color:#c9c9d4; font-size:15px; }
+  .app .shots { display:flex; justify-content:center; gap:12px; margin-top:20px; }
+  .app .shots img { width:44%; max-width:200px; height:auto; display:block; border-radius:20px 20px 0 0; border:1px solid #2c2c34; border-bottom:0; }
+  .app .shots img + img { margin-top:26px; }
+
+  .btn { display:flex; align-items:center; justify-content:center; gap:10px; min-height:52px; border-radius:16px; font:800 17px var(--font); text-decoration:none; text-align:center; padding:0 18px; }
+  .btn.primary { background:var(--emerald); color:#101014; box-shadow:0 6px 16px rgba(40,209,124,.35); }
+  .btn.second { background:transparent; color:inherit; border:1.5px solid var(--emerald); }
+  .btn.second img { width:24px; height:24px; border-radius:7px; }
+  .btn[aria-disabled=true] { opacity:.8; cursor:default; }
+  .brandcard { text-align:center; padding:40px 20px; background:var(--card); border:1px solid var(--line); border-radius:24px; }
+  .brandcard img { width:96px; height:96px; border-radius:22px; }
+  .brandcard h1 { margin-top:16px; } .brandcard p { color:var(--mut); margin:0; }
+
+  .bar { position:fixed; left:0; right:0; bottom:0; background:var(--bar); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--line); padding:10px 16px calc(10px + env(safe-area-inset-bottom)); z-index:5; }
+  .bar .in { max-width:560px; margin:0 auto; display:flex; align-items:center; gap:12px; }
+  .bar img { width:44px; height:44px; border-radius:11px; flex:none; }
+  .bar .t { flex:1; min-width:0; font-size:13px; line-height:1.3; color:var(--mut); } .bar .t b { display:block; color:var(--fg); font-size:15px; }
+  .bar .btn { min-height:46px; font-size:16px; border-radius:14px; flex:none; }
+  footer { text-align:center; color:var(--mut); font-size:13px; padding:22px 20px 12px; }
+  footer a { color:var(--mut); margin:0 8px; }
+
+
+  /* seller page */
+  .cover { position:relative; border-radius:24px; overflow:hidden; background:linear-gradient(135deg,#101014 0%,#1f57d6 70%,#28d17c 130%); color:#fff; padding:28px 20px 22px; text-align:center; }
+  .cover .av { width:104px; height:104px; border-radius:50%; object-fit:cover; background:#2c2c34; border:4px solid #fff; display:block; margin:0 auto 12px; }
+  .cover h1 { color:#fff; margin:0; font-size:26px; display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; }
+  .cover .un { color:#d7dcf5; margin:2px 0 0; font-size:16px; }
+  .live { display:inline-block; background:#e5254b; color:#fff; font:800 12px var(--font); padding:3px 11px; border-radius:999px; }
+  .stats { display:flex; justify-content:center; gap:28px; margin:16px 0 0; }
+  .stats b { display:block; font-size:20px; } .stats span { color:#d7dcf5; font-size:13px; }
+  .bio { margin:16px 0 0; white-space:pre-line; overflow-wrap:anywhere; color:#eef0fb; font-size:15px; }
+  .cta { display:grid; gap:10px; margin-top:18px; }
+  .cta .btn.second { color:#fff; border-color:rgba(255,255,255,.55); }
+  h2.sec { font-size:20px; font-weight:800; margin:26px 0 12px; display:flex; align-items:center; gap:8px; }
+  h2.sec small { color:var(--mut); font-weight:600; font-size:14px; }
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .tile { display:block; background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; text-decoration:none; color:var(--fg); }
-  .tile img { width:100%; aspect-ratio:1; object-fit:cover; display:block; background:var(--line); }
-  .tile div { padding:8px 10px 10px; } .tile b { display:block; font-size:14px; line-height:1.3; overflow-wrap:anywhere; } .tile span { color:var(--price); font-weight:800; font-size:14px; }
+  .tile { display:block; background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden; text-decoration:none; color:var(--fg); }
+  .tile .ph { position:relative; aspect-ratio:4/5; background:var(--line); }
+  .tile img { width:100%; height:100%; object-fit:cover; display:block; }
+  .tile .tag { position:absolute; top:8px; inset-inline-start:8px; background:#fff; color:#101014; font:800 11px var(--font); padding:3px 9px; border-radius:999px; box-shadow:0 1px 6px rgba(0,0,0,.2); }
+  .tile .tx { padding:9px 11px 12px; } .tile b { display:block; font-size:14px; line-height:1.3; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .tile .pr { color:var(--price); font-weight:800; font-size:15px; margin-top:3px; display:block; }
+  .empty { text-align:center; color:var(--mut); padding:26px 10px; }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
-<header>
-  <a href="./"><img class="logo-light" id="logoL" src="assets/logo-light.webp?v=5" alt="Casho"><img class="logo-dark" id="logoD" src="assets/logo-dark.webp?v=5" alt="Casho"></a>
-  <button id="lang" type="button">العربية</button>
-</header>
-<main>
-  <div class="card" id="card">
-    <div class="skel" id="skel"></div>
+<div class="wrap">
+  <header>
+    <a href="./"><img class="logo-light" id="logoL" src="assets/logo-light.webp?v=5" alt="Casho"><img class="logo-dark" id="logoD" src="assets/logo-dark.webp?v=5" alt="Casho"></a>
+    <button id="lang" type="button">العربية</button>
+  </header>
+  <main>
+    <div class="skel" id="skel" style="aspect-ratio:4/3"></div>
     <div id="top" hidden>
-      <div class="who"><img id="av" alt=""><div><h1><bdi id="nm"></bdi><span class="live" id="live" hidden>LIVE</span></h1><p class="meta"><bdi id="un"></bdi></p><p class="meta" id="fl"></p></div></div>
-      <p class="bio" id="bio"></p>
+      <div class="cover">
+        <img class="av" id="av" alt="">
+        <h1><bdi id="nm"></bdi><span class="live" id="live" hidden></span></h1>
+        <p class="un"><bdi id="un"></bdi></p>
+        <div class="stats"><div><b id="nFol">0</b><span id="lFol"></span></div><div><b id="nList">0</b><span id="lList"></span></div></div>
+        <p class="bio" id="bio"></p>
+        <div class="cta"><a id="open2" class="btn primary" href="#"></a><a id="store" class="btn second" href="#" aria-disabled="true"><img src="assets/icon.png" alt=""><span id="storeText"></span></a></div>
+      </div>
     </div>
     <div class="brandcard" id="bad" hidden><img src="assets/icon.png" alt=""><h1 id="badt"></h1></div>
+    <div id="lists"></div>
+
+    <section class="app">
+      <h2 id="appT"></h2>
+      <p id="appP"></p>
+      <a id="open3" class="btn primary" href="#"></a>
+      <div class="shots"><img src="assets/shot-shop.jpg" alt="" loading="lazy"><img src="assets/shot-explore.jpg" alt="" loading="lazy"></div>
+    </section>
+  </main>
+  <footer><a href="terms.html" id="fTerms"></a>·<a href="privacy.html" id="fPriv"></a><div id="from"></div></footer>
+</div>
+<div class="bar">
+  <div class="in">
+    <img src="assets/icon.png" alt="">
+    <div class="t"><b id="barT"></b><span id="barS"></span></div>
+    <a id="open" class="btn primary" href="#"></a>
   </div>
-  <div class="actions"><a id="open" class="btn primary" href="#"></a><a id="store" class="btn second" href="#" aria-disabled="true"><img src="assets/icon.png" alt=""><span id="storeText"></span></a></div>
-  <div id="lists"></div>
-  <p class="hint" id="hint"></p>
-</main>
-<footer><a href="terms.html" id="fTerms"></a>·<a href="privacy.html" id="fPriv"></a><div id="from"></div></footer>
+</div>
 <script>
   // /@username  (404.html sends it here as ?u=username). Shows the public seller page: profile + what the seller has for sale; every tile opens its own share page (open.html).
   var MEDIA = "https://d352xpzo3kf3re.cloudfront.net", API = "https://api.appcasho.com", KEY = "sb_publishable_P3xgBpTMeKfP2aN0P2psgQ_9KXIE4bl";
   var APP_STORE_URL = "";   // the App Store link when the app is live (same as in open.html)
   var T = {
-    en: { other: "العربية", open: "Open in Casho", store: "Download the app", soon: "Coming soon on the App Store", hint: "If nothing happens, Casho is not installed on this phone yet.", terms: "Terms", priv: "Privacy", from: "from Mrsam",
-          bad: "This seller page was not found.", items: "Items", vehicles: "Vehicles", properties: "Properties", followers: "followers", ask: "Ask the seller", live: "LIVE" },
-    ar: { other: "English", open: "افتح في كاشو", store: "حمّل التطبيق", soon: "قريبًا على App Store", hint: "إذا لم يحدث شيء فلم يتم تثبيت كاشو على هذا الجوال بعد.", terms: "الشروط", priv: "الخصوصية", from: "من مرسام",
-          bad: "لم يتم العثور على صفحة هذا البائع.", items: "المنتجات", vehicles: "المركبات", properties: "العقارات", followers: "متابع", ask: "اسأل البائع", live: "مباشر" }
+    en: { other: "العربية", open: "Open in Casho", store: "Download the app", soon: "Coming soon on the App Store", terms: "Terms", priv: "Privacy", from: "from Mrsam",
+          bad: "This seller page was not found.", items: "Items", vehicles: "Vehicles", properties: "Properties", followers: "followers", listings: "listings", ask: "Ask the seller", live: "LIVE NOW",
+          follow: "Follow in Casho", barT: "Casho", barS: "Shop live in Saudi Arabia", appT: "Shop with them live on Casho", appP: "Follow sellers, watch them go live, chat, bid in auctions and pay safely, all in one app.",
+          tagItem: "Item", tagCar: "Car", tagAuction: "Auction", tagProp: "Property" },
+    ar: { other: "English", open: "افتح في كاشو", store: "حمّل التطبيق", soon: "قريبًا على App Store", terms: "الشروط", priv: "الخصوصية", from: "من مرسام",
+          bad: "لم يتم العثور على صفحة هذا البائع.", items: "المنتجات", vehicles: "المركبات", properties: "العقارات", followers: "متابع", listings: "منتج وعرض", ask: "اسأل البائع", live: "مباشر الآن",
+          follow: "تابعه في كاشو", barT: "كاشو", barS: "تسوق مباشرة في السعودية", appT: "تسوق معهم مباشرة على كاشو", appP: "تابع البائعين، شاهدهم مباشرة، تحدث معهم، زايد في المزادات وادفع بأمان، كل ذلك في تطبيق واحد.",
+          tagItem: "منتج", tagCar: "مركبة", tagAuction: "مزاد", tagProp: "عقار" }
   };
   var lang = (localStorage.getItem("casho_lang") || ((navigator.language || "").toLowerCase().indexOf("ar") === 0 ? "ar" : "en"));
   var $ = function (x) { return document.getElementById(x); }, data = null;
@@ -107,36 +181,43 @@
     var t = T[lang];
     document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     $("logoL").src = lang === "ar" ? "assets/logo-ar-light.webp?v=5" : "assets/logo-light.webp?v=5"; $("logoD").src = lang === "ar" ? "assets/logo-ar-dark.webp?v=5" : "assets/logo-dark.webp?v=5";
-    $("lang").textContent = t.other; $("open").textContent = t.open; $("hint").textContent = t.hint; $("storeText").textContent = APP_STORE_URL ? t.store : t.soon;
+    $("lang").textContent = t.other; $("open").textContent = t.open; $("open3").textContent = t.open; $("open2").textContent = t.follow; $("storeText").textContent = APP_STORE_URL ? t.store : t.soon;
+    $("barT").textContent = t.barT; $("barS").textContent = t.barS; $("appT").textContent = t.appT; $("appP").textContent = t.appP;
     $("fTerms").textContent = t.terms; $("fPriv").textContent = t.priv; $("from").textContent = t.from; $("live").textContent = t.live;
+    $("lFol").textContent = t.followers; $("lList").textContent = t.listings;
     if (data) draw(); else if (!$("bad").hidden) $("badt").textContent = t.bad;
   }
   $("lang").onclick = function () { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("casho_lang", lang); } catch (e) {} applyLang(); };
   if (APP_STORE_URL) { $("store").href = APP_STORE_URL; $("store").removeAttribute("aria-disabled"); } else { $("store").onclick = function (e) { e.preventDefault(); }; }
 
-  function tile(href, photo, title, price) {
+  function tile(href, photo, tag, title, price) {
     var a = document.createElement("a"); a.className = "tile"; a.href = href;
-    var im = document.createElement("img"); im.loading = "lazy"; im.alt = ""; if (photo) im.src = MEDIA + "/product-photos/" + encodeURI(photo); a.appendChild(im);
-    var d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span"); b.textContent = title; s.textContent = price || ""; d.appendChild(b); d.appendChild(s); a.appendChild(d); return a;
+    var ph = document.createElement("div"); ph.className = "ph";
+    var im = document.createElement("img"); im.loading = "lazy"; im.alt = ""; if (photo) im.src = MEDIA + "/product-photos/" + encodeURI(photo); ph.appendChild(im);
+    var g = document.createElement("span"); g.className = "tag"; g.textContent = tag; ph.appendChild(g); a.appendChild(ph);
+    var d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span"); d.className = "tx"; s.className = "pr"; b.textContent = title; s.textContent = price || "\u00a0"; d.appendChild(b); d.appendChild(s); a.appendChild(d); return a;
   }
   function section(key, rows, make) {
     if (!rows || !rows.length) return;
-    var h = document.createElement("h2"); h.textContent = T[lang][key]; $("lists").appendChild(h);
+    var h = document.createElement("h2"); h.className = "sec"; h.textContent = T[lang][key]; var n = document.createElement("small"); n.textContent = rows.length; h.appendChild(n); $("lists").appendChild(h);
     var g = document.createElement("div"); g.className = "grid"; rows.forEach(function (r) { g.appendChild(make(r)); }); $("lists").appendChild(g);
   }
   function draw() {
     var t = T[lang], d = data;
     $("skel").hidden = true; $("bad").hidden = true; $("top").hidden = false;
     $("nm").textContent = d.display_name || ""; $("un").textContent = d.username ? "@" + d.username : ""; $("live").hidden = !d.live;
-    $("fl").textContent = d.followers + " " + t.followers; $("bio").textContent = d.bio || ""; $("bio").hidden = !d.bio;
+    $("nFol").textContent = (d.followers || 0).toLocaleString("en-US");
+    $("nList").textContent = ((d.items || []).length + (d.vehicles || []).length + (d.properties || []).length).toLocaleString("en-US");
+    $("bio").textContent = d.bio || ""; $("bio").hidden = !d.bio;
     $("av").src = d.avatar_path ? MEDIA + "/avatars/" + encodeURI(d.avatar_path) : "assets/icon.png";
     document.title = (d.display_name || "Casho") + " · Casho";
     $("lists").textContent = "";
-    section("items", d.items, function (x) { return tile("open.html?p=" + x.id, x.photo, x.title, sar(x.price_halalas)); });
-    section("vehicles", d.vehicles, function (x) { return tile("open.html?c=" + x.id, x.photo, x.title, x.sale_type === "auction" ? "" : (x.price_halalas ? sar(x.price_halalas) : t.ask)); });
-    section("properties", d.properties, function (x) { return tile("open.html?h=" + x.id, x.photo, x.title, x.price_text || x.city); });
+    section("items", d.items, function (x) { return tile("open.html?p=" + x.id, x.photo, t.tagItem, x.title, sar(x.price_halalas)); });
+    section("vehicles", d.vehicles, function (x) { return tile("open.html?c=" + x.id, x.photo, x.sale_type === "auction" ? t.tagAuction : t.tagCar, x.title, x.sale_type === "auction" ? "" : (x.price_halalas ? sar(x.price_halalas) : t.ask)); });
+    section("properties", d.properties, function (x) { return tile("open.html?h=" + x.id, x.photo, t.tagProp, x.title, x.price_text || x.city); });
   }
-  function bad() { data = null; $("skel").hidden = true; $("top").hidden = true; $("bad").hidden = false; $("badt").textContent = T[lang].bad; $("open").href = "./"; }
+  function bad() { data = null; $("skel").hidden = true; $("top").hidden = true; $("bad").hidden = false; $("badt").textContent = T[lang].bad; $("open").href = "./"; $("open3").href = "./"; }
+  function link(href) { $("open").href = href; $("open2").href = href; $("open3").href = href; }
 
   var u = (new URLSearchParams(location.search).get("u") || "").replace(/^@/, "");
   applyLang();
@@ -146,7 +227,7 @@
       .then(function (r) { return r.json(); })
       .then(function (r) {
         if (!r || !r.id) return bad();
-        data = r; $("open").href = "ocash://s/" + r.id; draw();
+        data = r; link("ocash://s/" + r.id); draw();
         if (/iPhone|iPad|Android/i.test(navigator.userAgent)) location.href = "ocash://s/" + r.id;   // on a phone, also try to open the app
       }).catch(bad);
   } else bad();
