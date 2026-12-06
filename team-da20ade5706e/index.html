@@ -37,6 +37,14 @@
   button.danger { color:var(--bad); } nav button.on { background:var(--deep); color:#fff; border-color:var(--deep); }
   .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin:10px 0; box-shadow:0 4px 14px rgba(16,16,20,.07); }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  .msg h4 { margin:18px 0 8px; font-size:14px; } .msg h4:first-child { margin-top:0; }
+  .msg .g2, .msg .g3 { display:grid; gap:12px; align-items:start; } .msg .g2 { grid-template-columns:repeat(2, minmax(0, 1fr)); } .msg .g3 { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  .msg .fld, .msg .col { display:flex; flex-direction:column; gap:6px; min-width:0; } .msg .fl { font-size:13px; font-weight:600; color:var(--mut); }
+  .msg input, .msg select, .msg textarea { width:100%; box-sizing:border-box; } .msg textarea { resize:vertical; min-height:120px; }
+  .msg .btns { display:flex; gap:8px; align-items:flex-end; align-self:end; flex-wrap:wrap; } .msg .btns button { flex:1 1 0; }
+  .msg .reach { margin-top:10px; padding:8px 12px; border-radius:10px; background:var(--bg); border:1px solid var(--line); font-size:14px; }
+  .msg .sendrow { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
+  @media (max-width:700px) { .msg .g2, .msg .g3 { grid-template-columns:1fr; } }
   .mut { color:var(--mut); font-size:13px; } .bad { color:var(--bad); } .ok { color:var(--ok); }
   table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:break-word; } th { color:var(--head); }
   #msg { min-height:20px; margin:8px 0; }
@@ -1046,27 +1054,36 @@ const TABS = {
       el("div", {}, "Marketing = news, offers, new products: it goes only to people who switched on \"Send me news and offers\" in the app (emails carry an Unsubscribe link)."),
       el("div", {}, "Important = account, orders, maintenance, policy changes: it goes to everyone you choose. Do not use it for advertising."),
       el("div", { class: "mut" }, "Push: the subject is the title and the start of the message is the text (about 140 characters show). Push goes only to people who allowed notifications. Emails are sent 25 a minute, push 200 a minute. Send yourself a test first.")));
+    const field = (label, input, hint) => el("label", { class: "fld" }, el("span", { class: "fl" }, label), input, hint ? el("span", { class: "mut" }, hint) : "");
     const kind = el("select", {}, el("option", { value: "marketing" }, "Marketing (only people who agreed)"), el("option", { value: "important" }, "Important (everyone chosen)"));
     const aud = el("select", {}, el("option", { value: "all" }, "Everyone"), el("option", { value: "sellers" }, "Sellers only"), el("option", { value: "buyers" }, "Buyers only"));
     const chan = el("select", {}, el("option", { value: "push" }, "Push notification"), el("option", { value: "email" }, "Email"), el("option", { value: "both" }, "Push and email"));
-    const sen = el("input", { size: 50, placeholder: "Title in English (for push: keep it short)" }), sar_ = el("input", { size: 50, placeholder: "العنوان بالعربية (اختياري)", dir: "rtl" });
-    const ben = el("textarea", { rows: 6, cols: 60, placeholder: "Message in English" }), bar_ = el("textarea", { rows: 6, cols: 60, placeholder: "الرسالة بالعربية (اختياري)", dir: "rtl" });
-    const to = el("input", { size: 30, placeholder: "your Casho account email, for the test" });
+    const sen = el("input", { placeholder: "Short title" }), sar_ = el("input", { placeholder: "العنوان (اختياري)", dir: "rtl" });
+    const ben = el("textarea", { rows: 5, placeholder: "Message" }), bar_ = el("textarea", { rows: 5, placeholder: "الرسالة (اختياري)", dir: "rtl" });
+    const to = el("input", { type: "email", placeholder: "your Casho account email" });
+    const open_ = el("select", {}, el("option", { value: "" }, "The app (home)"), el("option", { value: "ocash://tab/foryou" }, "For You"), el("option", { value: "ocash://tab/explore" }, "Explore"), el("option", { value: "ocash://tab/shop" }, "Shop"), el("option", { value: "ocash://tab/orders" }, "Orders"), el("option", { value: "ocash://tab/profile" }, "Profile"));
+    const adv = el("input", { placeholder: "ocash://p/… (one item, video, car, property or seller)" });
     const when = el("input", { type: "datetime-local" });
-    const count = el("span", { class: "mut" }, "");
-    const refresh = async () => { try { const r = await call("admin", { action: "broadcast_count", audience: aud.value, kind: kind.value, channel: chan.value }); count.textContent = `This reaches ${r.count} people${chan.value === "push" ? " with a phone" : ""}.`; } catch (e) { count.textContent = e.message; } };
+    const count = el("div", { class: "reach" }, "");
+    const refresh = async () => { try { const r = await call("admin", { action: "broadcast_count", audience: aud.value, kind: kind.value, channel: chan.value }); count.textContent = `This reaches ${r.count} ${r.count === 1 ? "person" : "people"}${chan.value === "push" ? " with a phone" : ""}.`; } catch (e) { count.textContent = e.message; } };
     kind.onchange = refresh; aud.onchange = refresh; chan.onchange = refresh; refresh();
-    const body = () => ({ subject_en: sen.value, subject_ar: sar_.value, body_en: ben.value, body_ar: bar_.value, audience: aud.value, kind: kind.value, channel: chan.value });
-    v.append(el("div", { class: "card" }, el("div", { class: "row" }, chan, kind, aud, count), el("div", {}, sen), el("div", {}, sar_), el("div", {}, ben), el("div", {}, bar_),
-      el("div", { class: "row" }, to,
-        el("button", { onclick: () => act("admin", { action: "broadcast_test_push", ...body(), to: to.value }, "Test push sent to your phone") }, "Test push to my phone"),
-        el("button", { onclick: () => act("admin", { action: "broadcast_test", ...body(), to: to.value }, "Test email sent") }, "Test email to me")),
-      el("div", { class: "row" }, "Send at (empty = now):", when),
-      el("div", { class: "row" }, el("button", { class: "danger", onclick: async () => {
+    const body = () => ({ subject_en: sen.value, subject_ar: sar_.value, body_en: ben.value, body_ar: bar_.value, audience: aud.value, kind: kind.value, channel: chan.value, link: adv.value.trim() || open_.value });
+    v.append(el("div", { class: "card msg" },
+      el("h4", {}, "1. Who and how"),
+      el("div", { class: "g3" }, field("Send as", chan), field("Type", kind), field("To", aud)), count,
+      el("h4", {}, "2. The message"),
+      el("div", { class: "g2" }, el("div", { class: "col" }, el("b", {}, "English"), sen, ben), el("div", { class: "col" }, el("b", { dir: "rtl" }, "العربية (اختياري)"), sar_, bar_)),
+      el("h4", {}, "3. When someone taps it"),
+      el("div", { class: "g2" }, field("Opens", open_), field("Or a specific link (advanced)", adv)),
+      el("h4", {}, "4. Test, then send"),
+      el("div", { class: "g2" }, field("Send a test to my account", to), el("div", { class: "btns" },
+        el("button", { onclick: () => act("admin", { action: "broadcast_test_push", ...body(), to: to.value }, "Test push sent to your phone") }, "Test push"),
+        el("button", { onclick: () => act("admin", { action: "broadcast_test", ...body(), to: to.value }, "Test email sent") }, "Test email"))),
+      el("div", { class: "g2 sendrow" }, field("Send at (empty = now)", when), el("div", { class: "btns" }, el("button", { class: "primary", onclick: async () => {
         const r = await call("admin", { action: "broadcast_count", audience: aud.value, kind: kind.value, channel: chan.value });
         const at = when.value ? new Date(when.value) : null;
         if (confirm(`${at ? "Schedule for " + at.toLocaleString() + ": " : "Send now: "}this ${kind.value} ${chan.value === "both" ? "push and email" : chan.value} to ${r.count} people? This cannot be undone once it starts.`)) act("admin", { action: "broadcast_create", ...body(), send_at: at ? at.toISOString() : undefined }, at ? "Scheduled" : "Queued: it is being sent");
-      } }, "Send"))));
+      } }, "Send")))));
     const r = await call("admin", { action: "broadcast_list" });
     v.append(el("h3", {}, `Sent and scheduled (${r.broadcasts.length})`));
     for (const x of r.broadcasts) {
