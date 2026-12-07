@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casho (كاشو) – Checkout walkthrough | شرح الدفع</title>
+<meta name="description" content="A walkthrough of the checkout inside the Casho mobile app. No payment is taken on this page.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://appcasho.com/checkout-preview.html">
+<link rel="icon" href="/favicon.ico?v=7" sizes="48x48"><link rel="icon" href="/assets/icon.png?v=7" type="image/png" sizes="192x192">
+<link rel="preload" href="/assets/fonts/Manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Tajawal-Regular-ar.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#101014"><link rel="stylesheet" href="style.css">
+<style>
+.note { border:1.5px solid var(--gold); border-radius:14px; padding:12px 16px; margin:14px 0; background:var(--bg); }
+.co { border:1px solid var(--line); border-radius:18px; background:var(--bg); padding:16px; margin:16px 0; }
+.item { display:flex; gap:14px; align-items:center; }
+.thumb { width:64px; height:64px; border-radius:12px; background:var(--card); border:1px solid var(--line); display:grid; place-items:center; font-size:26px; flex:none; }
+.rows { margin:14px 0 4px; }
+.rows div { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--line); }
+.rows div:last-child { border:0; font-weight:800; font-size:18px; }
+.pay { display:grid; gap:8px; margin:14px 0; }
+.pay label { display:flex; gap:10px; align-items:center; border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; cursor:pointer; }
+.pay input { accent-color:var(--emerald); width:18px; height:18px; }
+.pay label:has(input:checked) { border-color:var(--emerald); }
+.pay small { color:var(--mut); display:block; font-size:13px; }
+.pay input:focus-visible { outline:2px solid var(--link); outline-offset:2px; }
+.btn { width:100%; border:0; border-radius:14px; padding:16px; font:inherit; font-weight:800; font-size:17px; background:var(--head); color:var(--bg); cursor:pointer; }
+.btn:focus-visible { outline:3px solid var(--link); outline-offset:2px; }
+.msg { margin-top:12px; padding:12px 14px; border-radius:12px; background:var(--card); border:1px solid var(--line); display:none; }
+.msg.on { display:block; }
+.soon { font-size:12px; font-weight:700; color:var(--mut); border:1px solid var(--line); border-radius:999px; padding:1px 8px; margin-inline-start:6px; }
+</style>
+</head>
+<body>
+<header class="brand"><a href="index.html"><img class="logo-light" src="/assets/logo-light.webp?v=5" width="165" height="50" alt="Casho"><img class="logo-dark" src="/assets/logo-dark.webp?v=5" width="165" height="50" alt="Casho"></a></header>
+<main>
+<nav><a href="index.html">Casho</a> <a href="guide-buyer.html">Buyer guide · دليل المشتري</a> <a href="support.html">Support · الدعم</a></nav>
+
+<section id="ar" lang="ar" dir="rtl">
+<p><a class="lang" href="#en">English</a></p>
+<h1>شرح الدفع في كاشو</h1>
+<p class="mut">هذه الصفحة للشرح فقط، ولا يتم أي دفع فيها.</p>
+<div class="note"><b>كاشو تطبيق جوال (آيفون)</b>، وليس متجرًا إلكترونيًا على الموقع. الشراء والدفع يتمان داخل التطبيق فقط. هذه الصفحة تعرض كيف تبدو شاشة الدفع في التطبيق حتى تراجعها بسهولة. الطلب أدناه مثال، وليس طلبًا حقيقيًا.</div>
+
+<div class="co" data-demo>
+<div class="item"><div class="thumb" aria-hidden="true">🛍️</div><div><b>منتج تجريبي</b><div class="mut">يعرضه البائع في بث مباشر</div></div></div>
+<div class="rows">
+<div><span>سعر المنتج</span><span>250.00 ر.س</span></div>
+<div><span>الشحن</span><span>25.00 ر.س</span></div>
+<div><span>الإجمالي (شامل الضريبة)</span><span>275.00 ر.س</span></div>
+</div>
+<div class="pay" role="radiogroup" aria-label="طريقة الدفع">
+<label><input type="radio" name="p-ar" checked> <span>Apple Pay<small>الدفع بلمسة واحدة</small></span></label>
+<label><input type="radio" name="p-ar"> <span>بطاقة (مدى، فيزا، ماستركارد)<small>مع تأكيد البنك 3-D Secure</small></span></label>
+<label><input type="radio" name="p-ar"> <span>تمارا<small>قسّمها على ٤ دفعات</small></span></label>
+<label><input type="radio" name="p-ar"> <span>تابي <span class="soon">بعد الموافقة</span><small>الدفع بالتقسيط، سيُفعّل بعد اعتماد حساب التاجر</small></span></label>
+</div>
+<button class="btn" type="button">ادفع ٢٧٥٫٠٠ ر.س</button>
+<div class="msg" role="status">هذا شرح فقط ولم يتم أي دفع. في التطبيق يفتح هنا Apple Pay أو صفحة البطاقة أو صفحة تمارا أو تابي، ثم يؤكد خادمنا الدفع مع مزوّد الدفع قبل اعتبار الطلب مدفوعًا.</div>
+</div>
+
+<h2>خطوات الشراء في التطبيق</h2>
+<ol>
+<li>تشاهد البث المباشر أو الفيديو وتضغط <b>شراء</b> على المنتج.</li>
+<li>تراجع <b>عنوان التوصيل</b> داخل السعودية.</li>
+<li>ترى <b>السعر + الشحن = الإجمالي</b> قبل الدفع.</li>
+<li>تدفع عبر مزوّد الدفع المرخّص (مويسر)، أو تمارا، أو تابي بعد تفعيله. لا نخزّن بيانات البطاقة أبدًا.</li>
+<li>تصلك <b>فاتورة PDF</b> بالبريد وتتابع الطلب والشحن من تبويب الطلبات.</li>
+<li>لديك <b>٧ أيام</b> بعد الاستلام للإبلاغ عن مشكلة وطلب الإرجاع.</li>
+</ol>
+<p class="mut">لتجربة التطبيق: نوفر حسابًا تجريبيًا وبناءً على TestFlight عند الطلب. راسلنا على <a href="mailto:support@appcasho.com">support@appcasho.com</a>. <a href="terms.html">الشروط</a> · <a href="privacy.html">الخصوصية</a></p>
+</section>
+
+<section id="en" lang="en" dir="ltr">
+<p><a class="lang" href="#ar">العربية</a></p>
+<h1>Checkout walkthrough</h1>
+<p class="mut">This page is for explanation only. No payment is taken here.</p>
+<div class="note"><b>Casho is a mobile app (iPhone)</b>, not a web store. Buying and paying happen only inside the app. This page shows what the app's checkout screen looks like so it is easy to review. The order below is a sample, not a real order.</div>
+
+<div class="co" data-demo>
+<div class="item"><div class="thumb" aria-hidden="true">🛍️</div><div><b>Sample item</b><div class="mut">Shown by the seller in a live video</div></div></div>
+<div class="rows">
+<div><span>Item price</span><span>SAR 250.00</span></div>
+<div><span>Shipping</span><span>SAR 25.00</span></div>
+<div><span>Total (VAT included)</span><span>SAR 275.00</span></div>
+</div>
+<div class="pay" role="radiogroup" aria-label="Payment method">
+<label><input type="radio" name="p-en" checked> <span>Apple Pay<small>One touch</small></span></label>
+<label><input type="radio" name="p-en"> <span>Card (mada, Visa, Mastercard)<small>With bank confirmation (3-D Secure)</small></span></label>
+<label><input type="radio" name="p-en"> <span>Tamara<small>Split in 4 payments</small></span></label>
+<label><input type="radio" name="p-en"> <span>Tabby <span class="soon">after approval</span><small>Pay in installments, to be enabled once the merchant account is approved</small></span></label>
+</div>
+<button class="btn" type="button">Pay SAR 275.00</button>
+<div class="msg" role="status">This is a walkthrough and no payment was made. In the app this opens Apple Pay, the card page, Tamara or Tabby, and then our server confirms the payment with the payment provider before the order counts as paid.</div>
+</div>
+
+<h2>How buying works in the app</h2>
+<ol>
+<li>Watch a live or a video and tap <b>Buy</b> on the product.</li>
+<li>Check the <b>delivery address</b> (inside Saudi Arabia).</li>
+<li>See <b>price + shipping = total</b> before paying.</li>
+<li>Pay through the licensed payment provider (Moyasar), Tamara, or Tabby once it is enabled. We never store card details.</li>
+<li>A <b>PDF invoice</b> arrives by email and you follow the order and shipping in the Orders tab.</li>
+<li>You have <b>7 days</b> after delivery to report a problem and ask for a return.</li>
+</ol>
+<p class="mut">To try the app we can provide a test account and a TestFlight build on request. Write to <a href="mailto:support@appcasho.com">support@appcasho.com</a>. <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
+</section>
+</main>
+<script>
+document.querySelectorAll('[data-demo]').forEach(function (box) {
+  var msg = box.querySelector('.msg');
+  box.querySelector('.btn').addEventListener('click', function () { msg.classList.add('on'); });
+  box.querySelectorAll('input').forEach(function (i) { i.addEventListener('change', function () { msg.classList.remove('on'); }); });
+});
+</script>
+</body>
+</html>
