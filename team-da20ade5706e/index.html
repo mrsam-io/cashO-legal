@@ -775,6 +775,15 @@ const TABS = {
     }
   },
 
+  async Shipping(v) {   // 275: automatic shipping on/off (owner only)
+    const r = await call("admin", { action: "shipping_switch" }), on = r.enabled;
+    v.append(el("div", { class: "card" }, el("b", {}, "Automatic shipping: " + (on ? "ON" : "OFF")),
+      el("div", { class: "mut" }, "When ON, a seller with a paid courier order sees a Create shipment button that books the courier and marks the order shipped. Typing a tracking number by hand always stays possible."),
+      el("div", { class: "mut" }, "Courier connected: " + (r.provider === "torod" ? "Torod" : r.provider === "mock" ? "TEST mode (fake parcels with TEST- tracking numbers, never use with real customers)" : "none yet")),
+      isOwner ? el("div", { class: "row" }, el("button", { class: on ? "danger" : "primary", onclick: () => confirm(on ? "Turn automatic shipping OFF? Sellers will ship by hand." : "Turn automatic shipping ON for every seller?") && act("admin", { action: "shipping_switch", on: !on }, "Saved") }, on ? "Turn OFF" : "Turn ON")) : el("div", { class: "mut" }, "Only the owner can switch it.")));
+    v.append(el("div", { class: "card" }, el("b", {}, `Shipments created: ${r.created}`), el("div", { class: "mut" }, `Failed bookings: ${r.failed}`)));
+  },
+
   async "Live video"(v) {   // 229: STANDARD or BASIC channels for every seller (owner only)
     const r = await call("admin", { action: "live_quality" }), basic = r.basic;
     v.append(el("div", { class: "card" }, el("b", {}, "Live video quality: " + (basic ? "BASIC (cheaper)" : "STANDARD (best quality)")),
@@ -1419,6 +1428,7 @@ const FIND = [
   ["Services", "services providers photographer plumber tutor listings"],
   ["Ads", "ads advertising banners campaigns"],
   ["Promotions", "promotions promote boost paid promotion"],
+  ["Shipping", "shipping automatic torod courier label tracking switch"],
   ["Live video", "live video quality standard basic channel cost aws ivs cheaper"],
   ["Sellers", "sellers suspend seller iban cr number stores accounts verification registration flag flagged document check ai strikes strike clear strikes buyer only convert ban"],
   ["Badges", "badges verification requests verified seller"],
@@ -1516,12 +1526,12 @@ $("code").addEventListener("keydown", (e) => { if (e.key === "Enter") $("codeGo"
 async function enter(me) {
   // a helper (a friend) only gets the tabs they are allowed to use; the server checks it again on every call
   isOwner = !!me.owner;
-  const GROUPS = [["Money", ["Dashboard", "Money", "Fees", "Rewards", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Events", "Ads", "Promotions", "Live video"]],
+  const GROUPS = [["Money", ["Dashboard", "Money", "Fees", "Rewards", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades", "Shipping"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Events", "Ads", "Promotions", "Live video"]],
     ["People", ["Sellers", "Badges", "Banned", "Messages", "Team"]], ["Safety and support", ["Reports", "Photos", "Tickets", "Suggestions", "Words"]]];
   const placed = new Set(GROUPS.flatMap((g) => g[1]));
   const left = Object.keys(TABS).filter((n) => !placed.has(n) && n !== "Guide" && n !== "Home");
   if (left.length) GROUPS.push(["More", left]);   // a tab nobody grouped yet still shows up
-  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Rewards", "Events", "Team", "Payouts", "Referrals", "Refunds", "Messages", "Ads", "Promotions", "Trades", "Live video"].includes(n));
+  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Rewards", "Events", "Team", "Payouts", "Referrals", "Refunds", "Messages", "Ads", "Promotions", "Trades", "Live video", "Shipping"].includes(n));
   canOpen = allowed;
   say((me.owner ? "Signed in as the owner." : `Signed in as ${me.name} (helper: everything except the money pages and team).`) + (me.twofa ? "" : " Tip: turn on your authenticator code (More > Security)."), "ok");
   $("shell").hidden = false;
