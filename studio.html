@@ -390,5 +390,5 @@ $("endBtn").onclick = async () => { if (!confirm("End your live now?")) return; 
 /* start */
 (async () => { const { data } = await sb.auth.getSession(); if (data.session) afterSignIn(); else signIn(); })();
 </script>
-</body>
+<script defer src="/assets/ca.js?v=1"></script></body>
 </html>
