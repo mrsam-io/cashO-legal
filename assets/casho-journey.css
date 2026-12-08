@@ -1,0 +1,94 @@
+/* The scroll journey on the home page: the hero and the story are one pinned scene. Scroll = fly into the phone.
+   Without the class .jny-js (reduced motion, no scripts) it is a plain hero with the six steps listed below it. */
+.jny { position: relative; z-index: 2; }
+.jny-stage { position: relative; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 28px; min-height: calc(100svh - 150px); max-width: 1180px; margin: 0 auto; padding: 0 22px; }
+.jny-copy { position: relative; z-index: 3; }
+.jny-ph { position: relative; justify-self: center; width: 300px; height: 633px; z-index: 2; }
+.jny-ph .phone { width: 300px; height: 633px; aspect-ratio: auto; transform: perspective(1200px) rotateY(-9deg) rotateX(3deg); }
+.jny .scr { opacity: 0; transition: none; }
+.jny .scr.on { opacity: 1; }
+.jny .scr.s3, .jny .scr.sa, .jny .scr.sv, .jny .scr.s4 { padding: 0; }
+.jny .jny-ph .chip { position: absolute; z-index: 5; display: flex; gap: 10px; align-items: center; padding: 10px 14px; border: 1px solid var(--line); border-radius: 16px; background: rgba(23, 23, 28, .82); backdrop-filter: blur(10px); font-weight: 700; font-size: 14px; color: #fff; white-space: nowrap; }
+.jny .jny-ph .c1 { inset-inline-start: -130px; top: 14%; }
+.jny .jny-ph .c2 { inset-inline-end: -120px; top: 52%; }
+.jny .jny-ph .c3 { inset-inline-start: -120px; bottom: 6%; }
+.jny-rings, .jny-dots, .jny-caps { display: none; }
+
+/* the six steps, as a list when nothing is pinned */
+.jny-steps { max-width: 1180px; margin: 0 auto; padding: 30px 22px 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.jc { padding: 22px; border: 1px solid var(--line); border-radius: 22px; background: rgba(23, 23, 28, .6); }
+.jc .n { font-size: 44px; font-weight: 800; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--gold); }
+.jc h3 { margin: 8px 0 6px; font-size: 22px; color: #fff; }
+.jc p { margin: 0; font-size: 16px; color: #d5d5dd; }
+.jc.fin { display: none; }
+@media (max-width: 900px) {
+  .jny-stage { grid-template-columns: 1fr; min-height: 0; padding-top: 70px; }
+  .jny-steps { grid-template-columns: 1fr; }
+  .jny-ph { transform: scale(.82); margin-block: -50px; }
+}
+
+/* ---------- the pinned journey ---------- */
+.jny-js .jny { height: 760svh; }
+.jny-js .jny-stage { position: sticky; top: 0; height: 100svh; min-height: 0; max-width: none; padding: 0; display: block; overflow: hidden; }
+.jny-js .jny-copy { position: absolute; top: 50%; inset-inline-start: max(22px, calc(50% - 578px)); width: min(570px, 46vw); translate: 0 -50%; }
+.jny-js .jny-ph { position: absolute; left: 50%; top: 50%; margin: 0; margin-left: -150px; margin-top: -316px; justify-self: auto; will-change: transform; }
+.jny-js .jny-ph .phone { transform: none; }
+.jny-js .jny-ph .scr { will-change: transform, opacity; }
+.jny-js .jny-rings { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.jny-js .jny-rings i { position: absolute; left: 50%; top: 50%; width: 100vmin; height: 100vmin; margin: -50vmin 0 0 -50vmin; border-radius: 50%; border: 1px solid rgba(52, 120, 255, .45); opacity: 0; }
+.jny-js .jny-rings i:nth-child(even) { border-color: rgba(40, 209, 124, .4); }
+.jny-js .jny-dots { display: flex; gap: 10px; position: absolute; bottom: 22px; left: 50%; translate: -50% 0; z-index: 6; }
+.jny-js .jny-dots b { width: 8px; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .25); transition: width .3s, background .3s; }
+.jny-js .jny-dots b.on { width: 26px; background: var(--emerald); }
+.jny-js .jny-steps { display: block; position: absolute; inset: 0; max-width: none; padding: 0; pointer-events: none; z-index: 4; }
+.jny-js .jc { position: absolute; top: 50%; inset-inline-start: max(22px, calc(50% - 578px)); width: min(420px, 34vw); translate: 0 -50%; border: 0; background: none; padding: 0; opacity: 0; transform: translateY(26px); transition: opacity .5s, transform .6s cubic-bezier(.16, 1, .3, 1); }
+.jny-js .jc.on { opacity: 1; transform: none; pointer-events: auto; }
+.jny-js .jc .n { font-size: clamp(90px, 11vw, 150px); line-height: .9; }
+.jny-js .jc h3 { font-size: clamp(30px, 3.6vw, 46px); margin: 10px 0; }
+.jny-js .jc p { font-size: 19px; }
+.jny-js .jc.fin { display: block; width: min(520px, 42vw); }
+.jny-js .jc.fin .cta { margin-top: 22px; }
+.jny-js .jny-copy .pill, .jny-js .jny-copy .lead, .jny-js .jny-copy .cta, .jny-js .jny-copy .note { animation-fill-mode: both; }
+
+@media (max-width: 900px) {
+  .jny-js .jny-stage { padding: 0; }
+  .jny-js .jny-copy { inset-inline: 22px; width: auto; top: 86px; translate: none; }
+  .jny-js .jny-copy h1 { font-size: clamp(40px, 12vw, 62px); }
+  .jny-js .jny-copy .lead { font-size: 16px; line-height: 1.55; }
+  .jny-js .jny-copy .note { display: none; }
+  .jny-js .jny-ph { margin-top: -316px; }
+  .jny-js .jny-ph .chip { display: none; }
+  .jny-js .jc { inset-inline: 22px; width: auto; top: auto; bottom: 46px; translate: none; text-align: start; }
+  .jny-js .jc .n { font-size: 54px; }
+  .jny-js .jc h3 { font-size: 26px; margin: 4px 0; }
+  .jny-js .jc p { font-size: 16px; }
+  .jny-js .jc.fin { width: auto; bottom: 40px; }
+  .jny-js .jny-dots { bottom: 16px; }
+}
+
+/* the two new screens inside the phone */
+.sa .aucm { height: 100%; padding: 46px 12px 12px; background: linear-gradient(180deg, #15151b, #0c0c10); display: grid; align-content: start; gap: 8px; }
+.sa .ah { display: flex; justify-content: space-between; align-items: center; }
+.sa .timer { font-weight: 800; font-size: 13px; color: #fff; background: rgba(255, 255, 255, .1); border-radius: 999px; padding: 3px 10px; font-variant-numeric: tabular-nums; }
+.sa .aimg { height: 128px; border-radius: 14px; background: radial-gradient(circle at 35% 30%, #eef4fb, #3fa7b8 55%, #1d3f8f); }
+.sa strong { color: #fff; font-size: 14px; }
+.sa .bid { display: flex; justify-content: space-between; background: #17171c; border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-size: 11px; color: #d6d6df; }
+.sa .bid b { color: #fff; }
+.sa .bid.top { border-color: var(--emerald); }
+.sa .bid.top span { color: var(--emerald); font-weight: 800; }
+.sa .pay { background: var(--emerald); color: #101014; font-weight: 800; border-radius: 14px; padding: 12px; font-size: 14px; text-align: center; }
+.sv .vm { height: 100%; padding: 50px 12px 12px; background: linear-gradient(180deg, #15151b, #0c0c10); display: grid; align-content: start; gap: 10px; }
+.sv .vm .sh { font-size: 20px; color: #fff; }
+.sv .vc { background: #17171c; border: 1px solid var(--line); border-radius: 14px; padding: 8px; display: grid; gap: 6px; }
+.sv .vc u { display: block; height: 96px; border-radius: 10px; }
+.sv .vc span { color: #fff; font-weight: 700; font-size: 12px; }
+.sv .vc em { font-style: normal; color: #bcbcc8; font-size: 11px; }
+.sv .vc .pr { color: var(--emerald); font-weight: 800; }
+
+.jny .scr[data-sc="0"] { opacity: 1; }
+html.jny-live { scroll-snap-type: none !important; }
+.jny-copy .pill, .jny-copy .lead, .jny-copy .cta, .jny-copy .note { animation: enter 1s cubic-bezier(.16, 1, .3, 1) both; }
+.jny-copy .pill { animation-delay: .05s; } .jny-copy .lead { animation-duration: .55s; animation-delay: .1s; } .jny-copy .cta { animation-delay: .7s; } .jny-copy .note { animation-delay: .85s; }
+.jny-js .screen1 { position: absolute; inset-inline: 0; top: 0; z-index: 30; overflow: visible; }
+.jny-copy h1 { font-size: clamp(44px, 6.4vw, 92px); }
+@media (max-width: 900px) { .jny-copy h1 { font-size: clamp(38px, 11vw, 58px); margin: 8px 0 12px; } .jny-js .jny-copy .pill { display: none; } }
