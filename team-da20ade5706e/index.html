@@ -784,6 +784,14 @@ const TABS = {
     v.append(el("div", { class: "card" }, el("b", {}, `Shipments created: ${r.created}`), el("div", { class: "mut" }, `Failed bookings: ${r.failed}`)));
   },
 
+  async Music(v) {   // 288: the "From Files" option of the video studio on/off (owner only)
+    const r = await call("admin", { action: "music_switch" }), on = r.enabled;
+    v.append(el("div", { class: "card" }, el("b", {}, "Music from the seller's Files app: " + (on ? "ON" : "OFF")),
+      el("div", { class: "mut" }, "When ON, a seller can add a music file from their phone to a video, after ticking that they have the right to use it. Turn it OFF if someone complains about copyrighted music: the option disappears the next time a seller opens the video studio."),
+      el("div", { class: "mut" }, "The 16 built-in Casho tracks are made by Casho and always stay available. Videos already posted are not changed."),
+      isOwner ? el("div", { class: "row" }, el("button", { class: on ? "danger" : "primary", onclick: () => confirm(on ? "Turn music from Files OFF? Sellers can still use the built-in tracks." : "Turn music from Files back ON?") && act("admin", { action: "music_switch", on: !on }, "Saved") }, on ? "Turn OFF" : "Turn ON")) : el("div", { class: "mut" }, "Only the owner can switch it.")));
+  },
+
   async "Live video"(v) {   // 229: STANDARD or BASIC channels for every seller (owner only)
     const r = await call("admin", { action: "live_quality" }), basic = r.basic;
     v.append(el("div", { class: "card" }, el("b", {}, "Live video quality: " + (basic ? "BASIC (cheaper)" : "STANDARD (best quality)")),
@@ -1429,6 +1437,7 @@ const FIND = [
   ["Ads", "ads advertising banners campaigns"],
   ["Promotions", "promotions promote boost paid promotion"],
   ["Shipping", "shipping automatic torod courier label tracking switch"],
+  ["Music", "music files from files app copyright rights video studio tracks switch"],
   ["Live video", "live video quality standard basic channel cost aws ivs cheaper"],
   ["Sellers", "sellers suspend seller iban cr number stores accounts verification registration flag flagged document check ai strikes strike clear strikes buyer only convert ban"],
   ["Badges", "badges verification requests verified seller"],
@@ -1526,12 +1535,12 @@ $("code").addEventListener("keydown", (e) => { if (e.key === "Enter") $("codeGo"
 async function enter(me) {
   // a helper (a friend) only gets the tabs they are allowed to use; the server checks it again on every call
   isOwner = !!me.owner;
-  const GROUPS = [["Money", ["Dashboard", "Money", "Fees", "Rewards", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades", "Shipping"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Events", "Ads", "Promotions", "Live video"]],
+  const GROUPS = [["Money", ["Dashboard", "Money", "Fees", "Rewards", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades", "Shipping"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Events", "Ads", "Promotions", "Live video", "Music"]],
     ["People", ["Sellers", "Badges", "Banned", "Messages", "Team"]], ["Safety and support", ["Reports", "Photos", "Tickets", "Suggestions", "Words"]]];
   const placed = new Set(GROUPS.flatMap((g) => g[1]));
   const left = Object.keys(TABS).filter((n) => !placed.has(n) && n !== "Guide" && n !== "Home");
   if (left.length) GROUPS.push(["More", left]);   // a tab nobody grouped yet still shows up
-  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Rewards", "Events", "Team", "Payouts", "Referrals", "Refunds", "Messages", "Ads", "Promotions", "Trades", "Live video", "Shipping"].includes(n));
+  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Rewards", "Events", "Team", "Payouts", "Referrals", "Refunds", "Messages", "Ads", "Promotions", "Trades", "Live video", "Music", "Shipping"].includes(n));
   canOpen = allowed;
   say((me.owner ? "Signed in as the owner." : `Signed in as ${me.name} (helper: everything except the money pages and team).`) + (me.twofa ? "" : " Tip: turn on your authenticator code (More > Security)."), "ok");
   $("shell").hidden = false;
