@@ -159,14 +159,14 @@
   var TAMARA_ON = true, TAMARA_MIN = 10000;   // the "pay in 4" line shows under item prices of 100 SAR or more (same as the app); set TAMARA_ON false to hide it
   var T = {
     en: { open: "Open in Casho", store: "Download the app", soon: "Coming soon on the App Store", terms: "Terms", priv: "Privacy", from: "from Mrsam", other: "العربية",
-          tagline: "Shop live from sellers in Saudi Arabia. Watch, bid and buy.", bad: "This link is not valid.", item: "Item", video: "Video", car: "Vehicle", auction: "Auction", property: "Property", seller: "Seller",
+          tagline: "Shop live from sellers in Saudi Arabia. Watch, bid and buy.", bad: "This link is not valid.", item: "Item", video: "Video", car: "Vehicle", auction: "Auction", property: "Property", service: "Service", fromPrice: "From", seller: "Seller",
           sale: "For sale", rent: "For rent", code: "Referral code", codeHint: "Open Casho and enter this code at checkout for a discount.", ask: "Ask the seller for the price", watch: "Watch lives and shop on Casho.",
           barT: "Casho", barS: "Shop live in Saudi Arabia", appT: "See it live on Casho", appP: "Watch sellers go live, chat with them, bid in auctions and pay safely, all in one app.",
           w1: "Watch sellers live", w2: "Secure checkout", w3: "Chat with the seller", desc: "Description", by: "Sold by", view: "View shop",
           tmT: "Pay in 4 payments of ", tmS: "Sharia-compliant, with Tamara", photos: "photos",
           cond: { new: "New", used: "Used", custom: "Made to order", damaged: "Damaged", for_parts: "For parts only", under_construction: "Under construction" }, km: "km", beds: "bedrooms", year: "Year" },
     ar: { open: "افتح في كاشو", store: "حمّل التطبيق", soon: "قريبًا على App Store", terms: "الشروط", priv: "الخصوصية", from: "من مرسام", other: "English",
-          tagline: "تسوق مباشرة من بائعين في السعودية. شاهد وزايد واشتر.", bad: "هذا الرابط غير صالح.", item: "منتج", video: "فيديو", car: "مركبة", auction: "مزاد", property: "عقار", seller: "بائع",
+          tagline: "تسوق مباشرة من بائعين في السعودية. شاهد وزايد واشتر.", bad: "هذا الرابط غير صالح.", item: "منتج", video: "فيديو", car: "مركبة", auction: "مزاد", property: "عقار", service: "خدمة", fromPrice: "من", seller: "بائع",
           sale: "للبيع", rent: "للإيجار", code: "رمز الإحالة", codeHint: "افتح كاشو وأدخل هذا الرمز عند الدفع للحصول على خصم.", ask: "اسأل البائع عن السعر", watch: "شاهد البثوث المباشرة وتسوق على كاشو.",
           barT: "كاشو", barS: "تسوق مباشرة في السعودية", appT: "شاهده مباشرة على كاشو", appP: "شاهد البائعين مباشرة، وتحدث معهم، وزايد في المزادات، وادفع بأمان، كل ذلك في تطبيق واحد.",
           w1: "شاهد البائعين مباشرة", w2: "دفع آمن", w3: "تحدث مع البائع", desc: "الوصف", by: "البائع", view: "عرض المتجر",
@@ -204,7 +204,7 @@
     $("skel").hidden = true; $("brandcard").hidden = true; $("view").hidden = false;
     $("chip").textContent = t[c.chip] || c.chip;
     $("name").textContent = c.title || "";
-    $("price").textContent = c.price === "ask" ? t.ask : (c.price || ""); $("price").hidden = !c.price;
+    $("price").textContent = c.price === "ask" ? t.ask : (typeof c.price === "function" ? c.price(t) : (c.price || "")); $("price").hidden = !c.price;
     var off = c.was && c.rawPrice && c.was > c.rawPrice ? Math.round((c.was - c.rawPrice) * 100 / c.was) : 0;
     $("was").hidden = $("off").hidden = !off; if (off) { $("was").textContent = sar(c.was); $("off").textContent = "-" + off + "%"; }
     var tm = TAMARA_ON && c.tamara && c.tamara >= TAMARA_MIN; $("tamara").hidden = !tm;
@@ -231,7 +231,7 @@
   function brand(title, desc) { $("skel").hidden = true; $("view").hidden = true; $("brandcard").hidden = false; if (title) $("bname").textContent = title; if (desc) $("bdesc").textContent = desc; }
   function who(v) { return v.seller_name ? { name: v.seller_name, username: v.seller_username, avatar: v.seller_avatar } : null; }
 
-  var q = new URLSearchParams(location.search), kind = ["p", "s", "v", "c", "h", "r", "l"].find(function (k) { return q.get(k); });
+  var q = new URLSearchParams(location.search), kind = ["p", "s", "v", "c", "h", "w", "r", "l"].find(function (k) { return q.get(k); });
   var id = kind && q.get(kind);
   if (!(kind === "r" || kind === "l" || kind === "s") && id) $("why").hidden = false;
   applyLang();
@@ -244,6 +244,13 @@
       if (!v || !v.title) return brand();
       show({ chip: v.sale_type === "auction" ? "auction" : "car", title: v.title, price: v.sale_type === "auction" ? "" : (v.price_halalas ? sar(v.price_halalas) : "ask"),
              facts: [[v.brand, v.model].filter(Boolean).join(" "), v.year ? String(v.year) : "", v.km ? v.km.toLocaleString("en-US") + " km" : "", function (t) { return t.cond[v.condition] || ""; }],
+             seller: who(v), desc: v.description, photos: v.photos || [] });
+    }).catch(function () { brand(); });
+    else if (kind === "w") rpc("service_listing", { p_id: id }).then(function (v) {
+      if (!v || !v.title) return brand();
+      var pt = (v.price_text || "").trim();
+      show({ chip: "service", title: v.title, price: !pt ? "ask" : function (t) { return /^[0-9.,]+$/.test(pt) ? t.fromPrice + " " + pt + " " + (lang === "ar" ? "ر.س" : "SAR") : pt; },
+             facts: [v.city, function (t) { return v.mode === "online" ? (lang === "ar" ? "عن بُعد" : "Online") : v.mode === "both" ? (lang === "ar" ? "حضوري وعن بُعد" : "In person and online") : (lang === "ar" ? "حضوري" : "In person"); }],
              seller: who(v), desc: v.description, photos: v.photos || [] });
     }).catch(function () { brand(); });
     else if (kind === "h") rpc("property_listing", { p_id: id }).then(function (v) {
