@@ -1052,7 +1052,7 @@ const TABS = {
       v.append(el("div", { class: "card" },
         el("b", {}, `${x.title} · ${x.category} · ${x.mode}`),
         el("div", { class: "mut" }, `${x.seller || "?"} (@${x.username || "?"}) · ${x.city} · ${x.price_text || "no price text"} · fee paid ${sar(x.fee_halalas)}`),
-        el("div", {}, x.description || ""), imgs,
+        el("div", {}, x.description || ""), imgs, x.video_url ? el("a", { href: x.video_url, target: "_blank" }, "Watch the video") : null,
         el("div", { class: "mut" }, "Check: real photos, a sensible title, a real service, no phone numbers or links, nothing that looks like a scam, nothing forbidden in Saudi Arabia. Approve only if it is OK."),
         el("div", { class: "row" },
           el("button", { class: "primary", onclick: () => confirm(`Approve "${x.title}"? It goes live now.`) && act("admin", { action: "review_service", id: x.id, approve: true }, "Approved") }, "Approve"),
