@@ -361,7 +361,7 @@ const TABS = {
     for (const c of claims) {
       const o = c.orders || {};
       const photos = c.photo_urls || [];
-      const inPerson = o.handover && o.handover !== "courier";
+      const inPerson = o.handover === "pickup" || o.handover === "local", isDigital = o.handover === "digital";   // 307: a digital item is delivered in the app (the helper sees the file or code only through the buyer's report)
       const stBad = c.status === "rejected", stWarn = c.status === "open" || c.status === "approved";
       const msgs = c.messages || [];
       v.append(el("div", { class: "card claim" },
@@ -375,7 +375,8 @@ const TABS = {
               : el("div", { class: "mut", style: "margin-top:6px" }, c.reason === "not_delivered" ? "No photo (the parcel never arrived)." : "No photo.")),
           el("div", { class: "box" }, el("h4", {}, "The seller says"), el("div", { dir: "auto" }, c.seller_reply || "(no answer yet)"),
             el("h4", { style: "margin-top:10px" }, "How it was delivered"),
-            inPerson ? el("div", {}, `In person (${o.handover === "pickup" ? "the buyer picked it up" : "the seller delivered it"}). No courier, no tracking. The seller typed the buyer's 4-digit code.`)
+            isDigital ? el("div", {}, "Digital item, delivered in the app (a file, or a code the seller typed). No courier. If you approve, the buyer is refunded at once: nothing is sent back.")
+              : inPerson ? el("div", {}, `In person (${o.handover === "pickup" ? "the buyer picked it up" : "the seller delivered it"}). No courier, no tracking. The seller typed the buyer's 4-digit code.`)
               : el("div", {}, `${o.carrier || "?"} · tracking ${o.tracking_number || "?"} · `, c.proof_url ? el("a", { href: "#", onclick: (e) => { e.preventDefault(); openLightbox([c.proof_url]); } }, "shipping proof photo") : "no proof photo"))),
         el("details", msgs.length && c.status === "open" ? { open: "" } : {}, el("summary", {}, `Messages between buyer and seller (${msgs.length})`),
           msgs.length ? el("div", {}, ...msgs.map((m) => el("div", { dir: "auto", style: "margin:4px 0" }, el("b", {}, m.who + ": "), m.body || "", m.image ? [" ", el("a", { href: "#", onclick: (e) => { e.preventDefault(); openLightbox([m.image]); } }, "[picture]")] : null, m.map ? [" ", el("a", { href: m.map, target: "_blank", rel: "noopener" }, "[map location]")] : null)))
@@ -630,6 +631,8 @@ const TABS = {
           el("button", { onclick: () => { const v = prompt(`Commission for ${s.full_name} on NEW orders, in percent (0 = none). Casho's normal rate is used when you leave it empty and press OK.`, s.commission_bps === null || s.commission_bps === undefined ? "" : String(s.commission_bps / 100)); if (v === null) return; const pct = v.trim() === "" ? null : Number(v); if (pct !== null && !(pct >= 0 && pct <= 100)) return alert("Type a number from 0 to 100"); act("admin", { action: "seller_commission", user_id: s.user_id, percent: pct }, pct === null ? "Back to the normal commission" : `Commission is ${pct}% for this seller`); } }, s.commission_bps === null || s.commission_bps === undefined ? "Set own commission" : `Commission: ${s.commission_bps / 100}% (change)`),
           el("button", { onclick: () => confirm(`Switch followers-only OFF for ${s.full_name}? Everything they locked opens to everybody now, and they cannot lock again.`) && act("admin", { action: "followers_only_block", user_id: s.user_id, blocked: true }, "Followers-only is off for this seller") }, "Block followers-only"),
           el("button", { onclick: () => act("admin", { action: "followers_only_block", user_id: s.user_id, blocked: false }, "Followers-only allowed again") }, "Allow followers-only"),
+          el("button", { class: "danger", onclick: () => confirm(`Stop ${s.full_name} from selling digital items? Their running digital items are switched off now.`) && act("admin", { action: "digital_block", user_id: s.user_id, blocked: true }, "Digital selling stopped") }, "Stop digital selling"),
+          el("button", { onclick: () => act("admin", { action: "digital_block", user_id: s.user_id, blocked: false }, "Digital selling allowed again") }, "Allow digital selling"),
           el("button", { class: "danger", onclick: () => confirm(`BAN ${s.full_name}? They cannot sign in at all.`) && act("admin", { action: "ban_user", user_id: s.user_id, banned: true }, "Account banned") }, "Ban")));
     };
     if (flagged.length) v.append(el("div", { class: "sec", style: "border-top:2px solid var(--bad)" }, el("h3", { class: "bad" }, `Flagged by the IBAN check (${flagged.length})`),
@@ -790,6 +793,17 @@ const TABS = {
       el("div", { class: "mut" }, "When ON, a seller can add a music file from their phone to a video, after ticking that they have the right to use it. Turn it OFF if someone complains about copyrighted music: the option disappears the next time a seller opens the video studio."),
       el("div", { class: "mut" }, "The 16 built-in Casho tracks are made by Casho and always stay available. Videos already posted are not changed."),
       isOwner ? el("div", { class: "row" }, el("button", { class: on ? "danger" : "primary", onclick: () => confirm(on ? "Turn music from Files OFF? Sellers can still use the built-in tracks." : "Turn music from Files back ON?") && act("admin", { action: "music_switch", on: !on }, "Saved") }, on ? "Turn OFF" : "Turn ON")) : el("div", { class: "mut" }, "Only the owner can switch it.")));
+  },
+
+  async Digital(v) {   // 308: digital items: the master switch and one switch per category (owner only)
+    const NAMES = { dg_books: "Books and PDFs", dg_courses: "Courses", dg_templates: "Templates and designs", dg_guides: "Travel guides", dg_giftcards: "Gift cards and vouchers", dg_topups: "Game top-ups and codes", dg_subscriptions: "Subscription cards", dg_other: "Other digital" };
+    const r = await call("admin", { action: "digital_switches" });
+    v.append(el("div", { class: "card" }, el("b", {}, "Digital items (master switch): " + (r.master ? "ON" : "OFF")),
+      el("div", { class: "mut" }, "OFF = nobody can list, see or buy a digital item. Turn it ON only after Apple approved the update that has digital items. When it is ON, only the categories below that are ON are open."),
+      el("button", { class: r.master ? "danger" : "primary", onclick: () => confirm(r.master ? "Turn ALL digital items OFF?" : "Turn digital items ON? Only the categories below that are ON will open.") && act("admin", { action: "digital_switches", master: !r.master }, "Saved") }, r.master ? "Turn OFF" : "Turn ON")));
+    for (const c of r.categories) v.append(el("div", { class: "card" }, el("b", {}, `${NAMES[c.category] || c.category}: ${c.enabled ? "ON" : "OFF"}`),
+      el("div", { class: "mut" }, c.category === "dg_topups" || c.category === "dg_subscriptions" ? "Apple may ask for in-app purchase for these (rule 3.1.1). Open them only after Apple approved the rest." : c.category === "dg_giftcards" ? "Vouchers for real shops are fine. Codes for digital games and streaming can be a problem with Apple." : "Files delivered by the seller to the buyer in the app."),
+      el("button", { class: c.enabled ? "danger" : "", onclick: () => act("admin", { action: "digital_switches", category: c.category, on: !c.enabled }, "Saved") }, c.enabled ? "Turn OFF" : "Turn ON")));
   },
 
   async "Live video"(v) {   // 229: STANDARD or BASIC channels for every seller (owner only)
@@ -1302,7 +1316,9 @@ const TABS = {
     const find = el("input", { placeholder: "Find by order number (#A1B2C3D4 or full ID)", size: "32", value: window.orderQuery || "" });
     const findBtn = el("button", { onclick: () => { window.orderQuery = find.value.trim(); show("Orders"); } }, "Find order");
     find.addEventListener("keydown", (e) => { if (e.key === "Enter") findBtn.click(); });
-    const { orders } = await call("admin", { action: "orders", status: sel.value || undefined, q: window.orderQuery || undefined });
+    const dig = el("input", { type: "checkbox" }); dig.checked = !!window.orderDigital;   // 307: only digital items
+    dig.onchange = () => { window.orderDigital = dig.checked; show("Orders"); };
+    const { orders } = await call("admin", { action: "orders", status: sel.value || undefined, q: window.orderQuery || undefined, digital: window.orderDigital || undefined });
     const exportBtn = el("button", { class: "primary", onclick: async () => {   // accountant file: all orders, not only the ones on screen
       try {
         say("Preparing file...");
@@ -1316,11 +1332,11 @@ const TABS = {
       } catch (e) { say(e.message, "bad"); }
     } }, "Download CSV (accountant file)");
     v.append(el("div", { class: "row" }, find, findBtn, window.orderQuery ? el("button", { onclick: () => { window.orderQuery = ""; show("Orders"); } }, "Show all") : null));
-    v.append(el("div", { class: "row" }, sel, isOwner ? exportBtn : null, el("span", { class: "mut" }, `${orders.length} loaded (latest 1,000; the CSV has all)`)));
+    v.append(el("div", { class: "row" }, sel, el("label", { class: "mut" }, dig, " Digital only"), isOwner ? exportBtn : null, el("span", { class: "mut" }, `${orders.length} loaded (latest 1,000; the CSV has all)`)));
     const t = el("table", {}, el("tr", {}, ...["Order", "Product", "Status", "Buyer", "Seller", "Total", "Commission", "Note", "Created", "Invoice"].map((h) => el("th", {}, h))));
     for (const o of orders) t.append(el("tr", {}, el("td", { title: o.id }, orderNo(o.id), el("span", { hidden: "" }, " " + o.id)), el("td", {}, o.product_title), el("td", {}, o.status), el("td", {}, "@" + o.buyer_username), el("td", {}, `${o.seller_name} (@${o.seller_username})`),
       el("td", {}, sar(o.total_halalas)), el("td", {}, sar(o.commission_halalas)),
-      el("td", { class: "mut" }, [o.refund_reason, o.paid_out_at ? "paid out" : ""].filter(Boolean).join(", ")), el("td", { class: "mut" }, when(o.created_at)),
+      el("td", { class: "mut" }, [o.handover === "digital" ? "digital" : "", o.refund_reason, o.paid_out_at ? "paid out" : ""].filter(Boolean).join(", ")), el("td", { class: "mut" }, when(o.created_at)),
       el("td", { style: "white-space:nowrap" }, isOwner && !["pending_payment", "cancelled", "expired"].includes(o.status) ? el("button", { style: "white-space:nowrap;padding:6px 12px", onclick: () => confirm("Email the invoice PDF of this order to the buyer?") && act("refund", { action: "resend_invoice", order_id: o.id }, "Invoice emailed") }, "Send") : "")));
     v.append(t);
   },
@@ -1438,6 +1454,7 @@ const FIND = [
   ["Promotions", "promotions promote boost paid promotion"],
   ["Shipping", "shipping automatic torod courier label tracking switch"],
   ["Music", "music files from files app copyright rights video studio tracks switch"],
+  ["Digital", "digital products gift cards files codes vouchers game top-ups switch categories"],
   ["Live video", "live video quality standard basic channel cost aws ivs cheaper"],
   ["Sellers", "sellers suspend seller iban cr number stores accounts verification registration flag flagged document check ai strikes strike clear strikes buyer only convert ban"],
   ["Badges", "badges verification requests verified seller"],
@@ -1535,12 +1552,12 @@ $("code").addEventListener("keydown", (e) => { if (e.key === "Enter") $("codeGo"
 async function enter(me) {
   // a helper (a friend) only gets the tabs they are allowed to use; the server checks it again on every call
   isOwner = !!me.owner;
-  const GROUPS = [["Money", ["Dashboard", "Money", "Fees", "Rewards", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades", "Shipping"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Events", "Ads", "Promotions", "Live video", "Music"]],
+  const GROUPS = [["Money", ["Dashboard", "Money", "Fees", "Rewards", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades", "Shipping"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Events", "Ads", "Promotions", "Live video", "Music", "Digital"]],
     ["People", ["Sellers", "Badges", "Banned", "Messages", "Team"]], ["Safety and support", ["Reports", "Photos", "Tickets", "Suggestions", "Words"]]];
   const placed = new Set(GROUPS.flatMap((g) => g[1]));
   const left = Object.keys(TABS).filter((n) => !placed.has(n) && n !== "Guide" && n !== "Home");
   if (left.length) GROUPS.push(["More", left]);   // a tab nobody grouped yet still shows up
-  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Rewards", "Events", "Team", "Payouts", "Referrals", "Refunds", "Messages", "Ads", "Promotions", "Trades", "Live video", "Music", "Shipping"].includes(n));
+  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Rewards", "Events", "Team", "Payouts", "Referrals", "Refunds", "Messages", "Ads", "Promotions", "Trades", "Live video", "Music", "Digital", "Shipping"].includes(n));
   canOpen = allowed;
   say((me.owner ? "Signed in as the owner." : `Signed in as ${me.name} (helper: everything except the money pages and team).`) + (me.twofa ? "" : " Tip: turn on your authenticator code (More > Security)."), "ok");
   $("shell").hidden = false;
