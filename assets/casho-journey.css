@@ -29,7 +29,7 @@
 
 /* ---------- the pinned journey ---------- */
 .jny-js .jny { height: 760svh; }
-.jny-js .jny-stage { position: sticky; top: 0; height: 100svh; min-height: 0; max-width: none; padding: 0; display: block; overflow: hidden; }
+.jny-js .jny-stage { position: sticky; top: 0; height: 100svh; height: 100dvh; min-height: 0; max-width: none; padding: 0; display: block; overflow: hidden; }
 .jny-js .jny-copy { position: absolute; top: 50%; inset-inline-start: max(22px, calc(50% - 578px)); width: min(570px, 46vw); translate: 0 -50%; }
 .jny-js .jny-ph { position: absolute; left: 50%; top: 50%; margin: 0; margin-left: -150px; margin-top: -316px; justify-self: auto; will-change: transform; }
 .jny-js .jny-ph .phone { transform: none; }

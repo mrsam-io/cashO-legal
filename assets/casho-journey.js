@@ -10,8 +10,10 @@
   var lerp = function (a, b, t) { return a + (b - a) * t; };
   function measure() {
     vw = innerWidth; vh = innerHeight; mobile = vw <= 900;
-    fit = mobile ? Math.min(vh * 0.58 / 633, vw * 0.84 / 300) : Math.min(vh * 0.86 / 633, 1.5);
-    hs = mobile ? 0.6 : 1; hx = mobile ? 0 : dir * Math.min(vw * 0.2, 236); hy = mobile ? vh * 0.25 : 0; ey = mobile ? -vh * 0.17 : 0; sy = mobile ? -vh * 0.09 : 0;
+    // the phone stays clear of the pill menu at the top and of the caption at the bottom
+    var top = 92, bot = mobile ? 215 : 92;
+    fit = Math.min((vh - top - bot) / 633, mobile ? Math.min(vh * 0.58 / 633, vw * 0.84 / 300) : Math.min(vh * 0.86 / 633, 1.5));
+    hs = mobile ? 0.6 : 1; hx = mobile ? 0 : dir * Math.min(vw * 0.2, 236); hy = mobile ? vh * 0.25 : 0; ey = mobile ? -vh * 0.17 : 0; sy = mobile ? top + fit * 316.5 - vh / 2 : 0;
   }
   function update() {
     queued = false;
