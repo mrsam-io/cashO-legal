@@ -173,3 +173,29 @@ html[data-theme=light] .sell2 .sl-grid li{background:linear-gradient(160deg,colo
 html[lang=ar] .fmark{letter-spacing:0}
 html[data-theme=light] .fmark{-webkit-text-stroke-color:rgba(10,10,13,.22)}
 .final{padding-top:0}
+
+/* Footer in the same layout as the KZARCO site: logo and short text, three link columns, legal line, big outline word behind */
+footer.cf{text-align:start;position:relative;overflow:hidden;border-top:1px solid var(--line);padding:60px 0 0;color:#a7a7b4;font-size:15px}
+footer.cf .wrap{display:block;position:relative;z-index:2}
+footer.cf a{padding:0;text-decoration:none}
+.cf-top{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px 32px}
+.cf-logo{display:inline-block}.cf-logo img{display:block;height:46px;width:auto}
+.cf-logo .lg-l{display:none}html[data-theme=light] .cf-logo .lg-d{display:none}html[data-theme=light] .cf-logo .lg-l{display:block}
+.cf-brand p{margin:16px 0 0;max-width:30ch;color:#c9c9d4;line-height:1.6}
+.cf-brand .cf-mail{margin-top:10px}.cf-brand .cf-mail a{color:var(--cream);text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:4px}
+.cf .fsoc{margin-top:18px}
+footer.cf nav{display:block}
+.cf h3{margin:0 0 14px;font-size:15px;font-weight:800;color:var(--cream);letter-spacing:0}
+.cf ul{list-style:none;margin:0;padding:0}
+.cf li a{display:inline-block;padding:7px 0;color:#c9c9d4;text-decoration:underline;text-decoration-color:rgba(255,255,255,.22);text-underline-offset:4px;transition:text-decoration-color .15s,color .15s}
+.cf li a:hover{color:#fff;text-decoration-color:var(--yellow)}
+.cf-bot{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;align-items:center;margin-top:48px;padding:22px 0 150px;border-top:1px solid var(--line);font-size:13px}
+.cf-bot .ops{margin:0;max-width:62ch;color:#a7a7b4;font-size:13px}
+footer.cf .fmark{position:absolute;inset-inline:0;bottom:-.13em;margin:0;order:0;z-index:1;font-size:clamp(90px,24vw,330px);-webkit-text-stroke:1.5px rgba(255,255,255,.13)}
+html[data-theme=light] footer.cf{color:#6B6B76}
+html[data-theme=light] .cf-brand p,html[data-theme=light] .cf li a{color:#4A4A55}
+html[data-theme=light] .cf li a:hover,html[data-theme=light] .cf-brand .cf-mail a{color:#0A0A0D}
+html[data-theme=light] .cf li a,html[data-theme=light] .cf-brand .cf-mail a{text-decoration-color:rgba(10,10,13,.3)}
+html[data-theme=light] footer.cf .fmark{-webkit-text-stroke-color:rgba(10,10,13,.14)}
+@media (max-width:900px){.cf-top{grid-template-columns:1fr 1fr}.cf-brand{grid-column:1/-1}}
+@media (max-width:560px){footer.cf{padding-top:44px}.cf-top{gap:30px 20px}.cf-bot{padding-bottom:96px}footer.cf .fmark{font-size:clamp(70px,26vw,150px)}}
