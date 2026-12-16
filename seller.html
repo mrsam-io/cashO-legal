@@ -9,7 +9,7 @@
 <meta property="og:site_name" content="Casho · كاشو">
 <meta property="og:title" content="Casho · كاشو">
 <meta property="og:description" content="Shop live from sellers in Saudi Arabia. Watch, bid and buy on Casho.">
-<meta property="og:image" content="https://appcasho.com/assets/og.png?v=5">
+<meta property="og:image" content="https://appcasho.com/assets/og.png?v=6">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#101014">
 <link rel="icon" href="assets/icon.png">
@@ -126,7 +126,7 @@
 <body>
 <div class="wrap">
   <header>
-    <a href="./"><img class="logo-light" id="logoL" src="assets/logo-light.webp?v=5" alt="Casho"><img class="logo-dark" id="logoD" src="assets/logo-dark.webp?v=5" alt="Casho"></a>
+    <a href="./"><img class="logo-light" id="logoL" src="assets/logo-light.webp?v=6" alt="Casho"><img class="logo-dark" id="logoD" src="assets/logo-dark.webp?v=6" alt="Casho"></a>
     <button id="lang" type="button">العربية</button>
   </header>
   <main>
@@ -180,7 +180,7 @@
   function applyLang() {
     var t = T[lang];
     document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    $("logoL").src = lang === "ar" ? "assets/logo-ar-light.webp?v=5" : "assets/logo-light.webp?v=5"; $("logoD").src = lang === "ar" ? "assets/logo-ar-dark.webp?v=5" : "assets/logo-dark.webp?v=5";
+    $("logoL").src = lang === "ar" ? "assets/logo-ar-light.webp?v=6" : "assets/logo-light.webp?v=6"; $("logoD").src = lang === "ar" ? "assets/logo-ar-dark.webp?v=6" : "assets/logo-dark.webp?v=6";
     $("lang").textContent = t.other; $("open").textContent = t.open; $("open3").textContent = t.open; $("open2").textContent = t.follow; $("storeText").textContent = APP_STORE_URL ? t.store : t.soon;
     $("barT").textContent = t.barT; $("barS").textContent = t.barS; $("appT").textContent = t.appT; $("appP").textContent = t.appP;
     $("fTerms").textContent = t.terms; $("fPriv").textContent = t.priv; $("from").textContent = t.from; $("live").textContent = t.live;
