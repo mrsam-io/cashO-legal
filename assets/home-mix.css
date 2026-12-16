@@ -1,0 +1,143 @@
+/* Casho home page, Dec 16 2026: the dark "fly into the phone" page + the pill menu and the playful colours.
+   Loaded AFTER the page's own styles and casho-journey.css. Patched in by legal/_tools/mix_home.py */
+:root{--ink:#0A0A0D;--blue:#3478FF;--green:#28D17C;--yellow:#FFC83D;--coral:#FF5A4F;--violet:#8B5CFF}
+
+/* the floating pill menu */
+.navpill{position:fixed;z-index:40;top:14px;inset-inline:0;margin-inline:auto;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:6px;padding:8px 10px 8px 22px;background:rgba(10,10,13,.82);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:999px;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+html[dir=rtl] .navpill{padding:8px 22px 8px 10px}
+.navpill .nlogo img{height:26px;width:auto}
+.navpill nav{display:flex;gap:2px;margin-inline:14px 6px}
+.navpill nav a,.navpill .nlang{text-decoration:none;font-size:15px;font-weight:700;padding:8px 14px;border-radius:999px;color:#E8E8EE;transition:background-color .2s,color .2s}
+.navpill nav a:hover,.navpill .nlang:hover{background:rgba(255,255,255,.14);color:#fff}
+.navpill .nsoon{background:var(--yellow);color:var(--ink);font-weight:800;font-size:14px;padding:9px 16px;border-radius:999px;white-space:nowrap}
+
+/* headline words get a colour marker */
+h1 .w{position:relative;z-index:0;padding-inline:.06em}
+h1 .w::after{content:"";position:absolute;inset-inline:0;bottom:.06em;height:.28em;border-radius:.2em;z-index:-1}
+h1 .g{background:none;-webkit-text-fill-color:#fff;color:#fff}
+h1 .w:nth-of-type(1)::after{background:var(--blue);opacity:.75}
+h1 .w:nth-of-type(2)::after{background:var(--green);opacity:.8}
+h1 .w:nth-of-type(3)::after{background:var(--yellow);opacity:.85}
+h1 .w:nth-of-type(4)::after{background:var(--coral);opacity:.8}
+
+/* buttons, tag, background light */
+.btn.p{background:var(--yellow);color:var(--ink);box-shadow:0 10px 28px rgba(255,200,61,.28)}
+.btn.g{border-color:rgba(255,255,255,.55)}.btn.g:hover{background:#fff;color:var(--ink)}
+.aurora i:nth-child(2){background:radial-gradient(closest-side,rgba(255,90,79,.95),rgba(255,90,79,0));opacity:.11}
+.aurora i:nth-child(3){background:radial-gradient(closest-side,rgba(139,92,255,.95),rgba(139,92,255,0));opacity:.13}
+.dot{background:var(--yellow)}
+.jny-copy .pill{border-color:rgba(255,200,61,.5)}
+
+/* chips around the phone, one colour each */
+.chip.c1{border-color:rgba(40,209,124,.55)}.chip.c1 svg{stroke:var(--green)}
+.chip.c2{border-color:rgba(52,120,255,.6)}.chip.c2 svg{stroke:var(--blue)}
+.chip.c3{border-color:rgba(255,200,61,.55)}.chip.c3 svg{stroke:var(--yellow)}
+
+/* the six journey steps and the marquee */
+.jc:nth-child(1) .n,.step:nth-child(1) .n{-webkit-text-stroke-color:var(--blue)}
+.jc:nth-child(2) .n,.step:nth-child(2) .n{-webkit-text-stroke-color:var(--green)}
+.jc:nth-child(3) .n,.step:nth-child(3) .n{-webkit-text-stroke-color:var(--yellow)}
+.jc:nth-child(4) .n,.step:nth-child(4) .n{-webkit-text-stroke-color:var(--coral)}
+.jc:nth-child(5) .n,.step:nth-child(5) .n{-webkit-text-stroke-color:var(--violet)}
+.jc:nth-child(6) .n,.step:nth-child(6) .n{-webkit-text-stroke-color:var(--green)}
+.track span:nth-child(5n+1)::after{background:var(--blue)}.track span:nth-child(5n+2)::after{background:var(--green)}.track span:nth-child(5n+3)::after{background:var(--yellow)}.track span:nth-child(5n+4)::after{background:var(--coral)}.track span:nth-child(5n)::after{background:var(--violet)}
+
+/* the feature cards, one colour each */
+.cardx{--a:var(--blue);background:linear-gradient(160deg,color-mix(in srgb,var(--a) 40%,#17171c),#17171c 72%);border-color:color-mix(in srgb,var(--a) 45%,transparent)}
+.cardx:nth-of-type(2){--a:var(--yellow)}.cardx:nth-of-type(3){--a:var(--coral)}.cardx:nth-of-type(4){--a:var(--green)}.cardx:nth-of-type(5){--a:var(--violet)}.cardx:nth-of-type(6){--a:var(--yellow)}.cardx:nth-of-type(7){--a:var(--green)}
+.cardx svg.i{stroke:var(--a)}.big{color:var(--a)}
+.panel{background:radial-gradient(70% 120% at 100% 0%,rgba(139,92,255,.32),transparent 60%),radial-gradient(60% 100% at 0% 100%,rgba(255,200,61,.16),transparent 60%),rgba(23,23,28,.55)}
+.panel li::before{background:var(--yellow)}
+.emblem img{box-shadow:0 0 0 2px rgba(255,255,255,.2),0 0 70px rgba(139,92,255,.3),0 30px 60px rgba(0,0,0,.5)}
+html{scroll-padding-top:90px}
+
+@media (max-width:900px){.navpill nav{display:none}}
+@media (max-width:600px){.navpill{padding-inline-start:14px}.navpill .nlang{padding:8px 10px}.navpill .nsoon{display:none}}
+
+/* ===== one even background in the brand colours (no more patchy blue/green blobs) ===== */
+:root{--bg:#0A0A0D;--card:#1C1C21;--forest:#0A0A0D;color-scheme:dark}
+.aurora,#cur,#fx{display:none!important}
+.grain{opacity:.06;mask-image:none;-webkit-mask-image:none;background-size:28px 28px}
+.marq{background:rgba(255,255,255,.025)}
+body{transition:background-color .35s,color .35s}
+
+/* sun / moon button inside the pill */
+.nmode{display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:transparent;color:#E8E8EE;cursor:pointer;transition:background-color .2s}
+.nmode:hover{background:rgba(255,255,255,.14)}
+.nmode:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.nmode svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nmode .moon{display:none}
+html[data-theme=light] .nmode .sun{display:none}html[data-theme=light] .nmode .moon{display:block}
+
+/* ===== light theme (the pill and the phone stay black, like the logo) ===== */
+html[data-theme=light]{--bg:#F2F2F5;--card:#fff;--forest:#F2F2F5;--cream:#0A0A0D;--ivory:#0A0A0D;--line:rgba(10,10,13,.14);color-scheme:light}
+html[data-theme=light] .jny .jny-ph .chip{color:#0A0A0D}
+html[data-theme=light] .grain{background-image:radial-gradient(rgba(10,10,13,.9) 1px,transparent 1px);opacity:.07}
+html[data-theme=light] h1,html[data-theme=light] h2,html[data-theme=light] .jc h3,html[data-theme=light] .step h3,html[data-theme=light] .cardx h3,html[data-theme=light] .faq summary,html[data-theme=light] .about h2,html[data-theme=light] .faq h2,html[data-theme=light] .follow h2,html[data-theme=light] .chip{color:#0A0A0D}
+html[data-theme=light] h1 .g{-webkit-text-fill-color:#0A0A0D;color:#0A0A0D}
+html[data-theme=light] .lead,html[data-theme=light] .sub,html[data-theme=light] .step p,html[data-theme=light] .jc p,html[data-theme=light] .cardx p,html[data-theme=light] .about p.def,html[data-theme=light] .faq details p,html[data-theme=light] .follow .sub,html[data-theme=light] .panel li{color:#3B3B44}
+html[data-theme=light] .note,html[data-theme=light] footer,html[data-theme=light] .chip small,html[data-theme=light] footer .ops{color:#6B6B76}
+html[data-theme=light] footer a:hover,html[data-theme=light] footer .ops a,html[data-theme=light] footer .ops a:hover{color:#0A0A0D}
+html[data-theme=light] .jny-copy .pill{background:rgba(10,10,13,.05)}
+html[data-theme=light] .btn.g{border-color:rgba(10,10,13,.5);background:transparent}
+html[data-theme=light] .btn.g:hover{background:#0A0A0D;color:#fff}
+html[data-theme=light] .chip,html[data-theme=light] .jny .jny-ph .chip{background:rgba(255,255,255,.88);border-color:rgba(10,10,13,.12);box-shadow:0 14px 34px rgba(10,10,13,.12)}
+html[data-theme=light].jny-js .jny-dots b{background:rgba(10,10,13,.22)}
+html[data-theme=light] .jc{background:rgba(255,255,255,.7)}
+html[data-theme=light].jny-js .jc{background:none}
+html[data-theme=light] .marq{background:rgba(10,10,13,.03)}
+html[data-theme=light] .track span{-webkit-text-stroke-color:rgba(10,10,13,.6)}
+html[data-theme=light] .cardx{background:linear-gradient(160deg,color-mix(in srgb,var(--a) 20%,#fff),#fff 75%);border-color:color-mix(in srgb,var(--a) 40%,transparent)}
+html[data-theme=light] .panel{background:radial-gradient(70% 120% at 100% 0%,rgba(139,92,255,.16),transparent 60%),radial-gradient(60% 100% at 0% 100%,rgba(255,200,61,.22),transparent 60%),#fff;border-color:rgba(10,10,13,.12)}
+html[data-theme=light] .faq details{background:rgba(255,255,255,.7)}
+html[data-theme=light] .faq details[open]{background:#fff;border-color:rgba(52,120,255,.5)}
+html[data-theme=light] .soc a{background:rgba(10,10,13,.05);color:#0A0A0D}
+html[data-theme=light] .soc a:hover{background:rgba(255,200,61,.3);border-color:#0A0A0D}
+html[data-theme=light] .fsoc a{color:#0A0A0D}
+html[data-theme=light] .mega{-webkit-text-stroke-color:rgba(10,10,13,.45);background-image:linear-gradient(100deg,transparent 35%,rgba(10,10,13,.85) 50%,transparent 65%)}
+html[data-theme=light] .big{filter:saturate(1.1)}
+html[data-theme=light] .emblem img{box-shadow:0 0 0 2px rgba(10,10,13,.1),0 24px 50px rgba(10,10,13,.2)}
+html[data-theme=light] .navpill{border-color:rgba(10,10,13,.2);box-shadow:0 14px 36px rgba(10,10,13,.22)}
+html[data-theme=light] .jny-rings i{border-color:rgba(52,120,255,.4)}
+
+/* ===== inside the phone: brand colours, not all green ===== */
+.live-tag{background:var(--coral)}
+.hearts svg{fill:var(--coral)}
+.buy em{background:var(--yellow);color:var(--ink)}
+.buy .th,.co .th{background:linear-gradient(135deg,var(--yellow),var(--coral))}
+.bub.me{background:var(--blue);color:#fff}
+.co .pay{background:var(--yellow);color:var(--ink)}
+.sa .pay{background:var(--blue);color:#fff}
+.sa .bid.top{border-color:var(--blue)}.sa .bid.top span{color:#7FA6FF}
+.sv .vc .pr{color:var(--yellow)}
+.msg:nth-child(2) b{color:var(--yellow)}.msg:nth-child(3) b{color:#B39BFF}.msg:nth-child(4) b{color:#FF8A82}
+.jny-js .jny-dots b.on{background:var(--yellow)}
+@keyframes pulse{50%{transform:scale(1.1);box-shadow:0 0 0 8px rgba(255,200,61,.3)}}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(255,200,61,0)}100%{box-shadow:0 0 0 0 rgba(255,200,61,0)}}
+
+/* ===== the phone in light mode ===== */
+html[data-theme=light] .phone{background:#fff;border-color:#fff;color:#0A0A0D;box-shadow:0 0 0 2px rgba(10,10,13,.13),0 44px 80px rgba(60,50,120,.22),inset 0 0 0 2px #E3E3EA}
+html[data-theme=light] .vid{background:radial-gradient(120% 60% at 20% 15%,#CFE0FF,transparent 60%),radial-gradient(90% 60% at 85% 70%,#E3D6FF,transparent 60%),linear-gradient(180deg,#FFF4D6,#FDE3E0)}
+html[data-theme=light] .vid::after{background:linear-gradient(180deg,rgba(255,255,255,.3),transparent 30%,rgba(255,255,255,.75))}
+html[data-theme=light] .host{background:rgba(255,255,255,.8);color:#0A0A0D}
+html[data-theme=light] .msg{background:rgba(255,255,255,.9);color:#0A0A0D;box-shadow:0 2px 8px rgba(10,10,13,.08)}
+html[data-theme=light] .msg b{color:#2B62E0}
+html[data-theme=light] .msg:nth-child(2) b{color:#B07A00}html[data-theme=light] .msg:nth-child(3) b{color:#6A3FE0}html[data-theme=light] .msg:nth-child(4) b{color:#D63B30}
+html[data-theme=light] .buy{background:rgba(255,255,255,.94);border-color:rgba(10,10,13,.1)}
+html[data-theme=light] .buy strong,html[data-theme=light] .sa strong,html[data-theme=light] .shopm .sh,html[data-theme=light] .sv .vm .sh,html[data-theme=light] .pc span,html[data-theme=light] .sv .vc span,html[data-theme=light] .co .rw b,html[data-theme=light] .sa .bid b{color:#0A0A0D}
+html[data-theme=light] .buy span,html[data-theme=light] .pc em,html[data-theme=light] .sv .vc em{color:#6B6B76}
+html[data-theme=light] .bub{background:#E9E9EE;color:#0A0A0D}
+html[data-theme=light] .bub.me{background:var(--blue);color:#fff}
+html[data-theme=light] .shopm,html[data-theme=light] .co,html[data-theme=light] .sa .aucm,html[data-theme=light] .sv .vm{background:linear-gradient(180deg,#fff,#F2F2F5)}
+html[data-theme=light] .chp i{background:#E9E9EE;color:#3B3B44}html[data-theme=light] .chp i.on{background:#FFC83D;color:#0A0A0D}
+html[data-theme=light] .pc,html[data-theme=light] .co .rw,html[data-theme=light] .co .it,html[data-theme=light] .sa .bid,html[data-theme=light] .sv .vc{background:#fff;border-color:rgba(10,10,13,.1);color:#3B3B44;box-shadow:0 2px 8px rgba(10,10,13,.05)}
+html[data-theme=light] .sa .timer{background:rgba(10,10,13,.07);color:#0A0A0D}
+html[data-theme=light] .sa .bid.top span{color:#2B62E0}
+html[data-theme=light] .sv .vc .pr{color:#B07A00}
+html[data-theme=light] .co .it{color:#0A0A0D}
+
+/* ===== light background with life: soft colour washes + stronger dots ===== */
+html[data-theme=light] body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60vmax 50vmax at 0% 0%,rgba(52,120,255,.2),transparent 62%),radial-gradient(55vmax 45vmax at 100% 6%,rgba(255,200,61,.3),transparent 62%),radial-gradient(55vmax 50vmax at 0% 100%,rgba(255,90,79,.17),transparent 62%),radial-gradient(60vmax 50vmax at 100% 100%,rgba(139,92,255,.22),transparent 62%)}
+html[data-theme=light] .grain{opacity:.1}
+html[data-theme=light] .final>footer{background:transparent}
+html[data-theme=light] .jny-ph::before{content:"";position:absolute;inset:-8% -46%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side at 35% 45%,rgba(139,92,255,.32),transparent 70%),radial-gradient(closest-side at 70% 35%,rgba(255,200,61,.38),transparent 68%),radial-gradient(closest-side at 55% 75%,rgba(255,90,79,.22),transparent 70%)}
