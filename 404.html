@@ -1,13 +1,84 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="robots" content="noindex,follow"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Casho · كاشو</title>
-<meta name="theme-color" content="#101014"></head>
-<body style="font-family:-apple-system,sans-serif;text-align:center;padding:60px 20px">
-<p id="m">Casho · كاشو</p>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Oops, 404 · Casho</title>
+<meta name="theme-color" content="#0A0A0D">
+<link href="/favicon.ico?v=9" rel="icon" sizes="48x48"><link href="/assets/icon.png?v=9" rel="icon" sizes="192x192" type="image/png"><link href="/apple-touch-icon.png?v=9" rel="apple-touch-icon">
+<link as="font" crossorigin href="/assets/fonts/Manrope-latin.woff2" rel="preload" type="font/woff2">
+<script>try{var t=localStorage.getItem("casho-theme");if(t==="light")document.documentElement.setAttribute("data-theme","light");var l=localStorage.getItem("casho-lang");if(l)document.documentElement.setAttribute("data-l",l)}catch(e){}</script>
+<style>
+@font-face{font-family:Manrope;src:url(/assets/fonts/Manrope-latin.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+2013-2026}
+@font-face{font-family:Tajawal;src:url(/assets/fonts/Tajawal-Regular-ar.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Tajawal;src:url(/assets/fonts/Tajawal-Bold-ar.woff2) format("woff2");font-weight:700 800;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+:root{--ink:#0A0A0D;--blue:#3478FF;--green:#28D17C;--yellow:#FFC83D;--coral:#FF5A4F;--violet:#8B5CFF;--bg:#0A0A0D;--fg:#fff;--mut:rgba(255,255,255,.7);--card:#1C1C21;color-scheme:dark}
+html[data-theme=light]{--bg:#F2F2F5;--fg:#0A0A0D;--mut:rgba(10,10,13,.68);--card:#fff;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip}
+body{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg);color:var(--fg);font:17px/1.6 Manrope,Tajawal,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+html[data-l=ar] body,html[lang=ar] body{font-family:Tajawal,Manrope,-apple-system,"Segoe UI",sans-serif;line-height:1.8}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px;border-radius:8px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 24px;max-width:1120px;width:100%;margin:0 auto}
+.top img{display:block;height:48px;width:auto}
+.top .lg-l{display:none}html[data-theme=light] .top .lg-d{display:none}html[data-theme=light] .top .lg-l{display:block}
+.top .lang{font:700 14px Manrope,Tajawal,sans-serif;text-decoration:none;border:1px solid rgba(128,128,140,.45);border-radius:999px;padding:9px 16px}
+main{display:grid;place-items:center;text-align:center;padding:12px 24px 48px;position:relative}
+.stage{position:relative;width:min(560px,92vw)}
+.digits{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,16px);direction:ltr;font-weight:800;font-size:clamp(110px,28vw,240px);line-height:1;letter-spacing:-.04em}
+.digits b{font-weight:800}.digits .a{color:var(--blue)}.digits .c{color:var(--coral)}
+.coin{width:.82em;height:.82em;border-radius:50%;background:var(--yellow);color:var(--ink);display:grid;place-items:center;font-size:inherit;position:relative;box-shadow:0 .04em 0 #c99a1f inset,0 .06em .2em rgba(0,0,0,.25);animation:wob 2.6s ease-in-out infinite}
+.coin svg{width:58%;height:58%;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.coin::after{content:"";position:absolute;inset:7%;border:.02em dashed rgba(10,10,13,.38);border-radius:50%}
+.chip{position:absolute;display:block;border-radius:999px;animation:fl 5s ease-in-out infinite}
+.chip.g{width:22px;height:22px;background:var(--green);top:6%;left:6%}.chip.v{width:16px;height:16px;background:var(--violet);top:18%;right:8%;animation-delay:-1.5s}.chip.y{width:12px;height:12px;background:var(--yellow);bottom:34%;left:2%;animation-delay:-3s}.chip.b{width:26px;height:26px;background:var(--blue);bottom:30%;right:3%;animation-delay:-2s}
+h1{font-size:clamp(26px,5vw,42px);line-height:1.15;letter-spacing:-.02em;margin:6px 0 12px;font-weight:800}
+.lead{margin:0 auto 26px;max-width:34em;color:var(--mut);font-size:1.05rem}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn{display:inline-block;font:800 16px Manrope,Tajawal,sans-serif;text-decoration:none;padding:14px 26px;border-radius:999px;border:2px solid transparent;transition:transform .15s,background-color .15s,color .15s}
+.btn.p{background:var(--yellow);color:var(--ink);box-shadow:0 10px 28px rgba(255,200,61,.28)}
+.btn.g{border-color:rgba(128,128,140,.6);color:var(--fg)}
+.btn:hover{transform:translateY(-3px)}.btn.g:hover{background:var(--fg);color:var(--bg)}
+.tip{margin:34px auto 0;max-width:30em;background:var(--card);border:1px solid rgba(128,128,140,.25);border-radius:20px;padding:14px 20px;font-size:.95rem;color:var(--mut)}
+.tip b{color:var(--fg)}
+footer{text-align:center;padding:18px 24px 28px;color:var(--mut);font-size:.9rem}
+footer a{color:inherit}
+html[data-l=ar] .en,html:not([data-l=ar]) .ar{display:none}
+@keyframes wob{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-8px)}}
+@keyframes fl{50%{transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.btn{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+<a href="/" aria-label="Casho"><img class="lg-d" src="/assets/logo-dark.webp?v=6" alt="Casho" width="184" height="56"><img class="lg-l" src="/assets/logo-light.webp?v=6" alt="Casho" width="184" height="56"></a>
+<a class="lang" href="#" id="lang"><span class="en">العربية</span><span class="ar">English</span></a>
+</header>
+<main>
+<div class="stage">
+<span class="chip g"></span><span class="chip v"></span><span class="chip y"></span><span class="chip b"></span>
+<div class="digits" aria-hidden="true"><b class="a">4</b><span class="coin"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" opacity="0"/><path d="M8 9.5c0-1.4 1.8-2.5 4-2.5s4 1.1 4 2.5M16 14.5c0 1.4-1.8 2.5-4 2.5s-4-1.1-4-2.5M12 5.5v13"/></svg></span><b class="c">4</b></div>
+<h1><span class="en">Oops! This page left without paying.</span><span class="ar">أوبس! هذه الصفحة هربت بدون ما تدفع.</span></h1>
+<p class="lead"><span class="en">We looked in every cart, under every auction and behind every live show. It is not here. Maybe the link has a typo, or the seller took it down.</span><span class="ar">دوّرنا في كل السلات، وتحت كل المزادات، ووراء كل بث مباشر. ما لقيناها. يمكن في الرابط غلطة بسيطة، أو البائع شالها.</span></p>
+<div class="btns"><a class="btn p" href="/"><span class="en">Take me home</span><span class="ar">رجعني للرئيسية</span></a><a class="btn g" href="/support.html"><span class="en">Ask the team</span><span class="ar">اسأل الفريق</span></a></div>
+<p class="tip"><span class="en"><b>Pro tip:</b> the best deals are in the app, live. Open Casho on your phone and go shopping.</span><span class="ar"><b>نصيحة:</b> أحلى العروض داخل التطبيق وعلى المباشر. افتح كاشو في جوالك وابدأ التسوق.</span></p>
+</div>
+</main>
+<footer>© <span id="yr">2026</span> Casho · كاشو</footer>
 <script>
-  // GitHub Pages shows this file for every unknown address. appcasho.com/@username goes to the seller page; anything else goes home.
+  // GitHub Pages shows this file for every unknown address. appcasho.com/@username goes to the seller page; anything else shows this page.
   var m = location.pathname.match(/^\/@([A-Za-z0-9._]{3,24})\/?$/);
-  location.replace(m ? "/seller.html?u=" + encodeURIComponent(m[1]) : "/");
+  if (m) location.replace("/seller.html?u=" + encodeURIComponent(m[1]));
+  (function () {
+    var h = document.documentElement, ar = /^\/ar(\/|$)/.test(location.pathname) || h.getAttribute("data-l") === "ar";
+    function set(a) { if (a) { h.setAttribute("data-l", "ar"); h.lang = "ar"; h.dir = "rtl"; } else { h.removeAttribute("data-l"); h.lang = "en"; h.dir = "ltr"; } document.title = a ? "أوبس، 404 · كاشو" : "Oops, 404 · Casho"; }
+    set(ar);
+    document.getElementById("lang").addEventListener("click", function (e) { e.preventDefault(); ar = !ar; set(ar); try { localStorage.setItem("casho-lang", ar ? "ar" : "en"); } catch (x) {} });
+    document.getElementById("yr").textContent = new Date().getFullYear();
+  })();
 </script>
-<noscript><a href="/">Casho</a></noscript>
-<script defer src="/assets/ca.js?v=1"></script></body></html>
+<noscript><style>.ar{display:none}</style></noscript>
+<script defer src="/assets/ca.js?v=1"></script>
+</body></html>
