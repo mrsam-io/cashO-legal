@@ -1164,6 +1164,27 @@ const TABS = {
   async Promotions(v) {
     const r = await call("admin", { action: "promo_list" }), S = r.settings;
     const on = (k) => S[k] === 1;
+    // 312: requests from sellers (Profile > Ads and promotions in the app). Accepting starts the promotion or the ad by itself.
+    const rq = await call("admin", { action: "promo_requests" }), RS = rq.settings || {};
+    const waiting = rq.requests.filter((x) => x.status === "pending");
+    v.append(el("h3", {}, `Requests from sellers (${waiting.length} waiting)`));
+    if (!rq.requests.length) v.append(el("p", { class: "mut" }, "No requests yet. Sellers ask from Profile, Ads and promotions."));
+    for (const x of rq.requests) {
+      const kindName = x.kind === "ad" ? "Ad" : "Promotion", card = el("div", { class: "card" },
+        el("b", { dir: "auto" }, `${kindName} · ${x.title} · ${x.seller_name} · ${x.status}`),
+        el("div", { class: "mut" }, `asked for ${x.days} days · ${new Date(x.created_at).toLocaleDateString()}${x.has_video ? "" : " · the video is gone"}${x.decided_by ? " · answered by " + x.decided_by : ""}`),
+        x.message ? el("div", { dir: "auto" }, `Seller wrote: ${x.message}`) : null,
+        x.admin_note ? el("div", { class: "mut", dir: "auto" }, `Your note: ${x.admin_note}`) : null);
+      if (x.status === "pending") {
+        const sw = x.kind === "ad" ? RS.ads_enabled === 1 : RS.promotions_enabled === 1;
+        if (!sw) card.append(el("div", { class: "mut" }, `Heads up: the ${x.kind === "ad" ? "Ads" : "Promotions"} switch is OFF, so it will not show in the app until you turn it ON.`));
+        const days = el("input", { size: 3, value: String(x.days), inputmode: "numeric", "aria-label": "days" }), note = el("input", { size: 30, placeholder: "note for the seller (optional)" });
+        card.append(el("div", { class: "row" }, "Days", days, note,
+          el("button", { onclick: () => act("admin", { action: "promo_request_decide", id: x.id, accept: true, days: Number(days.value), note: note.value }, `${kindName} started`) }, "Accept and start"),
+          el("button", { class: "danger", onclick: () => act("admin", { action: "promo_request_decide", id: x.id, accept: false, note: note.value }, "Declined") }, "Decline")));
+      }
+      v.append(card);
+    }
     v.append(el("div", { class: "card" }, el("b", {}, "How promotions work"),
       el("div", {}, "A promoted product shows its video in other people's For You feed (about every 5th slot) with a small \"Promoted\" label, for the days you choose. Views and taps are counted so you can show the seller the result."),
       el("div", {}, "Switch 1 shows promoted items in the app at all. Switch 2 lets sellers buy a promotion themselves by card in the app. Keep both OFF until everything is tested and the lawyer is happy."),
