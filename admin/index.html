@@ -119,6 +119,8 @@
 <div class="row" id="codeRow" hidden>
   <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code from your authenticator app" size="36">
   <button class="primary" id="codeGo">Confirm</button>
+  <button id="emailBtn" hidden>Email me a code</button>
+  <button id="appBtn" hidden>Use my authenticator app instead</button>
 </div>
 <div id="msg" class="mut">The secret stays in this tab only. Close the tab and it is gone.</div>
 <div id="shell" hidden>
@@ -1172,8 +1174,10 @@ const TABS = {
     for (const x of rq.requests) {
       const kindName = x.kind === "ad" ? "Ad" : "Promotion", card = el("div", { class: "card" },
         el("b", { dir: "auto" }, `${kindName} · ${x.title} · ${x.seller_name} · ${x.status}`),
-        el("div", { class: "mut" }, `asked for ${x.days} days · ${new Date(x.created_at).toLocaleDateString()}${x.has_video ? "" : " · the video is gone"}${x.decided_by ? " · answered by " + x.decided_by : ""}`),
+        el("div", { class: "mut" }, `asked for ${x.days} days · ${new Date(x.created_at).toLocaleDateString()}${x.has_video || x.status !== "pending" ? "" : " · the video is gone"}${x.decided_by ? " · answered by " + x.decided_by : ""}`),
         x.message ? el("div", { dir: "auto" }, `Seller wrote: ${x.message}`) : null,
+        x.status === "pending" && x.kind === "ad" ? el("div", { class: "mut" }, x.video_path ? "The seller made a new video for this ad. Watch it before you accept (it only runs as the ad, it is not added to the product):" : "No new video: the ad will use the product's own video.") : null,
+        x.video_url ? el("video", { src: x.video_url, controls: "", playsinline: "", preload: "metadata", style: "display:block;max-width:240px;max-height:340px;border-radius:8px;margin:6px 0" }) : null,
         x.admin_note ? el("div", { class: "mut", dir: "auto" }, `Your note: ${x.admin_note}`) : null);
       if (x.status === "pending") {
         const sw = x.kind === "ad" ? RS.ads_enabled === 1 : RS.promotions_enabled === 1;
@@ -1252,6 +1256,9 @@ const TABS = {
     v.append(el("p", { class: "mut" }, "A password alone is not enough to be safe. An authenticator app (Google Authenticator, Microsoft Authenticator, Apple Passwords, 1Password...) shows a new 6-digit code every 30 seconds. With it turned on, nobody can open this page with only your password."));
     v.append(el("div", { class: "card" }, el("b", {}, me.twofa ? "Authenticator code: ON" : "Authenticator code: OFF"),
       el("div", { class: "mut" }, me.twofa ? "You type a code each time you open this page. Changing phone? Set it up again here." : "Turn it on now. It takes one minute.")));
+    if (me.owner) v.append(el("div", { class: "card" }, el("b", {}, me.methods && me.methods.email ? `Email code: ON (sent to ${me.email_hint})` : "Email code: OFF"),
+      el("div", { class: "mut" }, me.methods && me.methods.email ? "At sign-in you can press \"Email me a code\" instead of using the authenticator app. To switch it off, remove the secret ADMIN_OWNER_EMAIL in Supabase (Edge Functions > Secrets)."
+        : "To turn it on: run SQL 313, then add the secret ADMIN_OWNER_EMAIL (your email) in Supabase (Edge Functions > Secrets). Then you can sign in with a code sent to your email.")));
     if (me.owner) {   // the switch for everybody (owner only)
       const can = me.twofa || me.required;
       v.append(el("div", { class: "card" }, el("b", {}, me.required ? "Required for everyone: ON" : "Required for everyone: OFF"),
@@ -1557,13 +1564,31 @@ $("go").onclick = async () => {
   let me;
   try { me = await call("admin", { action: "whoami" }); } catch (e) { secret = ""; return say(e.message, "bad"); }
   // the password was right: its box goes away, only the code box stays
-  if (me.needs_code) { $("loginRow").hidden = true; $("codeRow").hidden = false; $("code").focus(); return say("Type the 6-digit code from your authenticator app. Lost your phone? Type one of your recovery codes."); }
+  if (me.needs_code) {
+    $("loginRow").hidden = true; $("codeRow").hidden = false;
+    const m = me.methods || { app: true, email: false }; hasApp = !!m.app; codeMode = m.app ? "app" : "email"; emailHint = me.email_hint || "";
+    $("emailBtn").hidden = !m.email; $("appBtn").hidden = true; $("emailBtn").textContent = "Email me a code";
+    $("code").placeholder = codeMode === "app" ? "6-digit code from your authenticator app" : "6-digit code from your email";
+    $("code").focus();
+    return say(m.app && m.email ? "Type the 6-digit code from your authenticator app, or press \"Email me a code\". Lost your phone? Type one of your recovery codes."
+      : m.email ? "Press \"Email me a code\", then type the 6-digit code from your email." : "Type the 6-digit code from your authenticator app. Lost your phone? Type one of your recovery codes.");
+  }
   await enter(me);
 };
+let codeMode = "app", emailHint = "";   // which second step the box is for: the authenticator app or the email code
+$("emailBtn").onclick = async () => {
+  try {
+    const r = await call("admin", { action: "email_code_send" });
+    codeMode = "email"; $("code").value = ""; $("code").placeholder = "6-digit code from your email"; $("emailBtn").textContent = "Send a new code"; $("appBtn").hidden = !hasApp;
+    say(`A code was sent to ${r.email_hint || emailHint}. It works for 10 minutes. Check your spam folder too.`, "ok"); $("code").focus();
+  } catch (e) { say(e.message, "bad"); }
+};
+let hasApp = false;   // set when the password was right: does an authenticator exist?
+$("appBtn").onclick = () => { codeMode = "app"; $("code").value = ""; $("code").placeholder = "6-digit code from your authenticator app"; $("appBtn").hidden = true; say("Type the 6-digit code from your authenticator app.", "mut"); $("code").focus(); };
 $("codeGo").onclick = async () => {   // the second step: the code from the authenticator app (or one recovery code)
   const c = $("code").value.trim(); if (!c) return;
   try {
-    const r = await call("admin", { action: "totp_login", code: c });
+    const r = await call("admin", { action: codeMode === "email" ? "email_code_login" : "totp_login", code: c });
     session = r.session; $("code").value = ""; $("codeRow").hidden = true;
     if (r.recovery_left !== undefined) alert(`You signed in with a recovery code. ${r.recovery_left} left. Set up the authenticator again soon (More > Security).`);
     await enter(await call("admin", { action: "whoami" }));
@@ -1580,7 +1605,7 @@ async function enter(me) {
   if (left.length) GROUPS.push(["More", left]);   // a tab nobody grouped yet still shows up
   const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Rewards", "Events", "Team", "Payouts", "Referrals", "Refunds", "Messages", "Ads", "Promotions", "Trades", "Live video", "Music", "Digital", "Shipping"].includes(n));
   canOpen = allowed;
-  say((me.owner ? "Signed in as the owner." : `Signed in as ${me.name} (helper: everything except the money pages and team).`) + (me.twofa ? "" : " Tip: turn on your authenticator code (More > Security)."), "ok");
+  say((me.owner ? "Signed in as the owner." : `Signed in as ${me.name} (helper: everything except the money pages and team).`) + (me.twofa || (me.methods && me.methods.email) ? "" : " Tip: turn on your authenticator code (More > Security)."), "ok");
   $("shell").hidden = false;
   $("loginRow").hidden = true; $("codeRow").hidden = true;   // signed in: the password box goes away, so it cannot be pressed twice
   let before = null;   // the tab you were on, so the same button takes you back
@@ -1589,7 +1614,7 @@ async function enter(me) {
   const navBtn = (n) => el("button", { "data-tab": n, onclick: () => show(n) }, n === "Home" ? "Home: needs you" : n, el("span", { class: "pill", hidden: "" }));
   const nav = $("tabs"); nav.replaceChildren(navBtn("Home"), ...GROUPS.flatMap(([g, ns]) => { const list = ns.filter(allowed); return list.length ? [el("div", { class: "grp" }, g), ...list.map(navBtn)] : []; }));
   nav.addEventListener("click", () => { gb.textContent = "Guide"; });   // a tab was chosen: the button offers the guide again
-  show(me.required && !me.twofa ? "Security" : "Home");   // when the code is required, a person without one can only set it up
+  show(me.required && !me.twofa && !(me.methods && me.methods.email) ? "Security" : "Home");   // when the code is required, a person without one can only set it up
 }
 // phone: give every table cell its column name (from the header row) so the CSS can show each row as a card; runs after every render
 let labelQueued = false;
