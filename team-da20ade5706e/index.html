@@ -313,7 +313,7 @@ function autoCard(v, S, kind) {   // 321: accept by itself. Payment is still nee
     el("div", { class: "mut" }, auto ? `New ${w} requests are accepted within a minute and the seller gets the pay link by email. Nothing starts until they pay.${ad ? " An ad with the seller's own uploaded video still waits for you, because you watch it first." : ""}` : `OFF: you answer every ${w} request yourself, below.`),
     el("button", { class: auto ? "danger" : "", onclick: () => { if (!auto && !confirm(`Turn ON: every new ${w} request is accepted within a minute and the seller gets the pay link by email. Nothing starts until they pay. Continue?`)) return; act("admin", { action: "promo_list", [ad ? "auto_accept_ad" : "auto_accept_promotion"]: !auto }, auto ? "Accept by itself is OFF" : "Accept by itself is ON"); } }, auto ? "Turn OFF" : "Turn ON")));
 }
-async function requestsSection(v, kind) {   // 316: the seller requests of ONE kind (promotion or ad), with price, pay link and the queue
+async function requestsSection(v, kind, slot) {   // slot: an empty box at the top of the tab where the money card goes   // 316: the seller requests of ONE kind (promotion or ad), with price, pay link and the queue
     // 312/316: requests from sellers (Profile > Ads and promotions in the app). Accepting needs a payment choice; it starts by itself once paid, or waits in the queue.
     const rq = await call("admin", { action: "promo_requests" }), RS = rq.settings || {}, CAP = rq.capacity || {};
     const run = async (body, done) => { try { const j = await call("admin", body); say(done + (j.warning ? " · BUT: " + j.warning : ""), j.warning ? "bad" : "ok"); await show(tab); } catch (e) { say(e.message, "bad"); } };
@@ -321,6 +321,10 @@ async function requestsSection(v, kind) {   // 316: the seller requests of ONE k
     v.append(el("div", { class: "card" }, el("b", {}, "Running now"),
       el("div", {}, kind === "ad" ? `Ads: ${CAP.ad_running ?? "?"} of ${CAP.ad_max ?? "?"} places` : `Promotions: ${CAP.promo_running ?? "?"} of ${CAP.promo_max ?? "?"} places`),
       el("div", { class: "mut" }, "When all places are busy, paid requests wait in line (oldest first). Things you create by hand are not held back.")));
+    const I = (rq.income || {})[kind] || {}, T = (rq.income || {}).all || {}, w = kind === "ad" ? "ads" : "promotions";   // 322: money earned
+    (slot || v).append(el("div", { class: "card" }, el("b", {}, `Money earned from ${w}`),
+      el("div", {}, `Last 30 days: ${sar(I.month || 0)} · All time: ${sar(I.total || 0)} · ${I.count || 0} paid`),
+      el("div", { class: "mut" }, `Ads and promotions together: last 30 days ${sar(T.month || 0)}, all time ${sar(T.total || 0)}. This is your profit before card fees (nobody else is paid from it). Cancelled and refunded ones are not counted.`)));
     const groups = { pending: [], awaiting_payment: [], queued: [], done: [] };   // the cards are sorted into sections below
     const statusText = { pending: "waiting for your answer", awaiting_payment: "WAITING FOR PAYMENT", queued: "PAID, in line", accepted: "running or finished", declined: "declined", cancelled: "cancelled" };
     for (const x of mine) {
@@ -1216,12 +1220,13 @@ const TABS = {
 
   async Ads(v) {
     const r = await call("admin", { action: "ads_list" }), S = r.settings, on = S.ads_enabled === 1;
-    const PS = (await call("admin", { action: "promo_list" })).settings;
+    const PS = (await call("admin", { action: "promo_list" })).settings, slot = el("div");
+    v.append(slot);
     v.append(el("div", { class: "card" }, el("b", {}, "Show ads in the app: " + (on ? "ON" : "OFF")),
       el("div", { class: "mut" }, "OFF = nobody sees any ad. Ads appear between videos in For You and in Following."),
       el("button", { class: on ? "danger" : "", onclick: () => act("admin", { action: "ads_list", enabled: !on }, "Saved") }, on ? "Turn OFF" : "Turn ON")));
     autoCard(v, PS, "ad");
-    await requestsSection(v, "ad");   // ad requests from sellers (the Promotions tab only has promotion requests)
+    await requestsSection(v, "ad", slot);   // ad requests from sellers (the Promotions tab only has promotion requests)
     priceCard(v, PS, "ad");
     const every = el("input", { size: 4, inputmode: "numeric", value: String(S.ads_every || 7) });
     v.append(el("div", { class: "card" }, el("b", {}, "One ad about every N videos"), el("div", { class: "row" }, every, el("button", { onclick: () => act("admin", { action: "ads_list", every: Number(every.value) }, "Saved") }, "Save (3 to 30)"))));
@@ -1257,13 +1262,14 @@ const TABS = {
 
   async Promotions(v) {
     const r = await call("admin", { action: "promo_list" }), S = r.settings;
-    const on = (k) => S[k] === 1;
+    const on = (k) => S[k] === 1, slot = el("div");
+    v.append(slot);
     const sw = (title, help, key, field) => el("div", { class: "card" }, el("b", {}, `${title}: ${on(key) ? "ON" : "OFF"}`), el("div", { class: "mut" }, help),
       el("button", { class: on(key) ? "danger" : "", onclick: () => act("admin", { action: "promo_list", [field]: !on(key) }, "Saved") }, on(key) ? "Turn OFF" : "Turn ON"));
     v.append(sw("Show promoted videos in the app", "OFF = nobody sees any promotion, even ones you created. They appear in the For You feed only (no label).", "promotions_enabled", "enabled"));
     v.append(sw("Sellers can buy promotions in the app", "OFF = no Promote button for sellers. Needs the switch above ON too.", "promo_selfserve_enabled", "selfserve"));
     autoCard(v, S, "promotion");
-    await requestsSection(v, "promotion");   // only the promotion requests live here; ad requests are in the Ads tab
+    await requestsSection(v, "promotion", slot);   // only the promotion requests live here; ad requests are in the Ads tab
     priceCard(v, S, "promotion");
     const pid = el("input", { size: 40, placeholder: "product id (long code)" }), days = el("input", { size: 4, value: "3", inputmode: "numeric" }), note = el("input", { size: 30, placeholder: "note for you (optional)" });
     const handCard = el("div", { class: "card" }, el("b", {}, "Create a promotion by hand"),
