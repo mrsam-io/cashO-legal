@@ -1313,16 +1313,23 @@ const TABS = {
           el("button", { onclick: () => { window.invite = null; show("Team"); } }, "I sent it, hide this"))));
     }
     const nameIn = el("input", { placeholder: "Friend's name, letters only (for example sara)", size: "34" });
+    const mailIn = el("input", { type: "email", placeholder: "Their email for the sign-in code (optional)", size: "34", autocomplete: "off" });
     const addBtn = el("button", { class: "primary", onclick: async () => {
-      try { const r = await call("admin", { action: "add_helper", name: nameIn.value }); window.invite = r; show("Team"); } catch (e) { say(e.message, "bad"); }
+      try {
+        const r = await call("admin", { action: "add_helper", name: nameIn.value });
+        if (mailIn.value.trim()) { try { await call("admin", { action: "set_helper_email", name: r.name, email: mailIn.value }); } catch (e) { say("Friend added, but the email was not saved: " + e.message, "bad"); } }
+        window.invite = r; show("Team");
+      } catch (e) { say(e.message, "bad"); }
     } }, "Add a friend");
     nameIn.addEventListener("keydown", (e) => { if (e.key === "Enter") addBtn.click(); });
-    v.append(el("div", { class: "row" }, nameIn, addBtn));
+    v.append(el("div", { class: "row" }, nameIn, mailIn, addBtn));
+    v.append(el("p", { class: "mut" }, "With an email, your friend can press \"Email me a code\" at sign-in: the 6-digit code is sent to THEIR email (not yours), and the password alone is not enough any more. Without an email they use an authenticator app or just the password."));
     if (!helpers.length) v.append(el("p", { class: "mut" }, "No friends added yet."));
     for (const h of helpers) {
       v.append(el("div", { class: "card" },
-        el("b", {}, h.name), el("div", { class: "mut" }, `Added ${when(h.created_at)} · last login ${h.last_login ? when(h.last_login) : "never"} · authenticator code ${h.twofa ? "ON" : "off"}`),
+        el("b", {}, h.name), el("div", { class: "mut" }, `Added ${when(h.created_at)} · last login ${h.last_login ? when(h.last_login) : "never"} · authenticator code ${h.twofa ? "ON" : "off"} · email code ${h.email ? "ON (" + h.email + ")" : "off"}`),
         el("div", { class: "row" },
+          el("button", { onclick: async () => { const e = prompt(`Email for the sign-in code of ${h.name}. Leave it empty to switch the email code off.`, h.email || ""); if (e === null) return; act("admin", { action: "set_helper_email", name: h.name, email: e }, e.trim() ? `Email of ${h.name} saved` : `Email code of ${h.name} is off`); } }, h.email ? "Change email" : "Set email"),
           el("button", { onclick: async () => { if (!confirm(`Make a new password for ${h.name}? The old one stops working.`)) return; try { window.invite = await call("admin", { action: "reset_helper", name: h.name }); show("Team"); } catch (e) { say(e.message, "bad"); } } }, "New password"),
           h.twofa ? el("button", { onclick: () => confirm(`Reset the authenticator code of ${h.name}? They set up a new one at their next sign-in (use this when they lost their phone).`) && act("admin", { action: "totp_reset", name: h.name }, `Authenticator of ${h.name} reset`) }, "Reset authenticator") : null,
           el("button", { class: "danger", onclick: () => confirm(`Remove ${h.name}? Their password stops working at once.`) && act("admin", { action: "remove_helper", name: h.name }, `${h.name} removed`) }, "Remove"))));
