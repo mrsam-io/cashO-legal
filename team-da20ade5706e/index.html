@@ -75,6 +75,7 @@
   .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.02em; background:rgba(40,209,124,.16); color:var(--deep); } .badge.warn { background:rgba(214,140,0,.18); color:#a86400; } .badge.bad { background:rgba(198,40,40,.15); color:var(--bad); }
   @media (prefers-color-scheme: dark) { .badge { color:var(--ok); } .badge.warn { color:#f0b44c; } }
   .claim .box { border:1px solid var(--line); border-radius:12px; padding:10px 12px; } .claim .box h4 { margin:0 0 4px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); }
+  details > summary { cursor:pointer; font-weight:700; margin:12px 0 6px; }
   .claim details { margin-top:10px; } .claim summary { cursor:pointer; font-weight:700; }
   .claim .actions { margin-top:14px; padding-top:12px; border-top:1px dashed var(--line); }
   /* polish for every screen (Casho brand kit colours only): calmer type, clearer tables, sticky top bar on desktop, clearer current page in the menu */
@@ -300,14 +301,17 @@ function priceCard(v, S, kind) {   // 316: price per day and how many run at the
   const auto = S[ad ? "ad_auto_accept" : "promo_auto_accept"] === 1;
   const price = num((S[ad ? "ad_price_per_day_halalas" : "promo_price_per_day_halalas"] || 500) / 100), max = num(S[ad ? "ad_max_active" : "promo_max_active"] || 5);
   const save = (body, done) => act("admin", { action: "promo_list", ...body }, done);
-  v.append(el("div", { class: "card" }, el("b", {}, `${ad ? "Ad" : "Promotion"} price and places`),
+  v.append(el("div", { class: "card" }, el("b", {}, `Price and places for ${ad ? "ads" : "promotions"}`),
     el("div", {}, `${sar(S[ad ? "ad_price_per_day_halalas" : "promo_price_per_day_halalas"] || 500)} a day · at most ${S[ad ? "ad_max_active" : "promo_max_active"] || 5} at once${ad ? "" : ` (longest ${S.promo_max_days || 14} days when sellers buy by themselves)`}`),
     el("div", { class: "row" }, price, el("button", { onclick: () => save({ [ad ? "ad_price_halalas" : "price_halalas"]: Math.round(Number(price.value) * 100) }, "Saved") }, "Change price (SAR a day)"), max, el("button", { onclick: () => save({ [ad ? "ad_max_active" : "promo_max_active"]: Number(max.value) }, "Saved") }, "Change places")),
-    el("div", { class: "mut" }, "Making more places free starts the ones waiting in line."),
-    // 321: accept by itself. Payment is still needed: the seller gets the pay link and it starts when paid.
-    el("div", { class: "row" }, el("b", {}, `Accept by itself: ${auto ? "ON" : "OFF"}`),
-      el("button", { class: auto ? "danger" : "", onclick: () => { if (!auto && !confirm(`Turn ON: every new ${ad ? "ad" : "promotion"} request is accepted within a minute and the seller gets the pay link by email. Nothing starts until they pay. Continue?`)) return; save({ [ad ? "auto_accept_ad" : "auto_accept_promotion"]: !auto }, auto ? "Accept by itself is OFF" : "Accept by itself is ON"); } }, auto ? "Turn off" : "Turn on")),
-    el("div", { class: "mut" }, ad ? "ON: ad requests that use the product video are accepted by themselves. An ad with the seller's own uploaded video still waits for you, because you watch it first." : "ON: promotion requests are accepted by themselves.")));
+    el("div", { class: "mut" }, "Making more places free starts the ones waiting in line."))
+  );
+}
+function autoCard(v, S, kind) {   // 321: accept by itself. Payment is still needed: the seller gets the pay link and it starts when paid.
+  const ad = kind === "ad", auto = S[ad ? "ad_auto_accept" : "promo_auto_accept"] === 1, w = ad ? "ad" : "promotion";
+  v.append(el("div", { class: "card" }, el("b", {}, `Accept requests by itself: ${auto ? "ON" : "OFF"}`),
+    el("div", { class: "mut" }, auto ? `New ${w} requests are accepted within a minute and the seller gets the pay link by email. Nothing starts until they pay.${ad ? " An ad with the seller's own uploaded video still waits for you, because you watch it first." : ""}` : `OFF: you answer every ${w} request yourself, below.`),
+    el("button", { class: auto ? "danger" : "", onclick: () => { if (!auto && !confirm(`Turn ON: every new ${w} request is accepted within a minute and the seller gets the pay link by email. Nothing starts until they pay. Continue?`)) return; act("admin", { action: "promo_list", [ad ? "auto_accept_ad" : "auto_accept_promotion"]: !auto }, auto ? "Accept by itself is OFF" : "Accept by itself is ON"); } }, auto ? "Turn OFF" : "Turn ON")));
 }
 async function requestsSection(v, kind) {   // 316: the seller requests of ONE kind (promotion or ad), with price, pay link and the queue
     // 312/316: requests from sellers (Profile > Ads and promotions in the app). Accepting needs a payment choice; it starts by itself once paid, or waits in the queue.
@@ -316,9 +320,8 @@ async function requestsSection(v, kind) {   // 316: the seller requests of ONE k
     const mine = rq.requests.filter((x) => x.kind === kind), waiting = mine.filter((x) => x.status === "pending"), word = kind === "ad" ? "ads" : "promotions";
     v.append(el("div", { class: "card" }, el("b", {}, "Running now"),
       el("div", {}, kind === "ad" ? `Ads: ${CAP.ad_running ?? "?"} of ${CAP.ad_max ?? "?"} places` : `Promotions: ${CAP.promo_running ?? "?"} of ${CAP.promo_max ?? "?"} places`),
-      el("div", { class: "mut" }, "When all places are busy, paid requests wait in line (oldest first) and start by themselves when one ends. Things you create by hand are not held back by this limit.")));
-    v.append(el("h3", {}, `${kind === "ad" ? "Ad" : "Promotion"} requests from sellers (${waiting.length} waiting for your answer)`));
-    if (!mine.length) v.append(el("p", { class: "mut" }, `No ${kind} requests yet. Sellers ask from Profile, Ads and promotions.`));
+      el("div", { class: "mut" }, "When all places are busy, paid requests wait in line (oldest first). Things you create by hand are not held back.")));
+    const groups = { pending: [], awaiting_payment: [], queued: [], done: [] };   // the cards are sorted into sections below
     const statusText = { pending: "waiting for your answer", awaiting_payment: "WAITING FOR PAYMENT", queued: "PAID, in line", accepted: "running or finished", declined: "declined", cancelled: "cancelled" };
     for (const x of mine) {
       const kindName = x.kind === "ad" ? "Ad" : "Promotion", perDay = x.kind === "ad" ? (CAP.ad_price_halalas || 500) : (CAP.promo_price_halalas || 500), card = el("div", { class: "card" },
@@ -352,8 +355,13 @@ async function requestsSection(v, kind) {   // 316: the seller requests of ONE k
         card.append(el("div", {}, `Paid ${sar(x.price_halalas)} (${x.pay_method === "manual" ? "marked paid by you" : "card"}) · place ${x.queue_pos} in line for ${x.kind === "ad" ? "ads" : "promotions"} · it starts by itself when a place is free`),
           el("div", { class: "row" }, el("button", { class: "danger", onclick: () => { if (confirm(x.pay_method === "manual" ? "Cancel it? The money was taken outside the app, so you must give it back yourself." : "Cancel it and refund the card payment?")) run({ action: "promo_request_cancel", id: x.id }, x.pay_method === "manual" ? "Cancelled. Give the money back yourself" : "Cancelled and refunded"); } }, "Cancel" + (x.pay_method === "manual" ? "" : " and refund"))));
       }
-      v.append(card);
+      (groups[x.status] || groups.done).push(card);
     }
+    const sec = (title, list, empty) => { v.append(el("h3", {}, `${title} (${list.length})`)); if (!list.length && empty) v.append(el("p", { class: "mut" }, empty)); list.forEach((c) => v.append(c)); };
+    sec("Needs your answer", groups.pending, `Nothing waiting. Sellers ask from Profile, Ads and promotions in the app.`);
+    if (groups.awaiting_payment.length) sec("Accepted, waiting for the seller to pay", groups.awaiting_payment);
+    if (groups.queued.length) sec("Paid, waiting in line for a free place", groups.queued);
+    if (groups.done.length) v.append(el("details", {}, el("summary", {}, `Earlier requests (${groups.done.length})`), ...groups.done));
 }
 const TABS = {
   async Home(v) {   // the first page: only what needs a person right now. Each tile opens its tab.
@@ -1208,19 +1216,19 @@ const TABS = {
 
   async Ads(v) {
     const r = await call("admin", { action: "ads_list" }), S = r.settings, on = S.ads_enabled === 1;
-    v.append(el("div", { class: "card" }, el("b", {}, "How ads work"),
-      el("div", {}, "An ad is a short video (best under 30 seconds, MP4) shown between videos in the For You feed with a small \"Ad\" label. It can lead to a product, a seller, or a web page."),
-      el("div", {}, "You approve every ad because you upload it. Keep the switch OFF until you are ready.")));
-    priceCard(v, (await call("admin", { action: "promo_list" })).settings, "ad");
-    await requestsSection(v, "ad");   // ad requests from sellers (the Promotions tab only has promotion requests)
+    const PS = (await call("admin", { action: "promo_list" })).settings;
     v.append(el("div", { class: "card" }, el("b", {}, "Show ads in the app: " + (on ? "ON" : "OFF")),
+      el("div", { class: "mut" }, "OFF = nobody sees any ad. Ads appear between videos in For You and in Following."),
       el("button", { class: on ? "danger" : "", onclick: () => act("admin", { action: "ads_list", enabled: !on }, "Saved") }, on ? "Turn OFF" : "Turn ON")));
+    autoCard(v, PS, "ad");
+    await requestsSection(v, "ad");   // ad requests from sellers (the Promotions tab only has promotion requests)
+    priceCard(v, PS, "ad");
     const every = el("input", { size: 4, inputmode: "numeric", value: String(S.ads_every || 7) });
     v.append(el("div", { class: "card" }, el("b", {}, "One ad about every N videos"), el("div", { class: "row" }, every, el("button", { onclick: () => act("admin", { action: "ads_list", every: Number(every.value) }, "Saved") }, "Save (3 to 30)"))));
     const title = el("input", { size: 30, placeholder: "Title (shown on the ad)" }), file = el("input", { type: "file", accept: "video/mp4,video/quicktime" });
     const type = el("select", {}, el("option", { value: "none" }, "Leads nowhere"), el("option", { value: "product" }, "A product (paste its id)"), el("option", { value: "seller" }, "A seller (paste the seller id)"), el("option", { value: "url" }, "A web page (https://...)"));
     const target = el("input", { size: 40, placeholder: "id or https:// address" }), days = el("input", { size: 3, value: "14", inputmode: "numeric" });
-    v.append(el("div", { class: "card" }, el("b", {}, "Add an ad"), el("div", {}, title), el("div", {}, file), el("div", { class: "row" }, type, target), el("div", { class: "row" }, "Days to show (0 = no end):", days,
+    const addCard = el("div", { class: "card" }, el("b", {}, "Add an ad"), el("div", {}, title), el("div", {}, file), el("div", { class: "row" }, type, target), el("div", { class: "row" }, "Days to show (0 = no end):", days,
       el("button", { onclick: async () => {
         try {
           const f = file.files[0]; if (!f) throw new Error("Choose a video file");
@@ -1233,7 +1241,8 @@ const TABS = {
           await call("admin", { action: "ad_create", title: title.value, video_path: up.path, target_type: type.value, target_id: type.value === "product" || type.value === "seller" ? t : null, target_url: type.value === "url" ? t : null, days: Number(days.value) });
           say("Ad added", "ok"); await show(tab);
         } catch (e) { say(e.message, "bad"); }
-      } }, "Upload and add"))));
+      } }, "Upload and add")));
+    v.append(el("details", {}, el("summary", {}, "Add an ad by hand (your own video)"), addCard));
     v.append(el("h3", {}, `Ads (${r.ads.length})`));
     for (const x of r.ads) v.append(el("div", { class: "card" }, el("b", {}, `${x.title} · ${x.status}`),
       el("div", { class: "mut" }, `${x.target_type}${x.target_url ? " " + x.target_url : ""} · ${x.ends_at ? "until " + new Date(x.ends_at).toLocaleDateString() : "no end"}`),
@@ -1241,30 +1250,34 @@ const TABS = {
       el("div", { class: "row" },
         el("button", { onclick: () => act("admin", { action: "ad_status", id: x.id, status: x.status === "active" ? "paused" : "active" }, "Saved") }, x.status === "active" ? "Pause" : "Resume"),
         el("button", { class: "danger", onclick: () => { if (confirm("Delete this ad?")) act("admin", { action: "ad_delete", id: x.id }, "Deleted"); } }, "Delete"))));
+    v.append(el("details", {}, el("summary", {}, "How ads work"), el("div", { class: "card" },
+      el("div", {}, "An ad is a short video (best under 30 seconds, MP4) shown between videos in the For You and Following feeds with a small \"Ad\" label. It can lead to a product, a seller, or a web page."),
+      el("div", {}, "Sellers can ask for one (5 SAR a day). You approve every ad that uses a video the seller uploaded.")))); 
   },
 
   async Promotions(v) {
     const r = await call("admin", { action: "promo_list" }), S = r.settings;
     const on = (k) => S[k] === 1;
-    await requestsSection(v, "promotion");   // only the promotion requests live here; ad requests are in the Ads tab
-    v.append(el("div", { class: "card" }, el("b", {}, "How promotions work"),
-      el("div", {}, "A promoted product shows its video in other people's For You feed (about every 5th slot) for the days you choose (no label: only ads say \"Ad\"). Views and taps are counted so you can show the seller the result."),
-      el("div", {}, "Switch 1 shows promoted items in the app at all. Switch 2 lets sellers buy a promotion themselves by card in the app. Keep both OFF until everything is tested and the lawyer is happy."),
-      el("div", { class: "mut" }, "You can always create one by hand below (for example a seller paid you by bank transfer). Nothing shows in the app while switch 1 is OFF.")));
     const sw = (title, help, key, field) => el("div", { class: "card" }, el("b", {}, `${title}: ${on(key) ? "ON" : "OFF"}`), el("div", { class: "mut" }, help),
       el("button", { class: on(key) ? "danger" : "", onclick: () => act("admin", { action: "promo_list", [field]: !on(key) }, "Saved") }, on(key) ? "Turn OFF" : "Turn ON"));
-    v.append(sw("1. Show promoted items in the feed", "OFF = nobody sees any promotion, even ones you created.", "promotions_enabled", "enabled"));
-    v.append(sw("2. Sellers can buy promotions in the app", "OFF = no Promote button for sellers. Needs switch 1 ON too.", "promo_selfserve_enabled", "selfserve"));
+    v.append(sw("Show promoted videos in the app", "OFF = nobody sees any promotion, even ones you created. They appear in the For You feed only (no label).", "promotions_enabled", "enabled"));
+    v.append(sw("Sellers can buy promotions in the app", "OFF = no Promote button for sellers. Needs the switch above ON too.", "promo_selfserve_enabled", "selfserve"));
+    autoCard(v, S, "promotion");
+    await requestsSection(v, "promotion");   // only the promotion requests live here; ad requests are in the Ads tab
     priceCard(v, S, "promotion");
     const pid = el("input", { size: 40, placeholder: "product id (long code)" }), days = el("input", { size: 4, value: "3", inputmode: "numeric" }), note = el("input", { size: 30, placeholder: "note for you (optional)" });
-    v.append(el("div", { class: "card" }, el("b", {}, "Create a promotion by hand"),
+    const handCard = el("div", { class: "card" }, el("b", {}, "Create a promotion by hand"),
       el("div", { class: "mut" }, 'The product id is shown as "Product #A1B2C3D4" in the app. Paste the full id from the Products tab. The product must be in the shop with a video.'),
-      el("div", { class: "row" }, pid, days, note, el("button", { onclick: () => act("admin", { action: "promo_create", product_id: pid.value.trim(), days: Number(days.value), note: note.value }, "Promotion started") }, "Start now"))));
+      el("div", { class: "row" }, pid, days, note, el("button", { onclick: () => act("admin", { action: "promo_create", product_id: pid.value.trim(), days: Number(days.value), note: note.value }, "Promotion started") }, "Start now")));
+    v.append(el("details", {}, el("summary", {}, "Create a promotion by hand"), handCard));
     v.append(el("h3", {}, `Promotions (${r.promotions.length})`));
     for (const x of r.promotions) v.append(el("div", { class: "card" }, el("b", {}, `${x.title} · ${x.seller_name} · ${x.status}`),
       el("div", { class: "mut" }, `${x.source === "seller" ? "bought in the app" : "made by you"} · ${x.days} days${x.price_halalas ? " · " + sar(x.price_halalas) : ""} · ${x.starts_at ? new Date(x.starts_at).toLocaleDateString() + " to " + new Date(x.ends_at).toLocaleDateString() : ""}${x.note ? " · " + x.note : ""}`),
       el("div", {}, `Shown ${x.impressions} times · tapped ${x.taps} times`),
       x.status === "active" ? el("button", { class: "danger", onclick: () => { const why = prompt("Reason (only for your records)"); if (why !== null) act("admin", { action: "promo_cancel", id: x.promo_id, reason: why }, "Cancelled"); } }, "Cancel") : null));
+    v.append(el("details", {}, el("summary", {}, "How promotions work"), el("div", { class: "card" },
+      el("div", {}, "A promoted product shows its video in other people's For You feed (about every 5th slot) for the days you choose. There is no label: only ads say \"Ad\". Views and taps are counted so you can show the seller the result."),
+      el("div", {}, "Sellers ask from the app (5 SAR a day). You accept, they pay by the emailed link, and it starts by itself once paid.")))); 
   },
 
   async Referrals(v) {
