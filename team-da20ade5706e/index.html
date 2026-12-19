@@ -1097,6 +1097,10 @@ const TABS = {
     const open_ = el("select", {}, el("option", { value: "" }, "The app (home)"), el("option", { value: "ocash://tab/foryou" }, "For You"), el("option", { value: "ocash://tab/explore" }, "Explore"), el("option", { value: "ocash://tab/shop" }, "Shop"), el("option", { value: "ocash://tab/orders" }, "Orders"), el("option", { value: "ocash://tab/profile" }, "Profile"));
     const adv = el("input", { placeholder: "ocash://p/… (one item, video, car, property or seller)" });
     const when = el("input", { type: "datetime-local" });
+    const toLocalInput = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);   // the value a datetime-local box wants, in YOUR time
+    const atHour = (days, h) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, 0, 0, 0); return d; };
+    const nextMonday = () => { const d = atHour(0, 9); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return d; };
+    const slots = [["1 hour", () => new Date(Date.now() + 3600000)], ["Tom. 9am", () => atHour(1, 9)], ["Tom. 7pm", () => atHour(1, 19)], ["3 days", () => atHour(3, 9)], ["Mon 9am", nextMonday]];
     const count = el("div", { class: "reach" }, "");
     const refresh = async () => { try { const r = await call("admin", { action: "broadcast_count", audience: aud.value, kind: kind.value, channel: chan.value }); count.textContent = `This reaches ${r.count} ${r.count === 1 ? "person" : "people"}${chan.value === "push" ? " with a phone" : ""}.`; } catch (e) { count.textContent = e.message; } };
     kind.onchange = refresh; aud.onchange = refresh; chan.onchange = refresh; refresh();
@@ -1112,19 +1116,33 @@ const TABS = {
       el("div", { class: "g2" }, field("Send a test to my account", to), el("div", { class: "btns" },
         el("button", { onclick: () => act("admin", { action: "broadcast_test_push", ...body(), to: to.value }, "Test push sent to your phone") }, "Test push"),
         el("button", { onclick: () => act("admin", { action: "broadcast_test", ...body(), to: to.value }, "Test email sent") }, "Test email"))),
+      el("div", { class: "mut" }, "Quick times (they fill the box below: in 1 hour, tomorrow 9am or 7pm, in 3 days at 9am, next Monday 9am):"),
+      el("div", { class: "btns" }, ...slots.map(([label, at]) => el("button", { onclick: () => { when.value = toLocalInput(at()); } }, label))),
       el("div", { class: "g2 sendrow" }, field("Send at (empty = now)", when), el("div", { class: "btns" }, el("button", { class: "primary", onclick: async () => {
         const r = await call("admin", { action: "broadcast_count", audience: aud.value, kind: kind.value, channel: chan.value });
         const at = when.value ? new Date(when.value) : null;
         if (confirm(`${at ? "Schedule for " + at.toLocaleString() + ": " : "Send now: "}this ${kind.value} ${chan.value === "both" ? "push and email" : chan.value} to ${r.count} people? This cannot be undone once it starts.`)) act("admin", { action: "broadcast_create", ...body(), send_at: at ? at.toISOString() : undefined }, at ? "Scheduled" : "Queued: it is being sent");
       } }, "Send")))));
     const r = await call("admin", { action: "broadcast_list" });
-    v.append(el("h3", {}, `Sent and scheduled (${r.broadcasts.length})`));
-    for (const x of r.broadcasts) {
-      const later = x.send_at && new Date(x.send_at) > new Date() && x.status === "sending";
+    const isLater = (x) => x.send_at && new Date(x.send_at) > new Date() && x.status === "sending";
+    const queue = r.broadcasts.filter(isLater).sort((a, b) => new Date(a.send_at) - new Date(b.send_at)), past = r.broadcasts.filter((x) => !isLater(x));
+    const kindText = (x) => `${x.send_push && x.send_email ? "push + email" : x.send_push ? "push" : "email"} · ${x.kind} · ${x.audience}`;
+    // 316: the queue, like a scheduling app: what goes out next is on top, each one can be moved to another time or cancelled
+    v.append(el("h3", {}, `Queue: going out automatically (${queue.length})`));
+    if (!queue.length) v.append(el("p", { class: "mut" }, "Nothing is scheduled. Pick a time under \"Send at\" above and the message waits here, then goes out by itself."));
+    queue.forEach((x, i) => {
+      const t = el("input", { type: "datetime-local", value: toLocalInput(new Date(x.send_at)) });
+      v.append(el("div", { class: "card" }, el("b", { dir: "auto" }, `${i + 1}. ${x.subject_en}`),
+        el("div", { class: "mut" }, `${kindText(x)} · by ${x.created_by || ""} · goes out ${new Date(x.send_at).toLocaleString()}`),
+        el("div", { class: "row" }, t,
+          el("button", { onclick: () => act("admin", { action: "broadcast_reschedule", id: x.id, send_at: t.value }, "Moved to the new time") }, "Move to this time"),
+          el("button", { class: "danger", onclick: () => { if (confirm("Cancel this scheduled message?")) act("admin", { action: "broadcast_cancel", id: x.id }, "Cancelled"); } }, "Cancel this one"))));
+    });
+    v.append(el("h3", {}, `Sent (${past.length})`));
+    for (const x of past) {
       v.append(el("div", { class: "card" }, el("b", {}, x.subject_en),
-        el("div", { class: "mut" }, `${x.send_push && x.send_email ? "push + email" : x.send_push ? "push" : "email"} · ${x.kind} · ${x.audience} · ${later ? "scheduled for " + new Date(x.send_at).toLocaleString() : new Date(x.created_at).toLocaleString()} · by ${x.created_by || ""}`),
-        el("div", {}, `${x.sent} sent of ${x.total} · ${x.pending} waiting · ${x.failed} failed · ${x.skipped} skipped`),
-        later ? el("button", { class: "danger", onclick: () => act("admin", { action: "broadcast_cancel", id: x.id }, "Cancelled") }, "Cancel this one") : ""));
+        el("div", { class: "mut" }, `${kindText(x)} · ${new Date(x.created_at).toLocaleString()}`),
+        el("div", {}, `${x.sent} sent of ${x.total} · ${x.pending} waiting · ${x.failed} failed · ${x.skipped} skipped`)));
     }
   },
 
@@ -1166,14 +1184,19 @@ const TABS = {
   async Promotions(v) {
     const r = await call("admin", { action: "promo_list" }), S = r.settings;
     const on = (k) => S[k] === 1;
-    // 312: requests from sellers (Profile > Ads and promotions in the app). Accepting starts the promotion or the ad by itself.
-    const rq = await call("admin", { action: "promo_requests" }), RS = rq.settings || {};
+    // 312/316: requests from sellers (Profile > Ads and promotions in the app). Accepting needs a payment choice; it starts by itself once paid, or waits in the queue.
+    const rq = await call("admin", { action: "promo_requests" }), RS = rq.settings || {}, CAP = rq.capacity || {};
+    const run = async (body, done) => { try { const j = await call("admin", body); say(done + (j.warning ? " · BUT: " + j.warning : ""), j.warning ? "bad" : "ok"); await show(tab); } catch (e) { say(e.message, "bad"); } };
     const waiting = rq.requests.filter((x) => x.status === "pending");
-    v.append(el("h3", {}, `Requests from sellers (${waiting.length} waiting)`));
+    v.append(el("div", { class: "card" }, el("b", {}, "Running now"),
+      el("div", {}, `Promotions: ${CAP.promo_running ?? "?"} of ${CAP.promo_max ?? "?"} places · Ads: ${CAP.ad_running ?? "?"} of ${CAP.ad_max ?? "?"} places`),
+      el("div", { class: "mut" }, "When all places are busy, paid requests wait in line (oldest first) and start by themselves when one ends. Things you create by hand are not held back by this limit.")));
+    v.append(el("h3", {}, `Requests from sellers (${waiting.length} waiting for your answer)`));
     if (!rq.requests.length) v.append(el("p", { class: "mut" }, "No requests yet. Sellers ask from Profile, Ads and promotions."));
+    const statusText = { pending: "waiting for your answer", awaiting_payment: "WAITING FOR PAYMENT", queued: "PAID, in line", accepted: "running or finished", declined: "declined", cancelled: "cancelled" };
     for (const x of rq.requests) {
-      const kindName = x.kind === "ad" ? "Ad" : "Promotion", card = el("div", { class: "card" },
-        el("b", { dir: "auto" }, `${kindName} · ${x.title} · ${x.seller_name} · ${x.status}`),
+      const kindName = x.kind === "ad" ? "Ad" : "Promotion", perDay = x.kind === "ad" ? (CAP.ad_price_halalas || 500) : (CAP.promo_price_halalas || 500), card = el("div", { class: "card" },
+        el("b", { dir: "auto" }, `${kindName} · ${x.title} · ${x.seller_name} · ${statusText[x.status] || x.status}`),
         el("div", { class: "mut" }, `asked for ${x.days} days · ${new Date(x.created_at).toLocaleDateString()}${x.has_video || x.status !== "pending" ? "" : " · the video is gone"}${x.decided_by ? " · answered by " + x.decided_by : ""}`),
         x.message ? el("div", { dir: "auto" }, `Seller wrote: ${x.message}`) : null,
         x.status === "pending" && x.kind === "ad" ? el("div", { class: "mut" }, x.video_path ? "The seller made a new video for this ad. Watch it before you accept (it only runs as the ad, it is not added to the product):" : "No new video: the ad will use the product's own video.") : null,
@@ -1183,23 +1206,44 @@ const TABS = {
         const sw = x.kind === "ad" ? RS.ads_enabled === 1 : RS.promotions_enabled === 1;
         if (!sw) card.append(el("div", { class: "mut" }, `Heads up: the ${x.kind === "ad" ? "Ads" : "Promotions"} switch is OFF, so it will not show in the app until you turn it ON.`));
         const days = el("input", { size: 3, value: String(x.days), inputmode: "numeric", "aria-label": "days" }), note = el("input", { size: 30, placeholder: "note for the seller (optional)" });
-        card.append(el("div", { class: "row" }, "Days", days, note,
-          el("button", { onclick: () => act("admin", { action: "promo_request_decide", id: x.id, accept: true, days: Number(days.value), note: note.value }, `${kindName} started`) }, "Accept and start"),
-          el("button", { class: "danger", onclick: () => act("admin", { action: "promo_request_decide", id: x.id, accept: false, note: note.value }, "Declined") }, "Decline")));
+        const price = el("b", {}, ""), upd = () => { const d = Number(days.value); price.textContent = Number.isInteger(d) && d > 0 ? "Price: " + sar(d * perDay) : "Price: choose days"; }; days.oninput = upd; upd();
+        const go = (pay) => run({ action: "promo_request_decide", id: x.id, accept: true, days: Number(days.value), note: note.value, pay }, pay === "email" ? "Accepted. Pay link emailed to the seller" : "Accepted and marked paid");
+        card.append(el("div", { class: "row" }, "Days", days, price, note),
+          el("div", { class: "row" },
+            el("button", { class: "primary", onclick: () => { if (confirm(`Accept and email ${x.seller_name} a pay link for ${price.textContent.replace("Price: ", "")}? It starts after they pay.`)) go("email"); } }, "Accept and email the pay link"),
+            el("button", { onclick: () => { if (confirm(`Accept and mark it PAID (${price.textContent.replace("Price: ", "")} already received)? It starts now, or waits in line if all places are busy.`)) go("paid"); } }, "Accept, already paid"),
+            el("button", { class: "danger", onclick: () => run({ action: "promo_request_decide", id: x.id, accept: false, note: note.value }, "Declined") }, "Decline")));
+      } else if (x.status === "awaiting_payment") {
+        card.append(el("div", {}, `Price: ${sar(x.price_halalas)}${x.pay_sent_at ? " · link emailed " + new Date(x.pay_sent_at).toLocaleString() : " · the link is NOT made yet (press Send pay link)"}`),
+          x.pay_url ? el("div", { class: "mut", dir: "ltr" }, x.pay_url) : null,
+          el("div", { class: "row" },
+            el("button", { onclick: () => run({ action: "promo_request_send_link", id: x.id }, x.pay_url ? "Pay link sent again" : "Pay link emailed") }, x.pay_url ? "Send the link again" : "Send pay link by email"),
+            x.pay_url ? el("button", { onclick: async () => { try { const j = await call("admin", { action: "promo_request_check", id: x.id }); say(j.paid ? "Paid! " + (j.result === "started" ? "It started." : "It is in line.") : "Not paid yet (" + j.status + ")", j.paid ? "ok" : "bad"); await show(tab); } catch (e) { say(e.message, "bad"); } } }, "Check if paid") : null,
+            el("button", { onclick: () => { if (confirm(`Mark as PAID (${sar(x.price_halalas)} received another way, for example bank transfer)? The pay link will be closed.`)) run({ action: "promo_request_mark_paid", id: x.id }, "Marked as paid"); } }, "Mark as paid"),
+            el("button", { class: "danger", onclick: () => { if (confirm("Cancel this request? The seller is emailed.")) run({ action: "promo_request_cancel", id: x.id }, "Cancelled"); } }, "Cancel")));
+      } else if (x.status === "queued") {
+        card.append(el("div", {}, `Paid ${sar(x.price_halalas)} (${x.pay_method === "manual" ? "marked paid by you" : "card"}) · place ${x.queue_pos} in line for ${x.kind === "ad" ? "ads" : "promotions"} · it starts by itself when a place is free`),
+          el("div", { class: "row" }, el("button", { class: "danger", onclick: () => { if (confirm(x.pay_method === "manual" ? "Cancel it? The money was taken outside the app, so you must give it back yourself." : "Cancel it and refund the card payment?")) run({ action: "promo_request_cancel", id: x.id }, x.pay_method === "manual" ? "Cancelled. Give the money back yourself" : "Cancelled and refunded"); } }, "Cancel" + (x.pay_method === "manual" ? "" : " and refund"))));
       }
       v.append(card);
     }
     v.append(el("div", { class: "card" }, el("b", {}, "How promotions work"),
-      el("div", {}, "A promoted product shows its video in other people's For You feed (about every 5th slot) with a small \"Promoted\" label, for the days you choose. Views and taps are counted so you can show the seller the result."),
+      el("div", {}, "A promoted product shows its video in other people's For You feed (about every 5th slot) for the days you choose (no label: only ads say \"Ad\"). Views and taps are counted so you can show the seller the result."),
       el("div", {}, "Switch 1 shows promoted items in the app at all. Switch 2 lets sellers buy a promotion themselves by card in the app. Keep both OFF until everything is tested and the lawyer is happy."),
       el("div", { class: "mut" }, "You can always create one by hand below (for example a seller paid you by bank transfer). Nothing shows in the app while switch 1 is OFF.")));
     const sw = (title, help, key, field) => el("div", { class: "card" }, el("b", {}, `${title}: ${on(key) ? "ON" : "OFF"}`), el("div", { class: "mut" }, help),
       el("button", { class: on(key) ? "danger" : "", onclick: () => act("admin", { action: "promo_list", [field]: !on(key) }, "Saved") }, on(key) ? "Turn OFF" : "Turn ON"));
     v.append(sw("1. Show promoted items in the feed", "OFF = nobody sees any promotion, even ones you created.", "promotions_enabled", "enabled"));
     v.append(sw("2. Sellers can buy promotions in the app", "OFF = no Promote button for sellers. Needs switch 1 ON too.", "promo_selfserve_enabled", "selfserve"));
-    const price = el("input", { size: 8, inputmode: "numeric", placeholder: String((S.promo_price_per_day_halalas || 2000) / 100) });
-    v.append(el("div", { class: "card" }, el("b", {}, `Price per day for sellers: ${sar(S.promo_price_per_day_halalas || 2000)} (longest ${S.promo_max_days || 14} days)`),
-      el("div", { class: "row" }, price, el("button", { onclick: () => act("admin", { action: "promo_list", price_halalas: Math.round(Number(price.value) * 100) }, "Saved") }, "Change the price (SAR)"))));
+    const num = (ph) => el("input", { size: 6, inputmode: "numeric", placeholder: String(ph) });
+    const pp = num((S.promo_price_per_day_halalas || 500) / 100), ap = num((S.ad_price_per_day_halalas || 500) / 100), pm = num(S.promo_max_active || 5), am = num(S.ad_max_active || 5);
+    const save = (body, done) => act("admin", { action: "promo_list", ...body }, done);
+    v.append(el("div", { class: "card" }, el("b", {}, "Prices and how many run at the same time"),
+      el("div", {}, `Promotion: ${sar(S.promo_price_per_day_halalas || 500)} a day · at most ${S.promo_max_active || 5} at once (longest ${S.promo_max_days || 14} days when sellers buy by themselves)`),
+      el("div", { class: "row" }, pp, el("button", { onclick: () => save({ price_halalas: Math.round(Number(pp.value) * 100) }, "Saved") }, "Change promotion price (SAR a day)"), pm, el("button", { onclick: () => save({ promo_max_active: Number(pm.value) }, "Saved") }, "Change promotion places")),
+      el("div", {}, `Ad: ${sar(S.ad_price_per_day_halalas || 500)} a day · at most ${S.ad_max_active || 5} at once`),
+      el("div", { class: "row" }, ap, el("button", { onclick: () => save({ ad_price_halalas: Math.round(Number(ap.value) * 100) }, "Saved") }, "Change ad price (SAR a day)"), am, el("button", { onclick: () => save({ ad_max_active: Number(am.value) }, "Saved") }, "Change ad places")),
+      el("div", { class: "mut" }, "Making more places free starts the ones waiting in line.")));
     const pid = el("input", { size: 40, placeholder: "product id (long code)" }), days = el("input", { size: 4, value: "3", inputmode: "numeric" }), note = el("input", { size: 30, placeholder: "note for you (optional)" });
     v.append(el("div", { class: "card" }, el("b", {}, "Create a promotion by hand"),
       el("div", { class: "mut" }, 'The product id is shown as "Product #A1B2C3D4" in the app. Paste the full id from the Products tab. The product must be in the shop with a video.'),
