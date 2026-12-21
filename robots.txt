@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://appcasho.com/sitemap.xml
+Sitemap: https://api.appcasho.com/functions/v1/product-page?sitemap=1
