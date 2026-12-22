@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Your order · Casho</title>
 <meta name="theme-color" content="#101014"><link rel="icon" href="assets/icon.png">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/web.css?v=7">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/web.css?v=8">
 </head>
 <body>
 <div class="wrap">
@@ -20,7 +20,7 @@
 // Opening it always needs the email code, so a forwarded email link shows nothing private. Everything goes through the same database rules as the app (a buyer sees only their own orders).
 const { t, el, sb, qs, lang } = W;
 W.add({
-  myOrders: "My orders", noOrders: "You have no orders yet.", notFound: "We could not find this order under this email. Sign in with the email you bought with.", thanksTitle: "Thank you! Your order is placed.",
+  myOrders: "My orders", l_paid: "Paid", noOrders: "You have no orders yet.", notFound: "We could not find this order under this email. Sign in with the email you bought with.", thanksTitle: "Thank you! Your order is placed.",
   thanksNote: "We sent a confirmation email with your invoice. To see this order again, open the link in that email and sign in with the same email you used here. If you download the Casho app, sign in with this same email to see your orders there.",
   order: "Order", status: "Status", item: "Item", shipping: "Shipping", total: "Total", deliverTo: "Delivery to", orderedOn: "Ordered on", shipBy: "The seller has to ship by {0}.", countedReceived: "It counts as received on {0}, unless you confirm earlier or report a problem.",
   track: "Track your parcel", courier: "Courier", trackingNo: "Tracking number",
@@ -35,7 +35,7 @@ W.add({
   openOrder: "Open", back: "Back to my orders",
   slip: "Download return slip (PDF)", retTitle: "Send the item back", retNote: "Print the return slip, put it in the parcel with the item, and send it with a courier that gives a tracking number. Then write the courier and the tracking number here.", retCourier: "Courier (for example Aramex)", retTracking: "Tracking number", retMissing: "Please write the courier and the tracking number.",
 }, {
-  myOrders: "طلباتي", noOrders: "لا توجد طلبات بعد.", notFound: "لم نجد هذا الطلب بهذا البريد. سجّل الدخول بالبريد الذي اشتريت به.", thanksTitle: "شكرًا لك! تم تسجيل طلبك.",
+  myOrders: "طلباتي", l_paid: "مدفوع", noOrders: "لا توجد طلبات بعد.", notFound: "لم نجد هذا الطلب بهذا البريد. سجّل الدخول بالبريد الذي اشتريت به.", thanksTitle: "شكرًا لك! تم تسجيل طلبك.",
   thanksNote: "أرسلنا رسالة تأكيد مع فاتورتك. لرؤية هذا الطلب مرة أخرى، افتح الرابط في تلك الرسالة وسجّل الدخول بنفس البريد الذي استخدمته هنا. وإن حمّلت تطبيق كاشو، سجّل الدخول بنفس البريد لترى طلباتك فيه.",
   order: "الطلب", status: "الحالة", item: "المنتج", shipping: "الشحن", total: "الإجمالي", deliverTo: "التوصيل إلى", orderedOn: "تاريخ الطلب", shipBy: "على البائع أن يشحن قبل {0}.", countedReceived: "يُحتسب الطلب مستلمًا في {0}، إلا إذا أكدت الاستلام قبل ذلك أو أبلغت عن مشكلة.",
   track: "تتبع شحنتك", courier: "شركة الشحن", trackingNo: "رقم التتبع",
@@ -70,13 +70,15 @@ async function start() {
 }
 
 async function showList() {
-  const { data, error } = await sb.from("orders").select("id,product_title,total_halalas,status,created_at").neq("status", "pending_payment").order("created_at", { ascending: false }).limit(50);
+  const { data, error } = await sb.from("orders").select("id,product_title,product_photo,total_halalas,status,dispute_stage,created_at").neq("status", "pending_payment").order("created_at", { ascending: false }).limit(50);
   const kids = [el("h2", t("myOrders"))];
   if (error || !data.length) kids.push(el("p", t("noOrders"), "mut"));
   for (const o of data || []) {
-    const a = el("a", "", "btn"); a.href = "order.html?o=" + o.id + lp;
-    a.append(o.product_title + " · " + W.sarH(o.total_halalas), el("br"), el("small", no(o.id) + " · " + t("s_" + o.status) + " · " + day(o.created_at)));
-    kids.push(a);
+    const a = el("a", "", "ocard"), body = el("div", "", "obody");
+    a.href = "order.html?o=" + o.id + lp;
+    const ph = el("div", "", "oph"); if (o.product_photo) { const im = el("img"); im.src = W.photoUrl(o.product_photo); im.alt = ""; im.loading = "lazy"; ph.append(im); }
+    body.append(el("div", o.product_title, "ot"), el("div", W.sarH(o.total_halalas), "op"), el("div", no(o.id) + " · " + day(o.created_at), "mut os"), el("span", o.status === "paid" ? t("l_paid") : statusText(o), "status st-" + o.status));
+    a.append(ph, body); kids.push(a);
   }
   main.replaceChildren(panel(...kids), W.appCard(), signOutRow());
 }
@@ -101,7 +103,7 @@ async function showOrder() {
   info.append(el("div", o.product_title, "t"), el("div", t("order") + " " + no(o.id), "mut"));
   if (o.product_id) info.append(W.productA(o.product_id));   // the product page (it says itself if the item is gone)
   top.append(info);
-  const st = el("p"); st.append(el("span", statusText(o), "status"));
+  const st = el("p"); st.append(el("span", statusText(o), "status st-" + o.status));
   const rows = el("div", "", "rows");
   for (const [k, v, c] of [[t("item"), W.sarH(o.item_halalas)], [t("shipping"), W.sarH(o.shipping_halalas)], [t("total"), W.sarH(o.total_halalas), "tot"], [t("orderedOn"), day(o.created_at)]]) { const r = el("div", "", c); r.append(el("span", k), el("span", v)); rows.append(r); }
   const notes = [];
