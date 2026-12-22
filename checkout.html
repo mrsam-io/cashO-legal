@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Checkout · Casho</title>
 <meta name="theme-color" content="#101014"><link rel="icon" href="assets/icon.png">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/web.css?v=5">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/web.css?v=6">
 <link rel="stylesheet" href="https://cdn.moyasar.com/mpf/1.14.0/moyasar.css">
 </head>
 <body>
@@ -156,7 +156,8 @@ async function payStep(o) {
   back.onclick = async () => { clearInterval(timer); try { await W.pay({ action: "cancel", order_id: o.order_id }); } catch { /* it expires by itself */ } addressStep(); };
   let tamara = [];
   if (o.tamara_available) {   // the server decides (switch on, 100 SAR or more); Tamara's rules: the name Tamara and the reassurance line
-    const tb = el("button", "", "oauth tamara"); tb.append(el("b", "Tamara"), el("span", t("tamaraSub"), "mut"));
+    const tb = el("button", "", "oauth tamara"), txt = el("span", "", "tx"), logo = el("img"); logo.src = "assets/tamara-" + (lang === "ar" ? "ar" : "en") + ".png"; logo.alt = "Tamara";
+    txt.append(el("b", "Tamara"), el("small", t("tamaraSub"))); tb.append(txt, logo);
     const tmsg = el("p", "", "err");
     tb.onclick = async () => {
       tb.disabled = true; tmsg.textContent = "";
