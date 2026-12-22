@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Checkout · Casho</title>
+<meta name="theme-color" content="#101014"><link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/web.css">
+<link rel="stylesheet" href="https://cdn.moyasar.com/mpf/1.14.0/moyasar.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a href="index.html"><img class="logo-light" src="assets/logo-light.png" alt="Casho"><img class="logo-dark" src="assets/logo-dark.png" alt="Casho"></a><a id="lang"></a></header>
+  <div id="item" class="panel hide"></div>
+  <div id="step" class="panel"><p>…</p></div>
+</div>
+<script src="assets/supabase-2.86.0.js"></script>
+<script src="assets/web.js"></script>
+<script src="https://cdn.moyasar.com/mpf/1.14.0/moyasar.js"></script>
+<script>
+// B2A step 4: the checkout page. A product (?p=) or an AI-prepared order (?d=) -> email code -> address -> Moyasar card form -> back here (?o=&id=) -> order.html.
+// The order is created only at "Continue to payment" (the item is then held for a few minutes). Card numbers go to Moyasar's form only; this page never sees them.
+const { t, el, sb, qs, lang } = W;
+W.add({
+  noItem: "Open this page from a product page.", notYet: "Buying on the website is not available yet. You can buy in the Casho app.", notWeb: "This item cannot be bought on the website. Open it in the Casho app.",
+  openCasho: "Open in Casho", draftNotYours: "This order request is not for this account. Sign in with the email you use in Casho.", draftClosed: "This order request is no longer open.",
+  item: "Item", shipping: "Shipping", total: "Total", discount: "Discount", addrTitle: "Delivery address", shipNote: "Delivery inside Saudi Arabia by courier.",
+  fullName: "Full name", phone: "Mobile number", city: "City", district: "District", street: "Street", building: "Building number", short: "Short address (optional)",
+  toPay: "Continue to payment", fillAll: "Please fill in all the delivery details.", holdNote: "We hold this item for you for {0}.", holdOver: "Time is up: the item is no longer held for you.", startAgain: "Start again",
+  payTitle: "Pay by card", cardNote: "Your card details go straight to Moyasar, our payment provider. Casho never sees them.", testMode: "Test mode: no real money is taken.", cancelOrder: "Cancel and go back",
+  noPay: "Payments are not available right now. Please try again later.", checking: "Checking your payment…", waiting: "Your payment is still being processed. Please wait a moment and check again.", checkAgain: "Check again",
+  payFailed: "The payment did not go through. No money was taken. You can try again.", tryAgain: "Try again", soldOut: "The item was sold just before your payment arrived. Your payment is being returned to your card.",
+  soldOutPending: "The item was sold just before your payment arrived. Casho will return your money. If you do not see it within a few days, write to support@appcasho.com.",
+  returned: "Your payment was returned to your card because it could not be used for this order.", noPayment: "We did not receive a payment for this order.",
+}, {
+  noItem: "افتح هذه الصفحة من صفحة المنتج.", notYet: "الشراء من الموقع غير متاح بعد. يمكنك الشراء من تطبيق كاشو.", notWeb: "لا يمكن شراء هذا المنتج من الموقع. افتحه في تطبيق كاشو.",
+  openCasho: "افتح في كاشو", draftNotYours: "طلب الشراء هذا ليس لهذا الحساب. سجّل الدخول بالبريد الذي تستخدمه في كاشو.", draftClosed: "طلب الشراء هذا لم يعد مفتوحًا.",
+  item: "المنتج", shipping: "الشحن", total: "الإجمالي", discount: "الخصم", addrTitle: "عنوان التوصيل", shipNote: "التوصيل داخل المملكة العربية السعودية عن طريق شركة شحن.",
+  fullName: "الاسم الكامل", phone: "رقم الجوال", city: "المدينة", district: "الحي", street: "الشارع", building: "رقم المبنى", short: "العنوان المختصر (اختياري)",
+  toPay: "المتابعة إلى الدفع", fillAll: "يرجى تعبئة جميع بيانات التوصيل.", holdNote: "نحجز لك المنتج لمدة {0}.", holdOver: "انتهى الوقت: لم يعد المنتج محجوزًا لك.", startAgain: "ابدأ من جديد",
+  payTitle: "الدفع بالبطاقة", cardNote: "تذهب بيانات بطاقتك مباشرة إلى ميسر، مزوّد الدفع. كاشو لا يطّلع عليها أبدًا.", testMode: "وضع تجريبي: لا يتم سحب أي مبلغ حقيقي.", cancelOrder: "إلغاء والرجوع",
+  noPay: "الدفع غير متاح حاليًا. حاول لاحقًا.", checking: "جارٍ التحقق من الدفع…", waiting: "الدفع قيد المعالجة. انتظر قليلًا ثم تحقق مرة أخرى.", checkAgain: "تحقق مرة أخرى",
+  payFailed: "لم تتم عملية الدفع. لم يُسحب أي مبلغ. يمكنك المحاولة مرة أخرى.", tryAgain: "حاول مرة أخرى", soldOut: "بِيع المنتج قبل وصول دفعتك مباشرة. سيتم رد المبلغ إلى بطاقتك.",
+  soldOutPending: "بِيع المنتج قبل وصول دفعتك مباشرة. ستُرجع كاشو لك المبلغ. إن لم يصلك خلال أيام، راسل support@appcasho.com.",
+  returned: "تم رد دفعتك إلى بطاقتك لأنه لا يمكن استخدامها لهذا الطلب.", noPayment: "لم نستلم دفعة لهذا الطلب.",
+});
+W.langLink(document.getElementById("lang"));
+document.title = lang === "ar" ? "الدفع · كاشو" : "Checkout · Casho";
+const itemBox = document.getElementById("item"), step = document.getElementById("step");
+const MOYASAR = { test: "pk_test_yJyAiozWruhtLu5e9F3E595ZHAcHffDeu4EPpqsW", live: "pk_live_cSo993PpnbHvS1PqDFwhJDUhBr5FiXfg2qmpubC2" };   // publishable keys: made to be public, same as in the app
+const CITIES = ["Riyadh", "Jeddah", "Makkah", "Madinah", "Dammam", "Khobar", "Dhahran", "Taif", "Tabuk", "Abha", "Khamis Mushait", "Buraydah", "Hail", "Jazan", "Najran", "Yanbu", "Al Ahsa", "Jubail"];
+const CITIES_AR = ["الرياض", "جدة", "مكة المكرمة", "المدينة المنورة", "الدمام", "الخبر", "الظهران", "الطائف", "تبوك", "أبها", "خميس مشيط", "بريدة", "حائل", "جازان", "نجران", "ينبع", "الأحساء", "الجبيل"];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const P = qs.get("p"), D = qs.get("d"), O = qs.get("o"), PID = qs.get("id");
+const lp = lang === "ar" ? "&lang=ar" : "";
+const productLink = (id) => "https://api.appcasho.com/functions/v1/product-page?p=" + id;
+let item = null, productId = null, source = "product", address = null;
+
+const link = (href, text) => { const a = el("a", text, "btn"); a.href = href; return a; };
+const fail = (msg, id) => W.show(step, el("p", msg, "err"), ...(id ? [link(productLink(id), t("openCasho"))] : []));
+
+async function main() {
+  if (O && UUID.test(O)) return PID && UUID.test(PID) ? finish() : failedPay(t("noPayment"));
+  if (D && UUID.test(D)) { source = "ai"; return start(); }
+  if (P && UUID.test(P)) { productId = P; return start(); }
+  fail(t("noItem"));
+}
+
+async function start() {
+  let { data: { session } } = await sb.auth.getSession();
+  if (D) {   // an AI-prepared order: it belongs to a signed-in buyer, so we sign in first and then read it
+    if (!session) await W.signIn(step, { create: true, source: "ai" });
+    try {
+      const d = await W.rpc("agent_draft", { p_id: D });
+      if (d.status !== "open") return fail(t("draftClosed"));
+      if (!d.web_ok) return fail(t("notYet"), d.product_id);
+      productId = d.product_id;
+    } catch { return fail(t("draftNotYours")); }
+    session = true;
+  }
+  try { item = await W.rpc("web_item", { p_id: productId }); }
+  catch (e) { return fail(/not available yet/i.test(e.message) ? t("notYet") : t("notWeb"), productId); }
+  showItem();
+  if (!item.can_buy) return fail(item.problem, productId);
+  if (!session) await W.signIn(step, { create: true, source });
+  addressStep();
+}
+
+function rows(list) {
+  const d = el("div", "", "rows");
+  for (const [k, v, cls] of list) { const r = el("div", "", cls); r.append(el("span", k), el("span", v)); d.append(r); }
+  return d;
+}
+function showItem() {
+  const top = el("div", "", "item"), info = el("div");
+  if (item.photo) { const im = el("img"); im.src = W.photoUrl(item.photo); im.alt = ""; top.append(im); }
+  info.append(el("div", item.title, "t")); top.append(info);
+  const list = [[t("item"), W.sar(item.price_sar)]];
+  if (item.shipping_sar != null) list.push([t("shipping"), W.sar(item.shipping_sar)], [t("total"), W.sar(item.total_sar), "tot"]);
+  itemBox.replaceChildren(top, rows(list)); itemBox.classList.remove("hide");
+}
+
+function addressStep(msgText) {
+  const f = {};
+  const field = (key, ph, type) => { f[key] = W.input(type || "text", ph); return f[key]; };
+  f.city = el("select"); CITIES.forEach((c, i) => { const o = el("option", lang === "ar" ? CITIES_AR[i] : c); o.value = c; f.city.append(o); });
+  const msg = el("p", msgText || "", "err"), go = el("button", t("toPay"), "go");
+  go.onclick = async () => {
+    const a = { full_name: f.full_name.value.trim(), phone: f.phone.value.trim(), city: f.city.value, district: f.district.value.trim(), street: f.street.value.trim(), building: f.building.value.trim(), short_address: f.short_address.value.trim() };
+    if (!a.full_name || !a.phone || !a.district || !a.street || !a.building) { msg.textContent = t("fillAll"); return; }
+    go.disabled = true; msg.textContent = ""; address = a;
+    try { await createOrder(); } catch (e) { go.disabled = false; msg.textContent = e.message; }
+  };
+  field("full_name", t("fullName")).autocomplete = "name"; field("phone", t("phone"), "tel").autocomplete = "tel";
+  field("district", t("district")); field("street", t("street")); field("building", t("building")); field("short_address", t("short"));
+  W.show(step, el("h2", t("addrTitle")), el("p", t("shipNote"), "mut"), f.full_name, f.phone, f.city, f.district, f.street, f.building, f.short_address, go, msg);
+}
+
+async function createOrder() {
+  let o;
+  try { o = await W.pay({ action: "create", product_id: productId, channel: "web", address, agent_draft_id: D || undefined }); }
+  catch (e) {
+    if (/accept the Terms/i.test(e.message)) {   // a signed-in person who has not ticked the Terms on the web yet
+      await new Promise((done) => {
+        const msg = el("p", "", "err"), tk = W.tickRow(msg), b = el("button", t("cont"), "go");
+        b.onclick = async () => { if (!tk.ok()) return; b.disabled = true; try { await W.acceptTerms(source); done(); } catch (x) { b.disabled = false; msg.textContent = x.message; } };
+        W.show(step, el("h2", t("signInTitle")), tk.row, b, msg);
+      });
+      return createOrder();
+    }
+    throw e;
+  }
+  try { sessionStorage.setItem("co_" + o.order_id, productId); } catch { /* only used for "Try again" */ }
+  payStep(o);
+}
+
+async function payStep(o) {
+  const m = await W.mode();
+  if (!MOYASAR[m] || !window.Moyasar) return fail(t("noPay"));
+  const left = el("p", "", "timer"), form = el("div", "", "mysr-form"), back = el("button", t("cancelOrder"), "plain");
+  const list = [[t("item"), W.sarH(o.item_halalas)], [t("shipping"), W.sarH(o.shipping_halalas)]];
+  if (o.discount_halalas > 0) list.push([t("discount"), "-" + W.sarH(o.discount_halalas)]);
+  list.push([t("total"), W.sarH(o.total_halalas), "tot"]);
+  const end = new Date(o.expires_at).getTime();
+  const tick = () => {
+    const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+    if (s === 0) { clearInterval(timer); const b = el("button", t("startAgain"), "go"); b.onclick = () => location.reload(); W.show(step, el("p", t("holdOver"), "err"), b); return; }
+    left.textContent = t("holdNote", Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"));
+  };
+  const timer = setInterval(tick, 1000);
+  back.onclick = async () => { clearInterval(timer); try { await W.pay({ action: "cancel", order_id: o.order_id }); } catch { /* it expires by itself */ } addressStep(); };
+  W.show(step, el("h2", t("payTitle")), rows(list), left, ...(m === "test" ? [el("p", t("testMode"), "mut")] : []), form, el("p", t("cardNote"), "mut"), back);
+  tick();
+  Moyasar.init({
+    element: form, amount: o.total_halalas, currency: "SAR", description: "Casho order #" + o.order_id.slice(0, 8).toUpperCase(), publishable_api_key: MOYASAR[m],
+    callback_url: location.origin + location.pathname + "?o=" + o.order_id + lp, methods: ["creditcard"], supported_networks: ["mada", "visa", "mastercard"], language: lang,
+    metadata: { order_id: o.order_id }, fixed_width: false, apply_coupon: false,   // fits a 375px phone; no coupon box (the plan says none)
+    on_completed: async (payment) => { try { sessionStorage.setItem("co_pay_" + o.order_id, payment.id); } catch { /* the redirect brings the number anyway */ } },
+  });
+}
+
+// Moyasar sent the buyer back with the payment number: the server checks it with Moyasar before the order counts as paid
+async function finish() {
+  W.show(step, el("p", t("checking")));
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { await W.signIn(step, { create: false }); W.show(step, el("p", t("checking"))); }
+  let r;
+  try { r = await W.pay({ action: "confirm", order_id: O, payment_id: PID }); } catch (e) { return failedPay(e.message); }
+  const s = r.status;
+  if (s === "paid" || s === "already_paid") return location.replace("order.html?o=" + O + "&thanks=1" + lp);
+  if (s === "initiated") { const b = el("button", t("checkAgain"), "go"); b.onclick = finish; return W.show(step, el("p", t("waiting")), b); }
+  if (s === "refunded_sold_out") return fail(t("soldOut"));
+  if (s === "refund_pending") return fail(t("soldOutPending"));
+  if (/refunded$/.test(s) || s === "wrong_currency") return fail(t("returned"));
+  failedPay(t("payFailed"));
+}
+function failedPay(text) {
+  let p = null; try { p = sessionStorage.getItem("co_" + O); } catch { /* none */ }
+  W.show(step, el("p", text, "err"), ...(p && UUID.test(p) ? [link("checkout.html?p=" + p + lp, t("tryAgain"))] : []));
+}
+
+main().catch(() => fail(t("generic")));
+</script>
+</body>
+</html>
