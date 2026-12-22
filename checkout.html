@@ -95,7 +95,7 @@ function rows(list) {
 function showItem() {
   const top = el("div", "", "item"), info = el("div");
   if (item.photo) { const im = el("img"); im.src = W.photoUrl(item.photo); im.alt = ""; top.append(im); }
-  info.append(el("div", item.title, "t")); top.append(info);
+  info.append(el("div", item.title, "t"), W.productA(productId)); top.append(info);
   const list = [[t("item"), W.sar(item.price_sar)]];
   if (item.shipping_sar != null) list.push([t("shipping"), W.sar(item.shipping_sar)], [t("total"), W.sar(item.total_sar), "tot"]);
   itemBox.replaceChildren(top, rows(list)); itemBox.classList.remove("hide");
