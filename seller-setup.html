@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Become a seller · Casho</title>
+<meta name="theme-color" content="#101014"><link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/web.css?v=8">
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a href="index.html"><img class="logo-light" src="assets/logo-light.png" alt="Casho"><img class="logo-dark" src="assets/logo-dark.png" alt="Casho"></a><a id="lang"></a></header>
+  <div id="step" class="panel"><p>…</p></div>
+</div>
+<script src="assets/supabase-2.86.0.js"></script>
+<script src="assets/web.js?v=8"></script>
+<script>
+// B2A step 5b: a seller account made on the web, so an AI can prepare listings for the seller. The IBAN is typed HERE, never into the AI chat.
+// Same data and same checks as the app's "Become a seller" screen (sellers table + IBAN proof in the private iban-proofs folder; iban-check reads the proof afterwards, the team decides).
+const { t, el, input, sb, show, tickRow, acceptTerms } = W;
+W.add({
+  title: "Become a seller on Casho", note: "Sell items, cars, properties and services. Type your bank details here, on Casho: never in a chat with an AI. Payouts are sent only to this account.",
+  kind: "Account type", individual: "Individual", company: "Company", nameP: "Full name (as on your bank account)", companyP: "Company name", iban: "IBAN (SA…)", cr: "Commercial registration (CR) number",
+  proofH: "IBAN proof: a bank certificate or a screenshot from your bank app (image or PDF, up to 10 MB)", send: "Create my seller account", sending: "Please wait…",
+  badIban: "This is not a valid Saudi IBAN.", needName: "Please type the name as on your bank account.", needCr: "Please type the commercial registration number.", needProof: "Please add the IBAN proof.", bigProof: "The file is too large (10 MB at most).",
+  already: "You already have a Casho seller account.", ibanOk: "Your IBAN is checked by the Casho team before the first payout.", suspended: "This seller account is paused. Please contact Casho support.",
+  doneTitle: "Your seller account is ready", doneText: "Go back to your AI and ask it to prepare your listing. It saves a draft; you add the photos and publish it in the Casho app.",
+  failed: "Could not save. Please try again.",
+}, {
+  title: "كن بائعًا على كاشو", note: "بع منتجات وسيارات وعقارات وخدمات. اكتب بياناتك البنكية هنا في كاشو، وليس أبدًا في محادثة مع الذكاء الاصطناعي. تُرسل الأرباح إلى هذا الحساب فقط.",
+  kind: "نوع الحساب", individual: "فرد", company: "شركة", nameP: "الاسم الكامل (كما في حسابك البنكي)", companyP: "اسم الشركة", iban: "رقم الآيبان (SA…)", cr: "رقم السجل التجاري",
+  proofH: "إثبات الآيبان: شهادة من البنك أو لقطة شاشة من تطبيق البنك (صورة أو PDF، حتى 10 ميغابايت)", send: "أنشئ حساب البائع", sending: "يرجى الانتظار…",
+  badIban: "هذا ليس آيبان سعوديًا صحيحًا.", needName: "يرجى كتابة الاسم كما في حسابك البنكي.", needCr: "يرجى كتابة رقم السجل التجاري.", needProof: "يرجى إضافة إثبات الآيبان.", bigProof: "الملف كبير جدًا (10 ميغابايت كحد أقصى).",
+  already: "لديك حساب بائع في كاشو بالفعل.", ibanOk: "يراجع فريق كاشو الآيبان قبل أول دفعة.", suspended: "حساب البائع هذا متوقف. يرجى التواصل مع دعم كاشو.",
+  doneTitle: "حساب البائع جاهز", doneText: "ارجع إلى الذكاء الاصطناعي واطلب منه تجهيز إعلانك. يحفظ مسودة، وتضيف أنت الصور وتنشرها في تطبيق كاشو.",
+  failed: "تعذّر الحفظ. حاول مرة أخرى.",
+});
+W.langLink(document.getElementById("lang"));
+const box = document.getElementById("step");
+
+// Saudi IBAN: "SA" + 22 digits, ISO 13616 mod-97 (the same rule as OCash/Iban.swift; the database only checks the shape)
+const ibanOk = (raw) => {
+  const s = raw.replace(/\s/g, "").toUpperCase();
+  if (!/^SA[0-9]{22}$/.test(s)) return false;
+  let rem = 0;
+  for (const c of s.slice(4) + s.slice(0, 4)) { const n = c >= "A" ? c.charCodeAt(0) - 55 : Number(c); rem = (n >= 10 ? rem * 100 + n : rem * 10 + n) % 97; }
+  return rem === 1;
+};
+
+async function start() {
+  await W.afterOAuth();
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return signIn();
+  form();
+}
+function signIn() {   // email code or Google/Apple; a new person is welcome (the 18+ / Terms tick comes with it)
+  W.signIn(box, { create: true, source: "seller" }).then(form);
+}
+
+async function form() {
+  const { data: { user } } = await sb.auth.getUser();
+  const { data: s } = await sb.from("sellers").select("kind,suspended,iban_verified").eq("user_id", user.id).maybeSingle();
+  if (s) return show(box, el("h2", t("already")), el("p", t(s.suspended ? "suspended" : "ibanOk"), "mut"), el("p", t("doneText"), "mut"));
+  const kind = el("select"); [["individual", "individual"], ["company", "company"]].forEach(([v, k]) => { const o = el("option", t(k)); o.value = v; kind.append(o); });
+  const name = input("text", t("nameP")), iban = input("text", t("iban")), cr = input("text", t("cr"));
+  iban.autocapitalize = "characters"; iban.autocomplete = "off"; iban.spellcheck = false; iban.dir = "ltr"; cr.inputMode = "numeric"; cr.className = "hide";
+  kind.onchange = () => { cr.className = kind.value === "company" ? "" : "hide"; name.placeholder = t(kind.value === "company" ? "companyP" : "nameP"); };
+  const proof = input("file"); proof.accept = "image/*,application/pdf";
+  const msg = el("p", "", "err"), go = el("button", t("send"), "go");
+  go.onclick = async () => {
+    msg.textContent = "";
+    const ib = iban.value.replace(/\s/g, "").toUpperCase(), f = proof.files[0];
+    if (!name.value.trim()) return (msg.textContent = t("needName"));
+    if (!ibanOk(ib)) return (msg.textContent = t("badIban"));
+    if (kind.value === "company" && !cr.value.trim()) return (msg.textContent = t("needCr"));
+    if (!f) return (msg.textContent = t("needProof"));
+    if (f.size > 10_000_000) return (msg.textContent = t("bigProof"));
+    go.disabled = true; go.textContent = t("sending");
+    try {
+      const ext = f.type === "application/pdf" ? "pdf" : f.type === "image/png" ? "png" : "jpg";
+      const path = `${user.id}/iban-${Math.floor(Date.now() / 1000)}.${ext}`;
+      const up = await sb.storage.from("iban-proofs").upload(path, f, { contentType: f.type || "image/jpeg" });
+      if (up.error) throw up.error;
+      const row = { user_id: user.id, kind: kind.value, full_name: name.value.trim(), iban: ib, iban_proof_path: path };
+      if (kind.value === "company") row.cr_number = cr.value.trim();
+      const ins = await sb.from("sellers").insert(row);
+      if (ins.error) throw ins.error;
+      sb.functions.invoke("iban-check", { body: { from: "web" } }).catch(() => {});   // the AI reads the proof in the background; the result is for the team only
+      show(box, el("h2", t("doneTitle")), el("p", t("ibanOk"), "mut"), el("p", t("doneText")));
+    } catch (e) { go.disabled = false; go.textContent = t("send"); msg.textContent = t("failed"); }
+  };
+  show(box, el("h2", t("title")), el("p", t("note"), "mut"), el("label", t("kind"), "mut"), kind, name, iban, cr, el("p", t("proofH"), "mut"), proof, msg, go);
+}
+start();
+</script>
+<script defer src="/assets/ca.js?v=1"></script></body>
+</html>
