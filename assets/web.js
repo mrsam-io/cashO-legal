@@ -58,21 +58,43 @@ const W = (() => {
   const acceptTerms = (source) => rpc("web_accept_terms", { p_version: TERMS, p_source: source });
 
   // email + code. create = a new buyer is allowed (checkout: needs the tick, then the account is made quietly); not create = only people who already have an account (order page).
+  // Google and Apple: the same tick as the email code (an account can be created by either), then the provider's own page, then back to this very page
+  const ICON = {
+    google: '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+    apple: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>' };
+  const TICK_KEY = "casho_oauth_tick";
+  const providerButtons = (tk, msg, source) => ["google", "apple"].map((p) => {
+    const b = el("button", "", "oauth"); b.insertAdjacentHTML("afterbegin", ICON[p]); b.append(t(p));
+    b.onclick = async () => {
+      msg.textContent = ""; if (!tk.ok()) return;
+      try { if (tk.row) sessionStorage.setItem(TICK_KEY, source || "product"); } catch { /* private mode: the Terms question comes once more at payment */ }
+      const { error } = await sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.href } });
+      if (error) msg.textContent = t("oauthBad");
+    };
+    return b;
+  });
+  // call once when a page opens: if the person ticked before going to Google or Apple, record the 18+ / Terms tick for the account they came back with
+  const afterOAuth = async () => {
+    let src = null; try { src = sessionStorage.getItem(TICK_KEY); sessionStorage.removeItem(TICK_KEY); } catch { /* private mode */ }
+    if (!src) return;
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) { try { await acceptTerms(src); } catch { /* the checkout asks again at payment */ } }
+  };
   const signIn = (box, { create, source }) => new Promise((done) => {
     let email = "";
     const askEmail = () => {
       const mail = input("email", t("email")); mail.value = email; mail.autocomplete = "email";
       const b = el("button", t("sendCode"), "go"), msg = el("p", "", "err");
-      const tk = create ? tickRow(msg) : null;
+      const tk = create ? tickRow(msg) : { ok: () => true, row: null };   // one tick wherever an account may be made (code, Google or Apple); a plain sign-in (order page) has none
       b.onclick = async () => {
         msg.textContent = ""; email = mail.value.trim();
-        if (!email || (tk && !tk.ok())) return;
+        if (!email || !tk.ok()) return;
         b.disabled = true;
         const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: !!create } });
         if (error) { b.disabled = false; msg.textContent = t(create ? "mailBad" : "noAccount"); return; }
         askCode();
       };
-      show(box, el("h2", t("signInTitle")), el("p", t("signInNote"), "mut"), mail, ...(tk ? [tk.row] : []), b, msg);
+      show(box, el("h2", t("signInTitle")), el("p", t("signInNote"), "mut"), mail, ...(tk.row ? [tk.row] : []), b, el("p", t("or"), "mut center"), ...providerButtons(tk, msg, source), msg);
     };
     const askCode = () => {
       const code = input("text", t("code")); code.inputMode = "numeric"; code.autocomplete = "one-time-code"; code.maxLength = 8;
@@ -89,6 +111,8 @@ const W = (() => {
     };
     askEmail();
   });
+  add({ google: "Continue with Google", apple: "Continue with Apple", or: "or", oauthBad: "Could not start the sign-in. Use the email code instead." },
+      { google: "المتابعة بحساب Google", apple: "المتابعة بحساب Apple", or: "أو", oauthBad: "تعذّر بدء تسجيل الدخول. استخدم رمز البريد بدلًا من ذلك." });
   add({ noAccount: "We could not find an account for this email. Use the email you bought with." }, { noAccount: "لم نجد حسابًا بهذا البريد. استخدم البريد الذي اشتريت به." });
 
   // a photo from the buyer: shrunk to a JPEG (the claim-photos bucket only takes JPEG, up to 8 MB)
@@ -116,5 +140,5 @@ const W = (() => {
     return out;
   };
 
-  return { sb, qs, lang, t, add, el, input, sar, sarH, photoUrl, productLink, productA, appCard, show, langLink, rpc, pay, mode, tickRow, acceptTerms, signIn, uploadPhotos, TERMS };
+  return { sb, qs, lang, t, add, el, input, sar, sarH, photoUrl, productLink, productA, appCard, show, langLink, rpc, pay, mode, tickRow, acceptTerms, afterOAuth, providerButtons, signIn, uploadPhotos, TERMS };
 })();
