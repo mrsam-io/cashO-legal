@@ -95,6 +95,7 @@ async function showOrder() {
   const top = el("div", "", "item"), info = el("div");
   if (o.product_photo) { const im = el("img"); im.src = W.photoUrl(o.product_photo); im.alt = ""; top.append(im); }
   info.append(el("div", o.product_title, "t"), el("div", t("order") + " " + no(o.id), "mut"));
+  if (o.product_id) info.append(W.productA(o.product_id));   // the product page (it says itself if the item is gone)
   top.append(info);
   const st = el("p"); st.append(el("span", statusText(o), "status"));
   const rows = el("div", "", "rows");
