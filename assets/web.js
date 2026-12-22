@@ -17,14 +17,20 @@ const W = (() => {
   const photoUrl = (p) => "https://api.appcasho.com/storage/v1/object/public/product-photos/" + String(p).split("/").map(encodeURIComponent).join("/");
   const productLink = (id) => "https://api.appcasho.com/functions/v1/product-page?p=" + id;
   const productA = (id) => { const a = el("a", t("showProduct")); a.href = productLink(id); a.target = "_blank"; a.rel = "noopener"; return a; };
+  const APP_URL = "";   // shortcut: the App Store address does not exist yet (the home page also says "Soon"); paste it here when the app is approved and the card becomes a real button
+  const appCard = () => {
+    const p = el("div", "", "panel app"), b = APP_URL ? el("a", t("appGet"), "btn") : el("span", t("appSoon"), "btn soon");
+    if (APP_URL) b.href = APP_URL;
+    p.append(el("h2", t("appTitle")), el("p", t("appText"), "mut"), b); return p;
+  };
   const show = (box, ...nodes) => box.replaceChildren(...nodes);
 
   add({ sar: "SAR", email: "Email", sendCode: "Send code", code: "Code from your email", verify: "Verify", changeEmail: "Change email", signInTitle: "Your email", enterCode: "Enter the code",
         sentTo: "We sent a code to {0}.", signInNote: "We use your email to send the order updates. No password needed.", codeBad: "That code did not work. Try again.", mailBad: "Could not send the code. Check the email and try again.",
-        tick1: "I am 18 or older and I accept the ", terms: "Terms", tick2: " and the ", privacy: "Privacy Policy", tick3: ".", tickNeeded: "Please tick the box to continue.", generic: "Something went wrong. Please try again.", langName: "العربية", showProduct: "Show product page", help: "Need help?", cont: "Continue", signOut: "Sign out" },
+        tick1: "I am 18 or older and I accept the ", terms: "Terms", tick2: " and the ", privacy: "Privacy Policy", tick3: ".", tickNeeded: "Please tick the box to continue.", generic: "Something went wrong. Please try again.", langName: "العربية", showProduct: "Show product page", appTitle: "Get the Casho app", appText: "Follow your order, chat with the seller, watch live shows and shop faster. Sign in with the same email.", appSoon: "Soon in the App Store", appGet: "Download on the App Store", signedIn: "Signed in as {0}", help: "Need help?", cont: "Continue", signOut: "Sign out" },
       { sar: "ر.س", email: "البريد الإلكتروني", sendCode: "أرسل الرمز", code: "الرمز من بريدك", verify: "تحقق", changeEmail: "غيّر البريد", signInTitle: "بريدك الإلكتروني", enterCode: "أدخل الرمز",
         sentTo: "أرسلنا رمزًا إلى {0}.", signInNote: "نستخدم بريدك لإرسال تحديثات الطلب. لا حاجة لكلمة مرور.", codeBad: "الرمز غير صحيح. حاول مرة أخرى.", mailBad: "تعذر إرسال الرمز. تأكد من البريد وحاول مرة أخرى.",
-        tick1: "عمري 18 سنة أو أكثر وأوافق على ", terms: "الشروط والأحكام", tick2: " و", privacy: "سياسة الخصوصية", tick3: ".", tickNeeded: "يرجى تحديد المربع للمتابعة.", generic: "حدث خطأ. حاول مرة أخرى.", langName: "English", showProduct: "عرض صفحة المنتج", help: "تحتاج مساعدة؟", cont: "متابعة", signOut: "تسجيل الخروج" });
+        tick1: "عمري 18 سنة أو أكثر وأوافق على ", terms: "الشروط والأحكام", tick2: " و", privacy: "سياسة الخصوصية", tick3: ".", tickNeeded: "يرجى تحديد المربع للمتابعة.", generic: "حدث خطأ. حاول مرة أخرى.", langName: "English", showProduct: "عرض صفحة المنتج", appTitle: "حمّل تطبيق كاشو", appText: "تابع طلبك، وتحدث مع البائع، وشاهد البث المباشر، وتسوّق بشكل أسرع. سجّل الدخول بنفس البريد.", appSoon: "قريبًا على App Store", appGet: "حمّل من App Store", signedIn: "تم تسجيل الدخول بـ {0}", help: "تحتاج مساعدة؟", cont: "متابعة", signOut: "تسجيل الخروج" });
 
   // the language link in the page header
   const langLink = (a) => { const p = new URLSearchParams(location.search); p.set("lang", lang === "ar" ? "en" : "ar"); a.href = "?" + p; a.textContent = t("langName"); a.onclick = () => { try { localStorage.setItem("casho_lang", lang === "ar" ? "en" : "ar"); } catch { /* private mode: the link still works */ } }; };
@@ -110,5 +116,5 @@ const W = (() => {
     return out;
   };
 
-  return { sb, qs, lang, t, add, el, input, sar, sarH, photoUrl, productLink, productA, show, langLink, rpc, pay, mode, tickRow, acceptTerms, signIn, uploadPhotos, TERMS };
+  return { sb, qs, lang, t, add, el, input, sar, sarH, photoUrl, productLink, productA, appCard, show, langLink, rpc, pay, mode, tickRow, acceptTerms, signIn, uploadPhotos, TERMS };
 })();
