@@ -1428,7 +1428,15 @@ const TABS = {
     find.addEventListener("keydown", (e) => { if (e.key === "Enter") findBtn.click(); });
     const dig = el("input", { type: "checkbox" }); dig.checked = !!window.orderDigital;   // 307: only digital items
     dig.onchange = () => { window.orderDigital = dig.checked; show("Orders"); };
-    const { orders } = await call("admin", { action: "orders", status: sel.value || undefined, q: window.orderQuery || undefined, digital: window.orderDigital || undefined });
+    const web = el("input", { type: "checkbox" }); web.checked = !!window.orderWeb;   // 328: only orders bought on the website
+    web.onchange = () => { window.orderWeb = web.checked; show("Orders"); };
+    const { orders } = await call("admin", { action: "orders", status: sel.value || undefined, q: window.orderQuery || undefined, digital: window.orderDigital || undefined, web: window.orderWeb || undefined });
+    if (isOwner) {   // the web checkout switch
+      const w = await call("admin", { action: "web_switch" });
+      v.append(el("div", { class: "card" }, el("b", {}, "Buying on the website: " + (w.enabled ? "ON" : "OFF")),
+        el("div", { class: "mut" }, `People can buy on appcasho.com without the app. Web orders so far: ${w.web_orders}. The Buy now button on product pages also needs the secret WEB_CHECKOUT_ON (now ${w.button_secret ? "on" : "not on"}).`),
+        el("div", { class: "row" }, el("button", { class: w.enabled ? "danger" : "primary", onclick: () => confirm(w.enabled ? "Turn web buying OFF? The checkout page will say it is not available." : "Turn web buying ON for everybody?") && act("admin", { action: "web_switch", on: !w.enabled }, "Saved") }, w.enabled ? "Turn OFF" : "Turn ON"))));
+    }
     const exportBtn = el("button", { class: "primary", onclick: async () => {   // accountant file: all orders, not only the ones on screen
       try {
         say("Preparing file...");
@@ -1442,11 +1450,11 @@ const TABS = {
       } catch (e) { say(e.message, "bad"); }
     } }, "Download CSV (accountant file)");
     v.append(el("div", { class: "row" }, find, findBtn, window.orderQuery ? el("button", { onclick: () => { window.orderQuery = ""; show("Orders"); } }, "Show all") : null));
-    v.append(el("div", { class: "row" }, sel, el("label", { class: "mut" }, dig, " Digital only"), isOwner ? exportBtn : null, el("span", { class: "mut" }, `${orders.length} loaded (latest 1,000; the CSV has all)`)));
+    v.append(el("div", { class: "row" }, sel, el("label", { class: "mut" }, dig, " Digital only"), el("label", { class: "mut" }, web, " Web orders only"), isOwner ? exportBtn : null, el("span", { class: "mut" }, `${orders.length} loaded (latest 1,000; the CSV has all)`)));
     const t = el("table", {}, el("tr", {}, ...["Order", "Product", "Status", "Buyer", "Seller", "Total", "Commission", "Note", "Created", "Invoice"].map((h) => el("th", {}, h))));
     for (const o of orders) t.append(el("tr", {}, el("td", { title: o.id }, orderNo(o.id), el("span", { hidden: "" }, " " + o.id)), el("td", {}, o.product_title), el("td", {}, o.status), el("td", {}, "@" + o.buyer_username), el("td", {}, `${o.seller_name} (@${o.seller_username})`),
       el("td", {}, sar(o.total_halalas)), el("td", {}, sar(o.commission_halalas)),
-      el("td", { class: "mut" }, [o.handover === "digital" ? "digital" : "", o.refund_reason, o.paid_out_at ? "paid out" : ""].filter(Boolean).join(", ")), el("td", { class: "mut" }, when(o.created_at)),
+      el("td", { class: "mut" }, [o.channel === "web" ? "WEB" : "", o.handover === "digital" ? "digital" : "", o.refund_reason, o.paid_out_at ? "paid out" : ""].filter(Boolean).join(", ")), el("td", { class: "mut" }, when(o.created_at)),
       el("td", { style: "white-space:nowrap" }, isOwner && !["pending_payment", "cancelled", "expired"].includes(o.status) ? el("button", { style: "white-space:nowrap;padding:6px 12px", onclick: () => confirm("Email the invoice PDF of this order to the buyer?") && act("refund", { action: "resend_invoice", order_id: o.id }, "Invoice emailed") }, "Send") : "")));
     v.append(t);
   },
