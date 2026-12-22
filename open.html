@@ -19,9 +19,9 @@
   @font-face { font-family:"Tajawal"; src:url(assets/fonts/Tajawal-Regular-ar.woff2) format("woff2"); font-weight:400; font-display:swap; unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F; }
   @font-face { font-family:"Tajawal"; src:url(assets/fonts/Tajawal-Bold-ar.woff2) format("woff2"); font-weight:700 800; font-display:swap; unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F; }
 
-  /* Casho brand: emerald green, blue, ink black, white */
+  /* Casho brand: blue, ink black, white (this page uses blue only) */
   :root {
-    --emerald:#28d17c; --blue:#1f57d6; --ink:#101014;
+    --accent:#4f83ff; --blue:#1f57d6; --ink:#101014;
     --bg:#ffffff; --card:#f6f6f8; --fg:#101014; --mut:#5b5b66; --line:#e4e4ea; --price:var(--blue); --pill:#ffffff; --pillfg:#101014; --bar:rgba(255,255,255,.92);
     --font: "Manrope","Tajawal",-apple-system,"Segoe UI",sans-serif;
   }
@@ -72,15 +72,15 @@
 
   .why { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
   .why div { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 8px; text-align:center; font-size:13px; line-height:1.35; }
-  .why svg { width:26px; height:26px; stroke:var(--emerald); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; display:block; margin:0 auto 6px; }
+  .why svg { width:26px; height:26px; stroke:var(--accent); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; display:block; margin:0 auto 6px; }
 
   .app { margin-top:22px; border-radius:24px; background:var(--ink); color:#fff; padding:22px 20px; overflow:hidden; border:1px solid var(--line); }
   .app h2 { font-size:22px; line-height:1.25; font-weight:800; margin:0 0 6px; }
   .app p { margin:0 0 18px; color:#c9c9d4; font-size:15px; }
 
   .btn { display:flex; align-items:center; justify-content:center; gap:10px; min-height:52px; border-radius:16px; font:800 17px var(--font); text-decoration:none; text-align:center; padding:0 18px; }
-  .btn.primary { background:var(--emerald); color:#101014; box-shadow:0 6px 16px rgba(40,209,124,.35); }
-  .btn.second { background:transparent; color:inherit; border:1.5px solid var(--emerald); }
+  .btn.primary { background:var(--blue); color:#fff; box-shadow:0 6px 16px rgba(31,87,214,.4); }
+  .btn.second { background:transparent; color:inherit; border:1.5px solid var(--accent); }
   .btn.second img { width:24px; height:24px; border-radius:7px; }
   .btn[aria-disabled=true] { opacity:.8; cursor:default; }
   .brandcard { text-align:center; padding:40px 20px; background:var(--card); border:1px solid var(--line); border-radius:24px; }
@@ -100,12 +100,12 @@
   .gal .prev { inset-inline-start:10px; } .gal .next { inset-inline-end:10px; }
   [dir=rtl] .gal .nav { transform:translateY(-50%) scaleX(-1); }
 
-  /* a computer: photo on the left (stays in view), details on the right */
+  /* a computer: photo on the left, details on the right */
   @media (min-width:860px) {
     main { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:0 44px; align-items:start; }
     #skel, #view > .gal { grid-column:1; }
     #view { display:contents; }
-    #view > .gal { grid-row:1 / span 3; position:sticky; top:16px; }
+    #view > .gal { grid-row:1 / span 3; }
     #view > .gal .strip { aspect-ratio:1/1; max-height:78vh; }
     .skel { aspect-ratio:1/1; }
     #view > :not(.gal) { grid-column:2; }
