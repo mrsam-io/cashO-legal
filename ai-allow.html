@@ -75,8 +75,19 @@ function verify(email) {
     try { await acceptTerms("ai"); } catch (e) { b.disabled = false; msg.textContent = e.message; return; }   // records 18+ / Terms for this account (also for people who already had one)
     consent();
   };
-  back.onclick = signIn;
-  show(box, el("h2", t("enterCode")), el("p", t("sentTo", email)), code, b, back, msg);
+  // a new code can be asked for once a minute (the same limit our email provider keeps)
+  const again = el("button", "", "plain"); let left = 60, cool;
+  const label = () => { again.disabled = left > 0; again.textContent = left > 0 ? t("resendIn", left) : t("resend"); };
+  const run = () => { left = 60; label(); clearInterval(cool); cool = setInterval(() => { left--; label(); if (left <= 0) clearInterval(cool); }, 1000); };
+  again.onclick = async () => {
+    msg.textContent = ""; msg.className = "err"; again.disabled = true;
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    if (error) { msg.textContent = t("mailBad"); left = 0; label(); return; }
+    code.value = ""; msg.textContent = t("resent"); msg.className = "mut"; run();
+  };
+  back.onclick = () => { clearInterval(cool); signIn(); };
+  run();
+  show(box, el("h2", t("enterCode")), el("p", t("sentTo", email)), code, b, again, back, msg);
 }
 
 async function consent() {
