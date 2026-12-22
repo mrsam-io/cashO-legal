@@ -33,3 +33,7 @@ details summary { cursor:pointer; font-weight:700; padding:10px 0; }
 .app .btn.soon { opacity:.65; }
 .foot { text-align:center; margin:6px 0 56px; color:var(--mut); font-size:14px; }
 .foot button { width:auto; margin:0; padding:8px 14px; border:0; background:none; color:var(--link); font:inherit; font-weight:600; text-decoration:underline; cursor:pointer; }
+.panel button.oauth { display:flex; align-items:center; justify-content:center; gap:10px; background:none; }
+.mut.center { text-align:center; margin:6px 0; }
+.panel button.oauth.tamara { flex-direction:column; gap:2px; }
+.panel button.oauth.tamara b { font-size:17px; }
