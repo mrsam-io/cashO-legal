@@ -100,17 +100,30 @@ const W = (() => {
       const code = input("text", t("code")); code.inputMode = "numeric"; code.autocomplete = "one-time-code"; code.maxLength = 8;
       const b = el("button", t("verify"), "go"), back = el("button", t("changeEmail"), "plain"), msg = el("p", "", "err");
       b.onclick = async () => {
-        msg.textContent = ""; b.disabled = true;
+        msg.textContent = ""; msg.className = "err"; b.disabled = true;
         const { error } = await sb.auth.verifyOtp({ email, token: code.value.trim(), type: "email" });
         if (error) { b.disabled = false; msg.textContent = t("codeBad"); return; }
         try { if (create) await acceptTerms(source || "product"); } catch (e) { b.disabled = false; msg.textContent = e.message; return; }
         done();
       };
-      back.onclick = askEmail;
-      show(box, el("h2", t("enterCode")), el("p", t("sentTo", email)), code, b, back, msg);
+      back.onclick = () => { clearInterval(cool); askEmail(); };
+      // a new code can be asked for once a minute (the same limit our email provider keeps)
+      const again = el("button", "", "plain"); let left = 60, cool;
+      const label = () => { again.disabled = left > 0; again.textContent = left > 0 ? t("resendIn", left) : t("resend"); };
+      const run = () => { left = 60; label(); clearInterval(cool); cool = setInterval(() => { left--; label(); if (left <= 0) clearInterval(cool); }, 1000); };
+      again.onclick = async () => {
+        msg.textContent = ""; msg.className = "err"; again.disabled = true;
+        const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: !!create } });
+        if (error) { msg.textContent = t("mailBad"); left = 0; label(); return; }
+        code.value = ""; msg.textContent = t("resent"); msg.className = "mut"; run();
+      };
+      run();
+      show(box, el("h2", t("enterCode")), el("p", t("sentTo", email)), code, b, again, back, msg);
     };
     askEmail();
   });
+  add({ resend: "Send a new code", resendIn: "Send a new code in {0}s", resent: "A new code was sent. Use the newest one." },
+      { resend: "أرسل رمزًا جديدًا", resendIn: "أرسل رمزًا جديدًا بعد {0} ث", resent: "تم إرسال رمز جديد. استخدم الأحدث." });
   add({ google: "Continue with Google", apple: "Continue with Apple", or: "or", oauthBad: "Could not start the sign-in. Use the email code instead." },
       { google: "المتابعة بحساب Google", apple: "المتابعة بحساب Apple", or: "أو", oauthBad: "تعذّر بدء تسجيل الدخول. استخدم رمز البريد بدلًا من ذلك." });
   add({ noAccount: "We could not find an account for this email. Use the email you bought with." }, { noAccount: "لم نجد حسابًا بهذا البريد. استخدم البريد الذي اشتريت به." });
