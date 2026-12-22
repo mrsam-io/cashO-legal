@@ -35,5 +35,7 @@ details summary { cursor:pointer; font-weight:700; padding:10px 0; }
 .foot button { width:auto; margin:0; padding:8px 14px; border:0; background:none; color:var(--link); font:inherit; font-weight:600; text-decoration:underline; cursor:pointer; }
 .panel button.oauth { display:flex; align-items:center; justify-content:center; gap:10px; background:none; }
 .mut.center { text-align:center; margin:6px 0; }
-.panel button.oauth.tamara { flex-direction:column; gap:2px; }
-.panel button.oauth.tamara b { font-size:17px; }
+.panel button.oauth.tamara { justify-content:space-between; gap:12px; padding:12px 14px; text-align:start; }
+.panel button.oauth.tamara .tx { display:flex; flex-direction:column; gap:2px; } .panel button.oauth.tamara b { font-size:18px; }
+.panel button.oauth.tamara small { font-size:13px; font-weight:500; color:var(--mut, #8a8a96); line-height:1.35; }
+.panel button.oauth.tamara img { height:38px; width:auto; flex:none; border-radius:10px; }
