@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Your order · Casho</title>
 <meta name="theme-color" content="#101014"><link rel="icon" href="assets/icon.png">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/web.css?v=2">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/web.css?v=3">
 </head>
 <body>
 <div class="wrap">
@@ -14,7 +14,7 @@
   <div id="main"><div class="panel"><p>…</p></div></div>
 </div>
 <script src="assets/supabase-2.86.0.js"></script>
-<script src="assets/web.js?v=2"></script>
+<script src="assets/web.js?v=3"></script>
 <script>
 // B2A step 4: the order page. ?o=<order id> shows one order (thank you, status, tracking, cancel, report a problem, invoice, messages, delete my data); without ?o= it lists my orders.
 // Opening it always needs the email code, so a forwarded email link shows nothing private. Everything goes through the same database rules as the app (a buyer sees only their own orders).
@@ -77,12 +77,15 @@ async function showList() {
     a.append(o.product_title + " · " + W.sarH(o.total_halalas), el("br"), el("small", no(o.id) + " · " + t("s_" + o.status) + " · " + day(o.created_at)));
     kids.push(a);
   }
-  main.replaceChildren(panel(...kids), signOutRow());
+  main.replaceChildren(panel(...kids), W.appCard(), signOutRow());
 }
 
+// the end of every page: who is signed in, and Sign out (a small link, not a big box)
 function signOutRow() {
-  const b = el("button", t("signOut"), "plain"); b.onclick = async () => { await sb.auth.signOut(); location.href = "order.html?" + (lang === "ar" ? "lang=ar" : ""); };
-  return panel(b);
+  const b = el("button", t("signOut")); b.onclick = async () => { await sb.auth.signOut(); location.href = "order.html?" + (lang === "ar" ? "lang=ar" : ""); };
+  const f = el("div", "", "foot"), who = el("p"); who.style.margin = "0 0 4px";
+  sb.auth.getUser().then(({ data }) => { if (data?.user?.email) who.textContent = t("signedIn", data.user.email); });
+  f.append(who, b); return f;
 }
 
 async function showOrder() {
@@ -134,7 +137,7 @@ async function showOrder() {
     if (error) { let m = t("generic"); try { m = (await error.context.json()).error || m; } catch { noop(); } delMsg.textContent = m; del.disabled = false; return; }
     await sb.auth.signOut(); main.replaceChildren(panel(el("p", t("deleted"), "ok")));
   };
-  blocks.push(panel(help, list, el("p", t("delNote"), "mut"), del, delMsg), signOutRow());
+  blocks.push(W.appCard(), panel(help, list, el("p", t("delNote"), "mut"), del, delMsg), signOutRow());
   main.replaceChildren(...blocks);
 }
 
