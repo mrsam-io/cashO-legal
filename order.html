@@ -14,7 +14,7 @@
   <div id="main"><div class="panel"><p>…</p></div></div>
 </div>
 <script src="assets/supabase-2.86.0.js"></script>
-<script src="assets/web.js?v=3"></script>
+<script src="assets/web.js?v=4"></script>
 <script>
 // B2A step 4: the order page. ?o=<order id> shows one order (thank you, status, tracking, cancel, report a problem, invoice, messages, delete my data); without ?o= it lists my orders.
 // Opening it always needs the email code, so a forwarded email link shows nothing private. Everything goes through the same database rules as the app (a buyer sees only their own orders).
@@ -134,7 +134,7 @@ async function showOrder() {
   del.onclick = async () => {
     if (!confirm(t("delAsk"))) return; del.disabled = true;
     const { error } = await sb.functions.invoke("delete-account", { body: { action: "delete" } });
-    if (error) { let m = t("generic"); try { m = (await error.context.json()).error || m; } catch { noop(); } delMsg.textContent = m; del.disabled = false; return; }
+    if (error) { let m = t("generic"); try { m = (await error.context.json()).error || m; } catch { noop(); } delMsg.textContent = ({open_orders:t("delOpen"), open_auctions:t("delOpen"), money_owed:t("delMoney")})[m] || m; del.disabled = false; return; }
     await sb.auth.signOut(); main.replaceChildren(panel(el("p", t("deleted"), "ok")));
   };
   blocks.push(W.appCard(), panel(help, list, el("p", t("delNote"), "mut"), del, delMsg), signOutRow());
