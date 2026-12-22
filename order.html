@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your order · Casho</title>
+<meta name="theme-color" content="#101014"><link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/web.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a href="index.html"><img class="logo-light" src="assets/logo-light.png" alt="Casho"><img class="logo-dark" src="assets/logo-dark.png" alt="Casho"></a><a id="lang"></a></header>
+  <div id="main"><div class="panel"><p>…</p></div></div>
+</div>
+<script src="assets/supabase-2.86.0.js"></script>
+<script src="assets/web.js"></script>
+<script>
+// B2A step 4: the order page. ?o=<order id> shows one order (thank you, status, tracking, cancel, report a problem, invoice, messages, delete my data); without ?o= it lists my orders.
+// Opening it always needs the email code, so a forwarded email link shows nothing private. Everything goes through the same database rules as the app (a buyer sees only their own orders).
+const { t, el, sb, qs, lang } = W;
+W.add({
+  myOrders: "My orders", noOrders: "You have no orders yet.", notFound: "We could not find this order under this email. Sign in with the email you bought with.", thanksTitle: "Thank you! Your order is placed.",
+  thanksNote: "We sent a confirmation email with your invoice. To see this order again, open the link in that email and sign in with the same email you used here. If you download the Casho app, sign in with this same email to see your orders there.",
+  order: "Order", status: "Status", item: "Item", shipping: "Shipping", total: "Total", deliverTo: "Delivery to", orderedOn: "Ordered on", shipBy: "The seller has to ship by {0}.", countedReceived: "It counts as received on {0}, unless you confirm earlier or report a problem.",
+  track: "Track your parcel", courier: "Courier", trackingNo: "Tracking number",
+  s_pending_payment: "Waiting for payment", s_paid: "Paid, waiting for the seller to ship", s_shipped: "Shipped", s_received: "Received", s_completed: "Completed", s_cancelled: "Cancelled", s_expired: "Expired",
+  s_refund_pending: "Refund is being processed", s_refunded: "Refunded", s_disputed: "Under review", s_return_needed: "Refund approved: send the item back (see the email we sent you)", s_return_sent: "Return sent: waiting for the seller to confirm",
+  arrived: "My parcel arrived", arrivedAsk: "Mark this order as received?", cancel: "Cancel order", cancelAsk: "Cancel this order? Your money goes back to your card.", cancelled: "The order was cancelled. Your money is on its way back to your card.",
+  invoice: "Download invoice (PDF)", receipt: "Download refund receipt (PDF)", report: "Report a problem", changed: "I changed my mind (return)",
+  reason: "What went wrong?", r_wrong_item: "Wrong item", r_damaged: "Damaged", r_fake: "Fake or counterfeit", r_not_delivered: "It never arrived", note: "Tell us what happened", photos: "Add 1 to 3 photos that show the problem",
+  boxPhoto: "Add a photo of the item in its packaging", send: "Send", sent: "Done. We received your request and will email you.", noPhoto: "Please add a photo.",
+  messages: "Messages", noMessages: "No messages yet.", you: "You", seller: "Seller", writeMsg: "Write a message to the seller", photoInApp: "(photo: open it in the Casho app)",
+  help: "Need help with this order?", del: "Delete my data", delAsk: "Delete your Casho account and personal data? You cannot sign in again with this email. Orders in progress should be finished first.", deleted: "Your account was deleted.", delNote: "Delete your account and personal data (orders are kept for the records, without your name).",
+  openOrder: "Open", back: "Back to my orders",
+  slip: "Download return slip (PDF)", retTitle: "Send the item back", retNote: "Print the return slip, put it in the parcel with the item, and send it with a courier that gives a tracking number. Then write the courier and the tracking number here.", retCourier: "Courier (for example Aramex)", retTracking: "Tracking number", retMissing: "Please write the courier and the tracking number.",
+}, {
+  myOrders: "طلباتي", noOrders: "لا توجد طلبات بعد.", notFound: "لم نجد هذا الطلب بهذا البريد. سجّل الدخول بالبريد الذي اشتريت به.", thanksTitle: "شكرًا لك! تم تسجيل طلبك.",
+  thanksNote: "أرسلنا رسالة تأكيد مع فاتورتك. لرؤية هذا الطلب مرة أخرى، افتح الرابط في تلك الرسالة وسجّل الدخول بنفس البريد الذي استخدمته هنا. وإن حمّلت تطبيق كاشو، سجّل الدخول بنفس البريد لترى طلباتك فيه.",
+  order: "الطلب", status: "الحالة", item: "المنتج", shipping: "الشحن", total: "الإجمالي", deliverTo: "التوصيل إلى", orderedOn: "تاريخ الطلب", shipBy: "على البائع أن يشحن قبل {0}.", countedReceived: "يُحتسب الطلب مستلمًا في {0}، إلا إذا أكدت الاستلام قبل ذلك أو أبلغت عن مشكلة.",
+  track: "تتبع شحنتك", courier: "شركة الشحن", trackingNo: "رقم التتبع",
+  s_pending_payment: "بانتظار الدفع", s_paid: "تم الدفع، بانتظار شحن البائع", s_shipped: "تم الشحن", s_received: "تم الاستلام", s_completed: "مكتمل", s_cancelled: "ملغي", s_expired: "منتهي",
+  s_refund_pending: "جارٍ معالجة الاسترداد", s_refunded: "تم الاسترداد", s_disputed: "قيد المراجعة", s_return_needed: "تمت الموافقة على الاسترداد: أرسل المنتج (راجع الرسالة التي أرسلناها لك)", s_return_sent: "تم إرسال المرتجع: بانتظار تأكيد البائع",
+  arrived: "وصلت شحنتي", arrivedAsk: "تأكيد استلام هذا الطلب؟", cancel: "إلغاء الطلب", cancelAsk: "إلغاء هذا الطلب؟ سيعود مبلغك إلى بطاقتك.", cancelled: "تم إلغاء الطلب. مبلغك في طريقه إلى بطاقتك.",
+  invoice: "تحميل الفاتورة (PDF)", receipt: "تحميل إيصال الاسترداد (PDF)", report: "الإبلاغ عن مشكلة", changed: "غيّرت رأيي (إرجاع)",
+  reason: "ما المشكلة؟", r_wrong_item: "منتج خاطئ", r_damaged: "تالف", r_fake: "مقلّد أو غير أصلي", r_not_delivered: "لم يصل", note: "أخبرنا بما حدث", photos: "أضف من 1 إلى 3 صور توضح المشكلة",
+  boxPhoto: "أضف صورة للمنتج داخل عبوته", send: "إرسال", sent: "تم. استلمنا طلبك وسنراسلك بالبريد.", noPhoto: "يرجى إضافة صورة.",
+  messages: "الرسائل", noMessages: "لا توجد رسائل بعد.", you: "أنت", seller: "البائع", writeMsg: "اكتب رسالة للبائع", photoInApp: "(صورة: افتحها في تطبيق كاشو)",
+  help: "تحتاج مساعدة بخصوص هذا الطلب؟", del: "حذف بياناتي", delAsk: "حذف حسابك وبياناتك الشخصية في كاشو؟ لن تتمكن من تسجيل الدخول بهذا البريد مرة أخرى. يفضّل إنهاء الطلبات الجارية أولًا.", deleted: "تم حذف حسابك.", delNote: "حذف حسابك وبياناتك الشخصية (تُحفظ الطلبات للسجلات بدون اسمك).",
+  openOrder: "فتح", back: "العودة إلى طلباتي",
+  slip: "تحميل قسيمة الإرجاع (PDF)", retTitle: "أرسل المنتج للإرجاع", retNote: "اطبع قسيمة الإرجاع وضعها في الطرد مع المنتج، وأرسله بشركة شحن توفر رقم تتبع. ثم اكتب اسم الشركة ورقم التتبع هنا.", retCourier: "شركة الشحن (مثل أرامكس)", retTracking: "رقم التتبع", retMissing: "يرجى كتابة شركة الشحن ورقم التتبع.",
+});
+W.langLink(document.getElementById("lang"));
+document.title = lang === "ar" ? "طلبك · كاشو" : "Your order · Casho";
+const main = document.getElementById("main");
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const O = qs.get("o"), thanks = qs.get("thanks") === "1";
+const lp = lang === "ar" ? "&lang=ar" : "";
+const day = (x) => x ? new Date(x).toLocaleDateString(lang === "ar" ? "ar-SA-u-ca-gregory" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+const no = (id) => "#" + id.slice(0, 8).toUpperCase();
+const panel = (...n) => { const p = el("div", "", "panel"); p.append(...n); return p; };
+const statusText = (o) => o.status === "disputed" && ["return_needed", "return_sent"].includes(o.dispute_stage) ? t("s_" + o.dispute_stage) : t("s_" + o.status);
+const noop = () => {};
+
+async function start() {
+  let { data: { session } } = await sb.auth.getSession();
+  if (!session) { const box = el("div", "", "panel"); main.replaceChildren(box); await W.signIn(box, { create: false }); }
+  O && UUID.test(O) ? await showOrder() : await showList();
+}
+
+async function showList() {
+  const { data, error } = await sb.from("orders").select("id,product_title,total_halalas,status,created_at").neq("status", "pending_payment").order("created_at", { ascending: false }).limit(50);
+  const kids = [el("h2", t("myOrders"))];
+  if (error || !data.length) kids.push(el("p", t("noOrders"), "mut"));
+  for (const o of data || []) {
+    const a = el("a", "", "btn"); a.href = "order.html?o=" + o.id + lp;
+    a.append(o.product_title + " · " + W.sarH(o.total_halalas), el("br"), el("small", no(o.id) + " · " + t("s_" + o.status) + " · " + day(o.created_at)));
+    kids.push(a);
+  }
+  main.replaceChildren(panel(...kids), signOutRow());
+}
+
+function signOutRow() {
+  const b = el("button", t("signOut"), "plain"); b.onclick = async () => { await sb.auth.signOut(); location.href = "order.html?" + (lang === "ar" ? "lang=ar" : ""); };
+  return panel(b);
+}
+
+async function showOrder() {
+  const { data: o } = await sb.from("orders").select("*").eq("id", O).maybeSingle();
+  if (!o) { const b = signOutRow(); return main.replaceChildren(panel(el("p", t("notFound"), "err")), b); }
+  const blocks = [];
+  if (thanks) blocks.push(panel(el("p", "✓", "big"), el("h2", t("thanksTitle"), "center"), el("p", t("thanksNote"), "mut")));
+
+  // the order itself
+  const top = el("div", "", "item"), info = el("div");
+  if (o.product_photo) { const im = el("img"); im.src = W.photoUrl(o.product_photo); im.alt = ""; top.append(im); }
+  info.append(el("div", o.product_title, "t"), el("div", t("order") + " " + no(o.id), "mut"));
+  top.append(info);
+  const st = el("p"); st.append(el("span", statusText(o), "status"));
+  const rows = el("div", "", "rows");
+  for (const [k, v, c] of [[t("item"), W.sarH(o.item_halalas)], [t("shipping"), W.sarH(o.shipping_halalas)], [t("total"), W.sarH(o.total_halalas), "tot"], [t("orderedOn"), day(o.created_at)]]) { const r = el("div", "", c); r.append(el("span", k), el("span", v)); rows.append(r); }
+  const notes = [];
+  if (o.status === "paid" && o.ship_deadline) notes.push(el("p", t("shipBy", day(o.ship_deadline)), "mut"));
+  if (o.status === "shipped" && o.auto_receive_at) notes.push(el("p", t("countedReceived", day(o.auto_receive_at)), "mut"));
+  if (o.tracking_url && /^https:\/\//.test(o.tracking_url)) { const a = el("a", t("track"), "btn"); a.href = o.tracking_url; a.target = "_blank"; a.rel = "noopener"; notes.push(a); }
+  if (o.tracking_number) notes.push(el("p", (o.carrier ? t("courier") + ": " + o.carrier + " · " : "") + t("trackingNo") + ": " + o.tracking_number, "mut"));
+  if (o.ship_name) notes.push(el("p", t("deliverTo") + ": " + [o.ship_name, o.ship_street, o.ship_building, o.ship_district, o.ship_city].filter(Boolean).join(", "), "mut"));
+  blocks.push(panel(top, st, rows, ...notes));
+
+  // what the buyer can do now (the database decides again when they press the button)
+  const act = panel(), msg = el("p", "", "err"), okMsg = el("p", "", "ok");
+  const run = (b, fn) => { b.onclick = async () => { msg.textContent = ""; b.disabled = true; try { await fn(); } catch (e) { msg.textContent = e.message; } b.disabled = false; }; return b; };
+  const done = (text) => { okMsg.textContent = text; setTimeout(() => location.reload(), 1800); };
+  const btn = (text, cls) => el("button", text, cls);
+  if (o.status === "paid" && o.handover !== "pickup" && o.handover !== "local") act.append(run(btn(t("cancel"), "danger"), async () => { if (!confirm(t("cancelAsk"))) return; await W.pay({ action: "buyer_cancel", order_id: o.id }); done(t("cancelled")); }));
+  if (o.status === "shipped") act.append(run(btn(t("arrived"), "go"), async () => { if (!confirm(t("arrivedAsk"))) return; await W.rpc("mark_received", { p_order: o.id }); location.reload(); }));
+  if (["shipped", "received"].includes(o.status)) act.append(problemForm(o, done));
+  if (["shipped", "received"].includes(o.status)) { const cm = await W.rpc("changed_mind_info", { p_order: o.id }).catch(() => null); if (cm && cm.allowed) act.append(changedForm(o, done)); }
+  if (o.status === "disputed" && o.dispute_stage === "return_needed") act.append(returnForm(o, run, btn, done));
+  if (o.paid_at && !["cancelled", "expired", "pending_payment"].includes(o.status)) act.append(run(btn(t("invoice")), () => pdf(o.id, "invoice")));
+  if (o.status === "refunded") act.append(run(btn(t("receipt")), () => pdf(o.id, "refund")));
+  act.append(msg, okMsg);
+  if (act.children.length > 2) blocks.push(act);
+
+  blocks.push(await messagesPanel(o));
+
+  const help = el("a", t("help"), "btn"); help.href = "mailto:support@appcasho.com?subject=" + encodeURIComponent("Order " + no(o.id));
+  const list = el("a", t("back"), "btn"); list.href = "order.html" + (lp ? "?" + lp.slice(1) : "");
+  const del = el("button", t("del"), "danger"), delMsg = el("p", "", "err");
+  del.onclick = async () => {
+    if (!confirm(t("delAsk"))) return; del.disabled = true;
+    const { error } = await sb.functions.invoke("delete-account", { body: { action: "delete" } });
+    if (error) { let m = t("generic"); try { m = (await error.context.json()).error || m; } catch { noop(); } delMsg.textContent = m; del.disabled = false; return; }
+    await sb.auth.signOut(); main.replaceChildren(panel(el("p", t("deleted"), "ok")));
+  };
+  blocks.push(panel(help, list, el("p", t("delNote"), "mut"), del, delMsg), signOutRow());
+  main.replaceChildren(...blocks);
+}
+
+async function pdf(orderId, kind) {
+  const { data, error } = await sb.functions.invoke("order-invoice", { body: { order_id: orderId, kind } });
+  if (error || !data?.pdf) { let m = t("generic"); try { m = (await error.context.json()).error || m; } catch { noop(); } throw new Error(m); }
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([Uint8Array.from(atob(data.pdf), (c) => c.charCodeAt(0))], { type: "application/pdf" })); a.download = data.filename || "casho.pdf"; a.click();
+}
+
+// "Report a problem": a reason, a note and 1 to 3 photos (a parcel that never came needs none)
+function problemForm(o, done) {
+  const d = el("details"), sum = el("summary", t("report")), sel = el("select"), note = el("textarea"), files = el("input"), go = el("button", t("send"), "go"), msg = el("p", "", "err");
+  for (const r of ["wrong_item", "damaged", "fake", ...(o.status === "shipped" ? ["not_delivered"] : [])]) { const x = el("option", t("r_" + r)); x.value = r; sel.append(x); }
+  files.type = "file"; files.accept = "image/*"; files.multiple = true; note.placeholder = t("note");
+  go.onclick = async () => {
+    msg.textContent = ""; const f = [...files.files].slice(0, 3);
+    if (sel.value !== "not_delivered" && !f.length) { msg.textContent = t("noPhoto"); return; }
+    go.disabled = true;
+    try { await W.rpc("open_claim", { p_order: o.id, p_reason: sel.value, p_note: note.value.trim(), p_photos: await W.uploadPhotos(f, o.id) }); done(t("sent")); }
+    catch (e) { go.disabled = false; msg.textContent = e.message; }
+  };
+  d.append(sum, el("p", t("reason")), sel, note, el("p", t("photos"), "mut"), files, go, msg);
+  return d;
+}
+// an approved return: the slip (it holds the seller's return address) and the courier + tracking number
+function returnForm(o, run, btn, done) {
+  const d = el("details"), c = W.input("text", t("retCourier")), n = W.input("text", t("retTracking")), go = el("button", t("send"), "go"), msg = el("p", "", "err"), sl = btn(t("slip"));
+  d.open = true; d.append(el("summary", t("retTitle")), el("p", t("retNote"), "mut"), run(sl, () => pdf(o.id, "return")), c, n, go, msg);
+  go.onclick = async () => {
+    msg.textContent = ""; if (!c.value.trim() || !n.value.trim()) { msg.textContent = t("retMissing"); return; }
+    go.disabled = true;
+    try { await W.rpc("submit_return", { p_order: o.id, p_carrier: c.value.trim(), p_tracking: n.value.trim() }); done(t("sent")); }
+    catch (e) { go.disabled = false; msg.textContent = e.message; }
+  };
+  return d;
+}
+function changedForm(o, done) {
+  const d = el("details"), sum = el("summary", t("changed")), files = el("input"), go = el("button", t("send"), "go"), msg = el("p", "", "err");
+  files.type = "file"; files.accept = "image/*";
+  go.onclick = async () => {
+    msg.textContent = ""; if (!files.files.length) { msg.textContent = t("noPhoto"); return; }
+    go.disabled = true;
+    try { const [p] = await W.uploadPhotos([files.files[0]], o.id); await W.rpc("open_changed_mind", { p_order: o.id, p_box_photo: p }); done(t("sent")); }
+    catch (e) { go.disabled = false; msg.textContent = e.message; }
+  };
+  d.append(sum, el("p", t("boxPhoto"), "mut"), files, go, msg);
+  return d;
+}
+
+// the order chat with the seller (the seller's message email links here)
+async function messagesPanel(o) {
+  const { data } = await sb.from("order_messages").select("*").eq("order_id", o.id).order("id", { ascending: true }).limit(200);
+  const p = panel(el("h2", t("messages")));
+  if (!data?.length) p.append(el("p", t("noMessages"), "mut"));
+  for (const m of data || []) {
+    const me = m.sender_id === o.buyer_id, b = el("div", "", "msg" + (me ? " me" : ""));
+    b.append(el("small", (me ? t("you") : t("seller")) + " · " + day(m.created_at)), el("span", (m.body || "") + (m.image ? " " + t("photoInApp") : "")));
+    p.append(b);
+  }
+  const box = el("textarea"), go = el("button", t("send"), "go"), msg = el("p", "", "err");
+  box.placeholder = t("writeMsg");
+  go.onclick = async () => {
+    const text = box.value.trim(); if (!text) return; go.disabled = true; msg.textContent = "";
+    try { await W.rpc("send_order_message", { p_order: o.id, p_body: text, p_image: null, p_lat: null, p_lng: null }); location.reload(); }
+    catch (e) { go.disabled = false; msg.textContent = e.message; }
+  };
+  p.append(box, go, msg);
+  return p;
+}
+
+start().catch(() => main.replaceChildren(panel(el("p", t("generic"), "err"))));
+</script>
+</body>
+</html>
