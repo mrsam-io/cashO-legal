@@ -5,95 +5,100 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Connect your AI · Casho</title>
-<meta name="theme-color" content="#101014"><link rel="icon" href="assets/icon.png"><link rel="stylesheet" href="style.css">
-<style>
- .card{max-width:440px;margin:24px auto;padding:20px;border-radius:16px;background:rgba(127,127,127,.12)}
- .card input,.card button{width:100%;box-sizing:border-box;font-size:17px;padding:12px;margin:6px 0;border-radius:10px;border:1px solid rgba(127,127,127,.4)}
- .card button{cursor:pointer;font-weight:600}
- .card button.go{background:#1f7a4d;color:#fff;border:0}
- .err{color:#c0392b} .hide{display:none}
-</style>
+<meta name="theme-color" content="#101014"><link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/web.css?v=7">
 </head>
 <body>
-<header class="brand"><a href="index.html"><img class="logo-light" src="assets/logo-light.png" alt="Casho"><img class="logo-dark" src="assets/logo-dark.png" alt="Casho"></a></header>
-<main>
-<div class="card" id="box"><p>Loading…</p></div>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.86.0/dist/umd/supabase.js"></script>
+<div class="wrap">
+  <header class="top"><a href="index.html"><img class="logo-light" src="assets/logo-light.png" alt="Casho"><img class="logo-dark" src="assets/logo-dark.png" alt="Casho"></a><a id="lang"></a></header>
+  <div id="step" class="panel"><p>…</p></div>
+</div>
+<script src="assets/supabase-2.86.0.js"></script>
+<script src="assets/web.js?v=8"></script>
 <script>
 // Connect your own AI (Claude / ChatGPT) to Casho: the "Allow" page that Supabase's OAuth server sends the user to (see AI_CONNECT_PLAN.md).
-const sb = supabase.createClient("https://api.appcasho.com", "sb_publishable_P3xgBpTMeKfP2aN0P2psgQ_9KXIE4bl");
+// B2A step 4 (Door A): a person who has no Casho account yet can sign up right here (email code + the 18+ / Terms tick), English or Arabic.
+const { t, el, input, sb, show, tickRow, acceptTerms } = W;
+W.add({
+  needAi: "This page opens from your AI app. Go back to Claude or ChatGPT and press Connect.", badReq: "This connection request is not valid any more. Go back to your AI app and press Connect again.",
+  notAllowed: "This app is not allowed to connect to Casho.", signTitle: "Connect your AI to Casho", signNote: "Sign in with your Casho account. New here? Type your email and we create your account: no password needed.",
+  allowTitle: "Allow {0} to read your Casho?", reads: "It will be able to read:",
+  r1: "Your own orders (bought and sold) and where they are", r2: "Your to do list, orders to ship and activity", r3: "Your sales, wallet, reviews, lives and shop items", r4: "Sellers you follow, items you saved, your bids", r5: "Searching the public shop for you",
+  limits: "It mostly reads. When you ask, it can make small changes: follow a seller, save an item, schedule a live, prepare an order for you, or, if you sell, prepare a draft of a listing. It can never pay or publish: you approve, add the photos and publish yourself in the Casho app, and you pay in the Casho app or on a Casho web page. Your bank account (IBAN) is never typed to the AI. It never sees your phone number, bank details or card. If you ask it to buy something, it can see your saved delivery addresses (never your name or phone). You can disconnect any time in your AI app or in Casho.",
+  allow: "Allow", notNow: "Not now",
+}, {
+  needAi: "تُفتح هذه الصفحة من تطبيق الذكاء الاصطناعي. ارجع إلى Claude أو ChatGPT واضغط «اتصال».", badReq: "طلب الاتصال هذا لم يعد صالحًا. ارجع إلى تطبيق الذكاء الاصطناعي واضغط «اتصال» مرة أخرى.",
+  notAllowed: "هذا التطبيق غير مسموح له بالاتصال بكاشو.", signTitle: "اربط الذكاء الاصطناعي بكاشو", signNote: "سجّل الدخول بحسابك في كاشو. جديد هنا؟ اكتب بريدك الإلكتروني وننشئ لك حسابًا: لا حاجة لكلمة مرور.",
+  allowTitle: "هل تسمح لـ {0} بقراءة بيانات كاشو؟", reads: "سيتمكن من قراءة:",
+  r1: "طلباتك (المشتراة والمباعة) وأين وصلت", r2: "قائمة مهامك والطلبات التي عليك شحنها ونشاطك", r3: "مبيعاتك ومحفظتك وتقييماتك وبثوثك ومنتجات متجرك", r4: "البائعون الذين تتابعهم والمنتجات التي حفظتها ومزايداتك", r5: "البحث في المتجر العام لأجلك",
+  limits: "هو يقرأ في الغالب. وعند طلبك يمكنه إجراء تغييرات صغيرة: متابعة بائع، أو حفظ منتج، أو جدولة بث، أو تجهيز طلب لك، أو تجهيز مسودة إعلان إن كنت بائعًا. لا يمكنه الدفع ولا النشر أبدًا: أنت توافق وتضيف الصور وتنشر بنفسك في تطبيق كاشو، وتدفع في تطبيق كاشو أو في صفحة كاشو على الويب. رقم حسابك البنكي (الآيبان) لا يُكتب للذكاء الاصطناعي أبدًا. لا يرى رقم جوالك ولا بياناتك البنكية ولا بطاقتك. وإذا طلبت منه شراء شيء فيمكنه رؤية عناوين التوصيل المحفوظة لديك (دون اسمك أو جوالك). يمكنك إلغاء الاتصال في أي وقت من تطبيق الذكاء الاصطناعي أو من كاشو.",
+  allow: "سماح", notNow: "ليس الآن",
+});
+W.langLink(document.getElementById("lang"));
+const box = document.getElementById("step");
 const ALLOWED = ["claude.ai", "claude.com", "chatgpt.com", "openai.com"];   // only these AI apps may be connected
-const box = document.getElementById("box");
-const id = new URLSearchParams(location.search).get("authorization_id");
-let email = "";
-
-function show(...nodes) { box.replaceChildren(...nodes); }
-function el(tag, text, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
-function fail(msg) { show(el("h2", "Casho"), el("p", msg, "err")); }
+const id = W.qs.get("authorization_id");
+const fail = (msg) => show(box, el("h2", "Casho"), el("p", msg, "err"));
 const hostOK = (u) => { try { const h = new URL(u).hostname; return ALLOWED.some((a) => h === a || h.endsWith("." + a)); } catch { return false; } };
 
 async function start() {
-  if (!id) return fail("This page opens from your AI app. Go back to Claude or ChatGPT and press Connect.");
+  if (!id) return fail(t("needAi"));
+  await W.afterOAuth();   // back from Google or Apple: record the 18+ / Terms tick
   const { data } = await sb.auth.getSession();
   if (data.session) return consent();
   signIn();
 }
 
-function signIn(note) {
-  const mail = el("input"); mail.type = "email"; mail.placeholder = "Email"; mail.autocomplete = "email"; mail.value = email;
-  const b = el("button", "Send code", "go"); const msg = el("p", note || "", "err");
+function signIn() {
+  const msg = el("p", "", "err"), tk = tickRow(msg);   // one tick (18+, Terms, Privacy) for the email code and for Google
+  const mail = input("email", t("email")); mail.autocomplete = "email";
+  const b = el("button", t("sendCode"), "go");
   b.onclick = async () => {
-    email = mail.value.trim(); b.disabled = true; msg.textContent = "";
-    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
-    if (error) { b.disabled = false; msg.textContent = "Could not send the code. Check the email, or use the email you use in Casho."; return; }
-    verify();
+    msg.textContent = ""; const email = mail.value.trim();
+    if (!email || !tk.ok()) return;
+    b.disabled = true;
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    if (error) { b.disabled = false; msg.textContent = t("mailBad"); return; }
+    verify(email);
   };
-  const g = el("button", "Continue with Google");
-  g.onclick = async () => {   // comes back to this same page (with the same authorization_id) once Google has signed the user in
-    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href } });
-    if (error) msg.textContent = "Could not start Google sign-in. Use the email code instead.";
-  };
-  show(el("h2", "Sign in to Casho"), el("p", "Sign in with your Casho account to connect your AI."), mail, b, el("p", "or"), g, msg);
+  // Google and Apple come back to this same page (with the same authorization_id)
+  show(box, el("h2", t("signTitle")), el("p", t("signNote"), "mut"), mail, tk.row, b, el("p", t("or"), "mut center"), ...W.providerButtons(tk, msg, "ai"), msg);
 }
 
-function verify() {
-  const code = el("input"); code.inputMode = "numeric"; code.placeholder = "Code from your email"; code.autocomplete = "one-time-code";
-  const b = el("button", "Verify", "go"); const msg = el("p", "", "err"); const back = el("button", "Change email");
+function verify(email) {
+  const code = input("text", t("code")); code.inputMode = "numeric"; code.autocomplete = "one-time-code"; code.maxLength = 8;   // Supabase sends 8 digits
+  const b = el("button", t("verify"), "go"), msg = el("p", "", "err"), back = el("button", t("changeEmail"), "plain");
   b.onclick = async () => {
     b.disabled = true; msg.textContent = "";
     const { error } = await sb.auth.verifyOtp({ email, token: code.value.trim(), type: "email" });
-    if (error) { b.disabled = false; msg.textContent = "That code did not work. Try again."; return; }
+    if (error) { b.disabled = false; msg.textContent = t("codeBad"); return; }
+    try { await acceptTerms("ai"); } catch (e) { b.disabled = false; msg.textContent = e.message; return; }   // records 18+ / Terms for this account (also for people who already had one)
     consent();
   };
-  back.onclick = () => signIn();
-  show(el("h2", "Enter the code"), el("p", "We sent a code to " + email + "."), code, b, back, msg);
+  back.onclick = signIn;
+  show(box, el("h2", t("enterCode")), el("p", t("sentTo", email)), code, b, back, msg);
 }
 
 async function consent() {
   const { data: d, error } = await sb.auth.oauth.getAuthorizationDetails(id);
-  if (error || !d) return fail("This connection request is not valid any more. Go back to your AI app and press Connect again.");
+  if (error || !d) return fail(t("badReq"));
   if (!("authorization_id" in d)) { location.href = d.redirect_url; return; }   // already allowed before
-  const name = (d.client && d.client.name) || "An app";
+  const name = (d.client && d.client.name) || "App";
   if (!hostOK(d.redirect_uri)) {   // an unknown app: refuse for the user
-    const { data: r } = await sb.auth.oauth.denyAuthorization(id);
-    if (r && r.redirect_url) { fail("This app is not allowed to connect to Casho."); return; }
-    return fail("This app is not allowed to connect to Casho.");
+    await sb.auth.oauth.denyAuthorization(id);
+    return fail(t("notAllowed"));
   }
-  const ul = el("ul");
-  ["Your own orders (bought and sold) and where they are", "Your sales, wallet, reviews, lives and shop items", "Sellers you follow, items you saved, your bids", "Searching the public shop for you"].forEach((t) => ul.append(el("li", t)));
-  const yes = el("button", "Allow", "go"), no = el("button", "Not now"), msg = el("p", "", "err");
+  const ul = el("ul"); ["r1", "r2", "r3", "r4", "r5"].forEach((k) => ul.append(el("li", t(k))));
+  const yes = el("button", t("allow"), "go"), no = el("button", t("notNow"), "plain"), msg = el("p", "", "err");
   const go = async (fn) => {
     yes.disabled = no.disabled = true;
     const { data, error } = await fn(id);
-    if (error || !data || !data.redirect_url) { yes.disabled = no.disabled = false; msg.textContent = "Something went wrong. Please try again."; return; }
+    if (error || !data || !data.redirect_url) { yes.disabled = no.disabled = false; msg.textContent = t("generic"); return; }
     location.href = data.redirect_url;
   };
   yes.onclick = () => go((x) => sb.auth.oauth.approveAuthorization(x));
   no.onclick = () => go((x) => sb.auth.oauth.denyAuthorization(x));
-  show(el("h2", "Allow " + name + " to read your Casho?"), el("p", "It will be able to read:"), ul,
-    el("p", "It mostly reads. When you ask, it can make three small changes: follow a seller, save an item, and schedule a live. It can never place or pay for an order, change a price, move money, or see your phone number, address, bank details or payments. You can disconnect any time in your AI app or in Casho."),
-    yes, no, msg);
+  show(box, el("h2", t("allowTitle", name)), el("p", t("reads")), ul, el("p", t("limits"), "mut"), yes, no, msg);
 }
 start();
 </script>
