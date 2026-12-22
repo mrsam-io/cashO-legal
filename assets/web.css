@@ -1,0 +1,29 @@
+/* Shared by checkout.html and order.html. Sits on top of style.css (frozen Casho brand: ink black, white, blue). Phone first. */
+.wrap { max-width:520px; margin:0 auto; }
+.wrap header.top { display:flex; align-items:center; justify-content:space-between; margin:0 0 14px; }
+.wrap header.top img { height:42px; width:auto; } .wrap header.top .logo-dark { display:none; }
+@media (prefers-color-scheme: dark) { .wrap header.top .logo-light { display:none; } .wrap header.top .logo-dark { display:block; } }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin:0 0 14px; }
+.panel h2 { margin:0 0 6px; font-size:20px; } .panel h3 { margin:14px 0 4px; font-size:16px; }
+.panel input, .panel select, .panel textarea, .panel button { width:100%; font:inherit; font-size:17px; padding:12px; margin:6px 0; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--fg); }
+.panel textarea { min-height:90px; }
+.panel button { cursor:pointer; font-weight:700; }
+.panel button.go { background:#101014; color:#fff; border:0; } @media (prefers-color-scheme: dark) { .panel button.go { background:#3478ff; } }
+.panel button.plain { background:none; border:0; color:var(--link); font-weight:600; }
+.panel button.danger { color:#c0392b; border-color:#c0392b; }
+.panel button:disabled { opacity:.5; cursor:default; }
+.panel input[type=checkbox] { width:22px; height:22px; margin:3px 8px 0 0; flex:none; }
+[dir=rtl] .panel input[type=checkbox] { margin:3px 0 0 8px; }
+.tickrow { display:flex; align-items:flex-start; margin:10px 0; font-size:15px; } .tick { line-height:1.5; }
+.err { color:#c0392b; font-weight:600; } .ok { color:#1a8f4e; font-weight:700; } .hide { display:none; }
+.item { display:flex; gap:12px; align-items:center; } .item img { width:76px; height:76px; border-radius:12px; object-fit:cover; background:var(--line); flex:none; }
+.item .t { font-weight:700; }
+.rows { margin:10px 0 0; } .rows div { display:flex; justify-content:space-between; padding:3px 0; } .rows .tot { font-weight:800; font-size:18px; border-top:1px solid var(--line); margin-top:4px; padding-top:8px; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; }
+.timer { text-align:center; font-weight:700; color:#b7791f; margin:4px 0 10px; }
+.big { font-size:46px; text-align:center; margin:0; } .center { text-align:center; }
+.status { display:inline-block; padding:4px 12px; border-radius:999px; background:#3478ff22; color:var(--link); font-weight:700; }
+.msg { margin:6px 0; padding:8px 12px; border-radius:12px; background:var(--bg); border:1px solid var(--line); } .msg.me { background:#3478ff22; }
+.msg small { display:block; color:var(--mut); }
+.mysr-form { margin:8px 0; }
+a.btn { display:block; text-align:center; padding:12px; border-radius:12px; border:1px solid var(--line); text-decoration:none; font-weight:700; margin:6px 0; }
