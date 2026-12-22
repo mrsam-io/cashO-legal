@@ -39,3 +39,5 @@ details summary { cursor:pointer; font-weight:700; padding:10px 0; }
 .panel button.oauth.tamara .tx { display:flex; flex-direction:column; gap:2px; } .panel button.oauth.tamara b { font-size:18px; }
 .panel button.oauth.tamara small { font-size:13px; font-weight:500; color:var(--mut, #8a8a96); line-height:1.35; }
 .panel button.oauth.tamara img { height:38px; width:auto; flex:none; border-radius:10px; }
+/* Apple Pay button inside Moyasar's form: taller (their own rule is 44px, 38px on desktop); four ids beat their three */
+#mysr-form-form-el#mysr-form-form-el#mysr-form-form-el#mysr-form-form-el.mysr-form-moyasarForm[payment-form=true] .mysr-form-applePayButton { height:58px !important; border-radius:14px !important; margin:6px 0 !important; }
