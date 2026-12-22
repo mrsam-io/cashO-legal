@@ -41,3 +41,14 @@ details summary { cursor:pointer; font-weight:700; padding:10px 0; }
 .panel button.oauth.tamara img { height:38px; width:auto; flex:none; border-radius:10px; }
 /* Apple Pay button inside Moyasar's form: taller (their own rule is 44px, 38px on desktop); four ids beat their three */
 #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el#mysr-form-form-el.mysr-form-moyasarForm[payment-form=true] .mysr-form-applePayButton { height:58px !important; border-radius:14px !important; margin:6px 0 !important; }
+
+/* order list cards + status colours (green done, blue on its way, amber waiting, red stopped, grey over) */
+.ocard { display:flex; gap:12px; align-items:center; padding:10px; margin:10px 0 0; border:1px solid var(--line); border-radius:16px; background:var(--bg); text-decoration:none; color:var(--fg); }
+.oph { width:72px; height:72px; border-radius:12px; background:var(--line); flex:none; overflow:hidden; } .oph img { width:100%; height:100%; object-fit:cover; display:block; }
+.obody { min-width:0; flex:1; } .ot { unicode-bidi:plaintext; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .op { font-weight:800; margin:2px 0; } .os { font-size:13px; margin-bottom:6px; }
+.obody .status { font-size:13px; padding:3px 10px; }
+.status.st-completed, .status.st-received { background:#22a55b26; color:#22a55b; }
+.status.st-shipped { background:#3478ff26; color:#3478ff; }
+.status.st-paid, .status.st-pending_payment, .status.st-refund_pending, .status.st-disputed { background:#d9941a26; color:#d9941a; }
+.status.st-cancelled { background:#e5483b26; color:#e5483b; }
+.status.st-expired, .status.st-refunded { background:#8a8f9926; color:var(--mut); }
