@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Your order · Casho</title>
 <meta name="theme-color" content="#101014"><link rel="icon" href="assets/icon.png">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/web.css?v=3">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/web.css?v=5">
 </head>
 <body>
 <div class="wrap">
@@ -14,7 +14,7 @@
   <div id="main"><div class="panel"><p>…</p></div></div>
 </div>
 <script src="assets/supabase-2.86.0.js"></script>
-<script src="assets/web.js?v=4"></script>
+<script src="assets/web.js?v=7"></script>
 <script>
 // B2A step 4: the order page. ?o=<order id> shows one order (thank you, status, tracking, cancel, report a problem, invoice, messages, delete my data); without ?o= it lists my orders.
 // Opening it always needs the email code, so a forwarded email link shows nothing private. Everything goes through the same database rules as the app (a buyer sees only their own orders).
@@ -63,6 +63,7 @@ const statusText = (o) => o.status === "disputed" && ["return_needed", "return_s
 const noop = () => {};
 
 async function start() {
+  await W.afterOAuth();   // back from Google or Apple: record the tick
   let { data: { session } } = await sb.auth.getSession();
   if (!session) { const box = el("div", "", "panel"); main.replaceChildren(box); await W.signIn(box, { create: false }); }
   O && UUID.test(O) ? await showOrder() : await showList();
