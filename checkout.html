@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Checkout · Casho</title>
 <meta name="theme-color" content="#101014"><link rel="icon" href="assets/icon.png">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/web.css?v=3">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/web.css?v=5">
 <link rel="stylesheet" href="https://cdn.moyasar.com/mpf/1.14.0/moyasar.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
   <div id="step" class="panel"><p>…</p></div>
 </div>
 <script src="assets/supabase-2.86.0.js"></script>
-<script src="assets/web.js?v=4"></script>
+<script src="assets/web.js?v=7"></script>
 <script src="https://cdn.moyasar.com/mpf/1.14.0/moyasar.js"></script>
 <script>
 // B2A step 4: the checkout page. A product (?p=) or an AI-prepared order (?d=) -> email code -> address -> Moyasar card form -> back here (?o=&id=) -> order.html.
@@ -28,7 +28,7 @@ W.add({
   item: "Item", shipping: "Shipping", total: "Total", discount: "Discount", addrTitle: "Delivery address", shipNote: "Delivery inside Saudi Arabia by courier.",
   fullName: "Full name", phone: "Mobile number", city: "City", district: "District", street: "Street", building: "Building number", short: "Short address (optional)",
   toPay: "Continue to payment", fillAll: "Please fill in all the delivery details.", holdNote: "We hold this item for you for {0}.", holdOver: "Time is up: the item is no longer held for you.", startAgain: "Start again",
-  payTitle: "Pay by card", cardNote: "Your card details go straight to Moyasar, our payment provider. Casho never sees them.", testMode: "Test mode: no real money is taken.", cancelOrder: "Cancel and go back",
+  payTitle: "Pay", orCard: "Or pay by card", tamaraSub: "Monthly payments. Sharia-compliant.", tamaraBad: "Tamara could not start this payment. Please pay by card.", tamaraNo: "The payment with Tamara was not completed. No money was taken. You can pay again by card or Tamara.", cardNote: "Your card details go straight to Moyasar, our payment provider. Casho never sees them.", testMode: "Test mode: no real money is taken.", cancelOrder: "Cancel and go back",
   noPay: "Payments are not available right now. Please try again later.", checking: "Checking your payment…", waiting: "Your payment is still being processed. Please wait a moment and check again.", checkAgain: "Check again",
   payFailed: "The payment did not go through. No money was taken. You can try again.", tryAgain: "Try again", soldOut: "The item was sold just before your payment arrived. Your payment is being returned to your card.",
   soldOutPending: "The item was sold just before your payment arrived. Casho will return your money. If you do not see it within a few days, write to support@appcasho.com.",
@@ -39,7 +39,7 @@ W.add({
   item: "المنتج", shipping: "الشحن", total: "الإجمالي", discount: "الخصم", addrTitle: "عنوان التوصيل", shipNote: "التوصيل داخل المملكة العربية السعودية عن طريق شركة شحن.",
   fullName: "الاسم الكامل", phone: "رقم الجوال", city: "المدينة", district: "الحي", street: "الشارع", building: "رقم المبنى", short: "العنوان المختصر (اختياري)",
   toPay: "المتابعة إلى الدفع", fillAll: "يرجى تعبئة جميع بيانات التوصيل.", holdNote: "نحجز لك المنتج لمدة {0}.", holdOver: "انتهى الوقت: لم يعد المنتج محجوزًا لك.", startAgain: "ابدأ من جديد",
-  payTitle: "الدفع بالبطاقة", cardNote: "تذهب بيانات بطاقتك مباشرة إلى ميسر، مزوّد الدفع. كاشو لا يطّلع عليها أبدًا.", testMode: "وضع تجريبي: لا يتم سحب أي مبلغ حقيقي.", cancelOrder: "إلغاء والرجوع",
+  payTitle: "الدفع", orCard: "أو ادفع بالبطاقة", tamaraSub: "دفعات شهرية. متوافقة مع الشريعة.", tamaraBad: "تعذّر بدء الدفع عبر تمارا. يرجى الدفع بالبطاقة.", tamaraNo: "لم تكتمل عملية الدفع عبر تمارا. لم يُسحب أي مبلغ. يمكنك الدفع مرة أخرى بالبطاقة أو تمارا.", cardNote: "تذهب بيانات بطاقتك مباشرة إلى ميسر، مزوّد الدفع. كاشو لا يطّلع عليها أبدًا.", testMode: "وضع تجريبي: لا يتم سحب أي مبلغ حقيقي.", cancelOrder: "إلغاء والرجوع",
   noPay: "الدفع غير متاح حاليًا. حاول لاحقًا.", checking: "جارٍ التحقق من الدفع…", waiting: "الدفع قيد المعالجة. انتظر قليلًا ثم تحقق مرة أخرى.", checkAgain: "تحقق مرة أخرى",
   payFailed: "لم تتم عملية الدفع. لم يُسحب أي مبلغ. يمكنك المحاولة مرة أخرى.", tryAgain: "حاول مرة أخرى", soldOut: "بِيع المنتج قبل وصول دفعتك مباشرة. سيتم رد المبلغ إلى بطاقتك.",
   soldOutPending: "بِيع المنتج قبل وصول دفعتك مباشرة. ستُرجع كاشو لك المبلغ. إن لم يصلك خلال أيام، راسل support@appcasho.com.",
@@ -52,7 +52,9 @@ const MOYASAR = { test: "pk_test_yJyAiozWruhtLu5e9F3E595ZHAcHffDeu4EPpqsW", live
 const CITIES = ["Riyadh", "Jeddah", "Makkah", "Madinah", "Dammam", "Khobar", "Dhahran", "Taif", "Tabuk", "Abha", "Khamis Mushait", "Buraydah", "Hail", "Jazan", "Najran", "Yanbu", "Al Ahsa", "Jubail"];
 const CITIES_AR = ["الرياض", "جدة", "مكة المكرمة", "المدينة المنورة", "الدمام", "الخبر", "الظهران", "الطائف", "تبوك", "أبها", "خميس مشيط", "بريدة", "حائل", "جازان", "نجران", "ينبع", "الأحساء", "الجبيل"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const P = qs.get("p"), D = qs.get("d"), O = qs.get("o"), PID = qs.get("id");
+const P = qs.get("p"), D = qs.get("d"), O = qs.get("o"), PID = qs.get("id"), TM = qs.get("tm");
+// Apple Pay on the website: set to true ONLY after Moyasar confirms the domain file for appcasho.com (docs/B2A_STEP4_PLAN.md, web Apple Pay steps)
+const APPLE_PAY_ON = false;
 const lp = lang === "ar" ? "&lang=ar" : "";
 const productLink = (id) => "https://api.appcasho.com/functions/v1/product-page?p=" + id;
 let item = null, productId = null, source = "product", address = null;
@@ -61,6 +63,7 @@ const link = (href, text) => { const a = el("a", text, "btn"); a.href = href; re
 const fail = (msg, id) => W.show(step, el("p", msg, "err"), ...(id ? [link(productLink(id), t("openCasho"))] : []));
 
 async function main() {
+  if (O && UUID.test(O) && TM) return finishTamara();
   if (O && UUID.test(O)) return PID && UUID.test(PID) ? finish() : failedPay(t("noPayment"));
   if (D && UUID.test(D)) { source = "ai"; return start(); }
   if (P && UUID.test(P)) { productId = P; return start(); }
@@ -68,6 +71,7 @@ async function main() {
 }
 
 async function start() {
+  await W.afterOAuth();   // back from Google or Apple: record the tick
   let { data: { session } } = await sb.auth.getSession();
   if (D) {   // an AI-prepared order: it belongs to a signed-in buyer, so we sign in first and then read it
     if (!session) await W.signIn(step, { create: true, source: "ai" });
@@ -150,13 +154,29 @@ async function payStep(o) {
   };
   const timer = setInterval(tick, 1000);
   back.onclick = async () => { clearInterval(timer); try { await W.pay({ action: "cancel", order_id: o.order_id }); } catch { /* it expires by itself */ } addressStep(); };
-  W.show(step, el("h2", t("payTitle")), rows(list), left, ...(m === "test" ? [el("p", t("testMode"), "mut")] : []), form, el("p", t("cardNote"), "mut"), back);
+  let tamara = [];
+  if (o.tamara_available) {   // the server decides (switch on, 100 SAR or more); Tamara's rules: the name Tamara and the reassurance line
+    const tb = el("button", "", "oauth tamara"); tb.append(el("b", "Tamara"), el("span", t("tamaraSub"), "mut"));
+    const tmsg = el("p", "", "err");
+    tb.onclick = async () => {
+      tb.disabled = true; tmsg.textContent = "";
+      try { const r = await W.pay({ action: "tamara_checkout", order_id: o.order_id, locale: lang }); location.href = r.checkout_url; }
+      catch { tb.disabled = false; tmsg.textContent = t("tamaraBad"); }
+    };
+    tamara = [tb, tmsg, el("p", t("orCard"), "mut center")];
+  }
+  W.show(step, el("h2", t("payTitle")), rows(list), left, ...(m === "test" ? [el("p", t("testMode"), "mut")] : []), ...tamara, form, el("p", t("cardNote"), "mut"), back);
   tick();
+  const applePay = APPLE_PAY_ON && !!window.ApplePaySession;
   Moyasar.init({
     element: form, amount: o.total_halalas, currency: "SAR", description: "Casho order #" + o.order_id.slice(0, 8).toUpperCase(), publishable_api_key: MOYASAR[m],
-    callback_url: location.origin + location.pathname + "?o=" + o.order_id + lp, methods: ["creditcard"], supported_networks: ["mada", "visa", "mastercard"], language: lang,
+    callback_url: location.origin + location.pathname + "?o=" + o.order_id + lp, methods: applePay ? ["applepay", "creditcard"] : ["creditcard"], ...(applePay ? { apple_pay: { country: "SA", label: "Casho", validate_merchant_url: "https://api.moyasar.com/v1/applepay/initiate" } } : {}), supported_networks: ["mada", "visa", "mastercard"], language: lang,
     metadata: { order_id: o.order_id }, fixed_width: false, apply_coupon: false,   // fits a 375px phone; no coupon box (the plan says none)
-    on_completed: async (payment) => { try { sessionStorage.setItem("co_pay_" + o.order_id, payment.id); } catch { /* the redirect brings the number anyway */ } },
+    on_completed: async (payment) => {
+      try { sessionStorage.setItem("co_pay_" + o.order_id, payment.id); } catch { /* the redirect brings the number anyway */ }
+      // Apple Pay has no 3-D Secure page to come back from, so we go to the same return address ourselves; the server still checks the payment with Moyasar
+      if (payment?.source?.type === "applepay" && payment.status === "paid") location.href = location.pathname + "?o=" + o.order_id + "&id=" + payment.id + "&status=paid" + lp;
+    },
   });
 }
 
@@ -174,6 +194,22 @@ async function finish() {
   if (s === "refund_pending") return fail(t("soldOutPending"));
   if (/refunded$/.test(s) || s === "wrong_currency") return fail(t("returned"));
   failedPay(t("payFailed"));
+}
+// Tamara sent the buyer back (?tm=success|failure|cancel): the server asks Tamara, so the word in the address is not trusted
+async function finishTamara() {
+  if (TM !== "success") return failedPay(t("tamaraNo"));
+  W.show(step, el("p", t("checking")));
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { await W.signIn(step, { create: false }); W.show(step, el("p", t("checking"))); }
+  let r;
+  try { r = await W.pay({ action: "tamara_confirm", order_id: O }); } catch (e) { return failedPay(e.message); }
+  const s = r.status;
+  if (s === "paid" || s === "already_paid" || s === "already") return location.replace("order.html?o=" + O + "&thanks=1" + lp);
+  if (s === "new" || s === "approved") { const b = el("button", t("checkAgain"), "go"); b.onclick = finishTamara; return W.show(step, el("p", t("waiting")), b); }
+  if (s === "refunded_sold_out") return fail(t("soldOut"));
+  if (s === "refund_pending") return fail(t("soldOutPending"));
+  if (/refunded$/.test(s) || s === "wrong_currency") return fail(t("returned"));
+  failedPay(t("tamaraNo"));
 }
 function failedPay(text) {
   let p = null; try { p = sessionStorage.getItem("co_" + O); } catch { /* none */ }
