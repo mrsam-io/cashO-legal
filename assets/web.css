@@ -26,5 +26,10 @@
 .msg { margin:6px 0; padding:8px 12px; border-radius:12px; background:var(--bg); border:1px solid var(--line); } .msg.me { background:#3478ff22; }
 .msg small { display:block; color:var(--mut); }
 .mysr-form { margin:8px 0; }
-a.btn { display:block; text-align:center; padding:12px; border-radius:12px; border:1px solid var(--line); text-decoration:none; font-weight:700; margin:6px 0; }
+a.btn, span.btn { display:block; text-align:center; padding:12px; border-radius:12px; border:1px solid var(--line); text-decoration:none; font-weight:700; margin:6px 0; }
 .item a { display:inline-block; font-size:14px; margin-top:4px; }
+details summary { cursor:pointer; font-weight:700; padding:10px 0; }
+.app a.btn, .app .btn { background:#101014; color:#fff; border:0; } @media (prefers-color-scheme: dark) { .app a.btn, .app .btn { background:#3478ff; } }
+.app .btn.soon { opacity:.65; }
+.foot { text-align:center; margin:6px 0 56px; color:var(--mut); font-size:14px; }
+.foot button { width:auto; margin:0; padding:8px 14px; border:0; background:none; color:var(--link); font:inherit; font-weight:600; text-decoration:underline; cursor:pointer; }
