@@ -31,7 +31,7 @@
   * { box-sizing:border-box; }
   html[lang=ar] { --font: "Tajawal","Manrope",-apple-system,"Segoe UI",sans-serif; }
   body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 var(--font); min-height:100vh; padding-bottom:96px; }
-  .wrap { max-width:560px; margin:0 auto; padding:0 16px; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 16px; }
   header { display:flex; align-items:center; justify-content:space-between; padding:14px 0; }
   header img { height:32px; width:auto; display:block; }
   .logo-dark { display:none; } @media (prefers-color-scheme: dark) { .logo-light { display:none; } .logo-dark { display:block; } }
@@ -74,12 +74,9 @@
   .why div { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 8px; text-align:center; font-size:13px; line-height:1.35; }
   .why svg { width:26px; height:26px; stroke:var(--emerald); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; display:block; margin:0 auto 6px; }
 
-  .app { margin-top:22px; border-radius:24px; background:var(--ink); color:#fff; padding:22px 20px 0; overflow:hidden; }
+  .app { margin-top:22px; border-radius:24px; background:var(--ink); color:#fff; padding:22px 20px; overflow:hidden; border:1px solid var(--line); }
   .app h2 { font-size:22px; line-height:1.25; font-weight:800; margin:0 0 6px; }
-  .app p { margin:0 0 16px; color:#c9c9d4; font-size:15px; }
-  .app .shots { display:flex; justify-content:center; gap:12px; margin-top:20px; }
-  .app .shots img { width:44%; max-width:200px; height:auto; display:block; border-radius:20px 20px 0 0; border:1px solid #2c2c34; border-bottom:0; }
-  .app .shots img + img { margin-top:26px; }
+  .app p { margin:0 0 18px; color:#c9c9d4; font-size:15px; }
 
   .btn { display:flex; align-items:center; justify-content:center; gap:10px; min-height:52px; border-radius:16px; font:800 17px var(--font); text-decoration:none; text-align:center; padding:0 18px; }
   .btn.primary { background:var(--emerald); color:#101014; box-shadow:0 6px 16px rgba(40,209,124,.35); }
@@ -91,12 +88,34 @@
   .brandcard h1 { margin-top:16px; } .brandcard p { color:var(--mut); margin:0; }
 
   .bar { position:fixed; left:0; right:0; bottom:0; background:var(--bar); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--line); padding:10px 16px calc(10px + env(safe-area-inset-bottom)); z-index:5; }
-  .bar .in { max-width:560px; margin:0 auto; display:flex; align-items:center; gap:12px; }
+  .bar .in { max-width:1040px; margin:0 auto; display:flex; align-items:center; gap:12px; }
   .bar img { width:44px; height:44px; border-radius:11px; flex:none; }
   .bar .t { flex:1; min-width:0; font-size:13px; line-height:1.3; color:var(--mut); } .bar .t b { display:block; color:var(--fg); font-size:15px; }
   .bar .btn { min-height:46px; font-size:16px; border-radius:14px; flex:none; }
   footer { text-align:center; color:var(--mut); font-size:13px; padding:22px 20px 12px; }
   footer a { color:var(--mut); margin:0 8px; }
+  /* arrows for mouse users (phones just swipe) */
+  .gal .nav { position:absolute; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%; border:0; background:rgba(0,0,0,.5); color:#fff; font:700 22px/1 var(--font); cursor:pointer; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  .gal .nav:hover { background:rgba(0,0,0,.7); }
+  .gal .prev { inset-inline-start:10px; } .gal .next { inset-inline-end:10px; }
+  [dir=rtl] .gal .nav { transform:translateY(-50%) scaleX(-1); }
+
+  /* a computer: photo on the left (stays in view), details on the right */
+  @media (min-width:860px) {
+    main { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:0 44px; align-items:start; }
+    #skel, #view > .gal { grid-column:1; }
+    #view { display:contents; }
+    #view > .gal { grid-row:1 / span 3; position:sticky; top:16px; }
+    #view > .gal .strip { aspect-ratio:1/1; max-height:78vh; }
+    .skel { aspect-ratio:1/1; }
+    #view > :not(.gal) { grid-column:2; }
+    .info { padding-top:4px; }
+    h1 { font-size:34px; } .price { font-size:38px; }
+    .why, .app, .brandcard { grid-column:1 / -1; }
+    .app { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:24px 28px; }
+    .app > div { max-width:560px; } .app .btn { flex:none; min-width:220px; }
+    .bar { display:none; } body { padding-bottom:24px; }
+  }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -109,7 +128,7 @@
   <main>
     <div class="skel" id="skel"></div>
     <div id="view" hidden>
-      <div class="gal"><div class="strip" id="strip"></div><span class="kind" id="chip"></span><span class="count" id="count" hidden></span></div>
+      <div class="gal"><div class="strip" id="strip"></div><button class="nav prev" id="prev" type="button" aria-label="Previous photo" hidden>‹</button><button class="nav next" id="next" type="button" aria-label="Next photo" hidden>›</button><span class="kind" id="chip"></span><span class="count" id="count" hidden></span></div>
       <div class="info">
         <h1 id="name"></h1>
         <div class="prow"><span class="price" id="price"></span><span class="was" id="was" hidden></span><span class="off" id="off" hidden></span></div>
@@ -132,10 +151,9 @@
     </div>
 
     <section class="app">
-      <h2 id="appT"></h2>
-      <p id="appP"></p>
+      <div><h2 id="appT"></h2>
+      <p id="appP"></p></div>
       <a id="open2" class="btn primary" href="#"></a>
-      <div class="shots"><img src="assets/shot-shop.jpg" alt="" loading="lazy"><img src="assets/shot-explore.jpg" alt="" loading="lazy"></div>
     </section>
   </main>
   <footer>
@@ -217,6 +235,7 @@
       ph.forEach(function (p, i) { var im = document.createElement("img"); im.alt = ""; if (i) im.loading = "lazy"; im.src = MEDIA + "/product-photos/" + encodeURI(p); strip.appendChild(im); });
       strip.onscroll = function () { var i = Math.round(Math.abs(strip.scrollLeft) / strip.clientWidth) + 1; $("count").textContent = i + "/" + ph.length; };
     }
+    $("prev").hidden = $("next").hidden = ph.length < 2;
     $("count").hidden = ph.length < 2; if (ph.length > 1) $("count").textContent = "1/" + ph.length;
     $("view").querySelector(".gal").hidden = !ph.length;
     var s = c.seller; $("seller").hidden = !s || !s.name;
@@ -228,6 +247,8 @@
     $("desc").textContent = (c.desc || "").slice(0, 600); $("descBox").hidden = !c.desc;
     document.title = (c.title || "Casho") + " · Casho";
   }
+  function go(d) { var st = $("strip"); st.scrollBy({ left: d * st.clientWidth * (lang === "ar" ? -1 : 1), behavior: "smooth" }); }
+  $("prev").onclick = function () { go(-1); }; $("next").onclick = function () { go(1); };
   function brand(title, desc) { $("skel").hidden = true; $("view").hidden = true; $("brandcard").hidden = false; if (title) $("bname").textContent = title; if (desc) $("bdesc").textContent = desc; }
   function who(v) { return v.seller_name ? { name: v.seller_name, username: v.seller_username, avatar: v.seller_avatar } : null; }
 
