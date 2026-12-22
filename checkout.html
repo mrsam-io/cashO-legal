@@ -53,8 +53,8 @@ const CITIES = ["Riyadh", "Jeddah", "Makkah", "Madinah", "Dammam", "Khobar", "Dh
 const CITIES_AR = ["الرياض", "جدة", "مكة المكرمة", "المدينة المنورة", "الدمام", "الخبر", "الظهران", "الطائف", "تبوك", "أبها", "خميس مشيط", "بريدة", "حائل", "جازان", "نجران", "ينبع", "الأحساء", "الجبيل"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const P = qs.get("p"), D = qs.get("d"), O = qs.get("o"), PID = qs.get("id"), TM = qs.get("tm");
-// Apple Pay on the website: set to true ONLY after Moyasar confirms the domain file for appcasho.com (docs/B2A_STEP4_PLAN.md, web Apple Pay steps)
-const APPLE_PAY_ON = false;
+// Apple Pay on the website: ON since Dec 22 2026 (Moyasar validated the domain appcasho.com). Set to false to hide it.
+const APPLE_PAY_ON = true;
 const lp = lang === "ar" ? "&lang=ar" : "";
 const productLink = (id) => "https://api.appcasho.com/functions/v1/product-page?p=" + id;
 let item = null, productId = null, source = "product", address = null;
