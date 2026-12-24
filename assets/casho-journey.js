@@ -14,6 +14,7 @@
     var top = 92, bot = mobile ? 215 : 92;
     fit = Math.min((vh - top - bot) / 633, mobile ? Math.min(vh * 0.58 / 633, vw * 0.84 / 300) : Math.min(vh * 0.86 / 633, 1.5));
     hs = mobile ? 0.6 : 1; hx = mobile ? 0 : dir * Math.min(vw * 0.2, 236); hy = mobile ? vh * 0.25 : 0; ey = mobile ? -vh * 0.17 : 0; sy = mobile ? top + fit * 316.5 - vh / 2 : 0;
+    if (mobile) hy = Math.max(hy, copy.offsetTop + copy.offsetHeight + 14 - (vh / 2 - 316.5 * hs));   // the phone starts below the buttons, never over them
   }
   function update() {
     queued = false;
@@ -43,6 +44,7 @@
   }
   function ask() { if (!queued) { queued = true; requestAnimationFrame(update); } }
   measure(); update();
+  if (document.fonts) document.fonts.ready.then(function () { measure(); ask(); });
   addEventListener("scroll", ask, { passive: true });
   addEventListener("resize", function () { measure(); ask(); });
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { document.documentElement.classList.toggle("jny-live", es[0].isIntersecting); }).observe(root);
