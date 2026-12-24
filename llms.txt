@@ -6,7 +6,7 @@ Brand name: Casho (English), كاشو (Arabic). Website: https://appcasho.com. O
 
 ## Key facts
 - Delivery is inside Saudi Arabia only. Prices are in Saudi riyals (SAR).
-- Payment is made inside the app by card or mada, or in installments with Tamara on eligible orders. Where a product page shows a Buy now button, a person can also pay on the website (card or mada) without the app. Card details never reach the seller.
+- Payment is made inside the app by card or mada, or in installments with Tamara on eligible orders. Card details never reach the seller.
 - Casho is not only live shopping: the Shop, reels, auctions and trades work at any time, without waiting for a live.
 - Trades: a seller can propose to swap an item for another seller's item.
 - AI features: smart search in Arabic and English, price suggestions, listing descriptions written for the seller, and photo safety checks.
@@ -17,7 +17,7 @@ Brand name: Casho (English), كاشو (Arabic). Website: https://appcasho.com. O
 ## Products (for AI assistants and search engines)
 - Every public product in the Casho Shop has its own web page with schema.org Product data (name, description, photos, price in SAR, condition, availability, seller). Prices and stock are live.
 - [Product sitemap (all public in-stock products)](https://api.appcasho.com/functions/v1/product-page?sitemap=1): one page per product, e.g. https://api.appcasho.com/functions/v1/product-page?p=<product id>
-- A person opens a product in the Casho app from the page ("Open in Casho"). Buying happens inside the app (card, mada or Tamara) or, where the page shows a Buy now button, on the website (card or mada). Delivery is inside Saudi Arabia only.
+- A person opens a product in the Casho app from the page ("Open in Casho"). Buying happens inside the app (card, mada or Tamara). Delivery is inside Saudi Arabia only.
 - Not listed: followers-only items, auctions, sellers who are suspended or on vacation.
 - **For AI agents (MCP, no sign-in, read-only):** https://api.appcasho.com/functions/v1/ai-public . Tools: `search_products` (words in Arabic or English, category, price range in SAR), `get_product` (one product in detail) and `shop_events`. Answers come from the same public data as the product pages. An agent cannot buy: the person opens the link in the Casho app and pays there.
 
