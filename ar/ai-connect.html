@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>اربط كاشو مع Claude و ChatGPT · كاشو</title>
+<meta name="description" content="أضف كاشو إلى Claude أو ChatGPT: ابحث في الإعلانات العامة بدون تسجيل دخول، أو اربط حسابك واسأل عن طلباتك ومبيعاتك.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<link rel="canonical" href="https://appcasho.com/ar/ai-connect.html">
+<link rel="alternate" hreflang="en" href="https://appcasho.com/ai-connect.html"><link rel="alternate" hreflang="ar" href="https://appcasho.com/ar/ai-connect.html"><link rel="alternate" hreflang="x-default" href="https://appcasho.com/ai-connect.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Casho (كاشو)"><meta property="og:title" content="اربط كاشو مع Claude و ChatGPT"><meta property="og:description" content="أضف كاشو إلى Claude أو ChatGPT: ابحث في الإعلانات العامة بدون تسجيل دخول، أو اربط حسابك واسأل عن طلباتك ومبيعاتك."><meta property="og:url" content="https://appcasho.com/ar/ai-connect.html"><meta property="og:image" content="https://appcasho.com/assets/og.png?v=6">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="اربط كاشو مع Claude و ChatGPT"><meta name="twitter:image" content="https://appcasho.com/assets/og.png?v=6">
+<meta content="#0c0c10" name="theme-color"/>
+<link href="/favicon.ico?v=9" rel="icon" sizes="48x48"/><link href="/assets/icon.png?v=9" rel="icon" sizes="192x192" type="image/png"/><link href="/apple-touch-icon.png?v=9" rel="apple-touch-icon"/>
+<script>document.documentElement.className="js";try{var t=localStorage.getItem("casho-theme");if(t==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
+<style>@font-face{font-family:Manrope;src:url(/assets/fonts/Manrope-latin.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+2013-2026}@font-face{font-family:Tajawal;src:url(/assets/fonts/Tajawal-Regular-ar.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}@font-face{font-family:Tajawal;src:url(/assets/fonts/Tajawal-Bold-ar.woff2) format("woff2");font-weight:700 800;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+
+
+
+:root { --bg:#0c0c10; --forest:#101014; --card:#17171c; --emerald:#28d17c; --mint:#3478ff; --gold:#28d17c; --cream:#ffffff; --ivory:#ffffff; --red:#28d17c; --line:rgba(255,255,255,.14); }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--cream); font:17px/1.65 "Manrope","Tajawal",-apple-system,"Segoe UI",sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+html[lang=ar] body { font-family:"Tajawal","Manrope",-apple-system,"Segoe UI",sans-serif; line-height:1.8; }
+.en, .ar { display:none; } html[lang=en] .en, html[lang=ar] .ar { display:inline; }
+html[lang=ar] .track .en, html[lang=en] .track .ar { display:none; }
+a { color:inherit; } img { max-width:100%; display:block; }
+:focus-visible { outline:3px solid var(--gold); outline-offset:3px; border-radius:10px; }
+.wrap { max-width:1180px; margin:0 auto; padding:0 22px; position:relative; z-index:2; }
+
+/* living background */
+.aurora { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+.aurora i { position:absolute; width:55vmax; height:55vmax; border-radius:50%; opacity:.3; }
+.aurora i:nth-child(1) { background:radial-gradient(closest-side,rgba(52,120,255,.95),rgba(52,120,255,0)); opacity:.14; top:-20vmax; inset-inline-start:-15vmax; }
+.aurora i:nth-child(2) { background:radial-gradient(closest-side,rgba(40,209,124,.95),rgba(40,209,124,0)); opacity:.08; bottom:-25vmax; inset-inline-end:-10vmax; }
+.aurora i:nth-child(3) { background:radial-gradient(closest-side,rgba(52,120,255,.95),rgba(52,120,255,0)); opacity:.06; top:35vh; inset-inline-start:40vw; width:35vmax; height:35vmax; }
+.grain { position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.07; background-image:radial-gradient(rgba(255,255,255,.9) 1px,transparent 1px); background-size:26px 26px; mask-image:linear-gradient(#000,transparent 70%); }
+
+/* top */
+.top { display:flex; align-items:center; justify-content:space-between; padding:20px 0; }
+.top img { height:56px; width:auto; }
+.lang { background:rgba(255,255,255,.06); color:var(--cream); border:1.5px solid var(--gold); border-radius:999px; padding:0 20px; min-height:44px; font:700 15px inherit; font-family:inherit; cursor:pointer; backdrop-filter:blur(8px); }
+.lang:hover { background:rgba(40,209,124,.2); }
+
+/* hero */
+.hero { display:grid; grid-template-columns:1.1fr .9fr; gap:30px; align-items:center; min-height:calc(100vh - 80px); padding:20px 0 60px; }
+.pill { display:inline-flex; align-items:center; gap:10px; padding:7px 16px; border:1px solid var(--line); background:rgba(255,255,255,.05); border-radius:999px; font-size:14px; font-weight:700; color:var(--cream); backdrop-filter:blur(8px); }
+.dot { width:9px; height:9px; border-radius:50%; background:var(--red); box-shadow:0 0 0 0 rgba(40,209,124,.7); }
+h1 { font-size:clamp(46px,8.4vw,112px); line-height:.98; margin:22px 0 22px; letter-spacing:-.035em; color:#fff; font-weight:800; }
+html[lang=ar] h1 { letter-spacing:0; line-height:1.25; }
+h1 .w { display:inline-block; }
+h1 .g { background:linear-gradient(100deg,#b8d0ff,#f3f1f8 55%,#b3efd0); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.lead { font-size:clamp(18px,2vw,22px); max-width:30em; color:#d5d5dd; margin:0 0 30px; }
+.cta { display:flex; flex-wrap:wrap; gap:12px; }
+.btn { display:inline-flex; align-items:center; justify-content:center; min-height:56px; padding:0 28px; border-radius:16px; font:800 17px inherit; font-family:inherit; text-decoration:none; }
+.btn svg { width:22px; height:22px; flex:none; margin-inline-end:10px; }
+.btn.p { background:linear-gradient(135deg,#5a91ff,#34d37f); color:#101014; box-shadow:0 8px 24px rgba(0,0,0,.45); }
+.btn.g { border:2px solid var(--gold); color:var(--cream); background:rgba(255,255,255,.04); }
+.btn[aria-disabled=true] { cursor:default; }
+.note { color:#9d9dab; font-size:14px; margin-top:14px; }
+
+/* stage + phone */
+.stage { position:relative; display:grid; place-items:center; min-height:640px; perspective:1100px; }
+.glow { position:absolute; width:420px; height:420px; border-radius:50%; background:radial-gradient(closest-side,rgba(52,120,255,.16),transparent 70%); }
+.phone { position:relative; width:min(300px,64vw); aspect-ratio:9/19; border-radius:46px; background:#050507; border:10px solid #0f0f13; box-shadow:0 0 0 2px rgba(255,255,255,.2),0 50px 90px rgba(0,0,0,.6),inset 0 0 0 2px #000; overflow:hidden; transform:rotateY(var(--ry,-14deg)) rotateX(var(--rx,6deg)); transition:transform .25s ease-out; transform-style:preserve-3d; }
+.phone::after { content:""; position:absolute; top:9px; left:50%; translate:-50% 0; width:84px; height:24px; background:#000; border-radius:20px; z-index:9; }
+.scr { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:14px 12px; font-size:12px; line-height:1.4; direction:ltr; text-align:start; }
+html[lang=ar] .scr { direction:rtl; }
+.vid { position:absolute; inset:0; background:radial-gradient(120% 60% at 20% 15%,#3a3a44,transparent 60%),radial-gradient(90% 60% at 85% 70%,#3a2866,transparent 60%),linear-gradient(180deg,#1c1c22,#0c0c10); }
+.vid::before { content:""; position:absolute; left:50%; top:30%; translate:-50% 0; width:46%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 35% 30%,#eef4fb,#3fa7b8 55%,#1d3f8f); opacity:.9; box-shadow:0 30px 60px rgba(0,0,0,.5); }
+.vid::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%,rgba(0,0,0,.65)); }
+.live-top { position:absolute; top:40px; inset-inline:12px; display:flex; justify-content:space-between; align-items:center; z-index:3; }
+.live-tag { background:var(--red); color:#fff; font-weight:800; font-size:11px; padding:3px 9px; border-radius:6px; letter-spacing:.06em; display:flex; gap:6px; align-items:center; }
+.live-tag b { width:6px; height:6px; border-radius:50%; background:#fff; }
+.host { display:flex; gap:7px; align-items:center; background:rgba(0,0,0,.4); border-radius:999px; padding:3px 10px 3px 3px; z-index:3; }
+.host img { width:24px; height:24px; border-radius:50%; }
+.chat { position:relative; z-index:3; display:grid; gap:6px; margin-bottom:10px; min-height:96px; align-content:end; }
+.msg { background:rgba(0,0,0,.5); border-radius:12px; padding:5px 10px; width:fit-content; max-width:85%; color:#fff; backdrop-filter:blur(4px); }
+.msg b { color:var(--mint); margin-inline-end:5px; }
+.buy { position:relative; z-index:3; display:flex; gap:10px; align-items:center; background:rgba(8,20,15,.78); border:1px solid var(--line); border-radius:16px; padding:8px; backdrop-filter:blur(10px); }
+.buy .th { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,#ffffff,#28d17c); flex:none; }
+.buy div { flex:1; min-width:0; } .buy strong { display:block; font-size:13px; color:#fff; } .buy span { color:#bcbcc8; font-size:12px; }
+.buy em { font-style:normal; background:var(--red); color:#fff; font-weight:800; padding:8px 16px; border-radius:999px; font-size:13px; }
+.hearts { position:absolute; inset-inline-end:10px; bottom:130px; width:30px; height:200px; z-index:3; }
+.hearts svg { position:absolute; bottom:0; width:22px; height:22px; fill:var(--red); opacity:0; }
+
+/* floating chips around the phone */
+.chip { position:absolute; z-index:5; display:flex; gap:10px; align-items:center; padding:10px 16px; border-radius:16px; background:rgba(23,23,28,.72); border:1px solid var(--line); backdrop-filter:blur(14px); font-weight:700; font-size:14px; color:#fff; box-shadow:0 18px 40px rgba(0,0,0,.35); white-space:nowrap; }
+.chip small { display:block; font-weight:500; color:#bcbcc8; font-size:12px; }
+.chip svg { width:22px; height:22px; stroke:var(--mint); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.c1 { top:14%; inset-inline-start:-6%; } .c2 { top:46%; inset-inline-end:-10%; } .c3 { bottom:-2%; inset-inline-start:-8%; }
+
+/* marquee */
+.marq { border-block:1px solid var(--line); background:rgba(255,255,255,.03); overflow:hidden; position:relative; z-index:2; direction:ltr; }
+.track { display:flex; width:max-content; gap:0; animation:slide 38s linear infinite; }
+html[dir=rtl] .track { animation-direction:reverse; }
+.track span { padding:20px 34px; font-size:clamp(22px,3vw,34px); font-weight:800; color:transparent; -webkit-text-stroke:1.2px rgba(255,255,255,.55); white-space:nowrap; display:flex; align-items:center; gap:34px; }
+.track span::after { content:""; width:10px; height:10px; transform:rotate(45deg); background:var(--gold); }
+@keyframes slide { to { transform:translateX(-50%); } }
+
+/* story */
+.story { padding:110px 0 40px; }
+h2 { font-size:clamp(34px,5.4vw,64px); line-height:1.05; margin:0 0 16px; color:#fff; letter-spacing:-.025em; text-wrap:balance; }
+html[lang=ar] h2 { letter-spacing:0; line-height:1.35; }
+.sub { font-size:20px; color:#d5d5dd; max-width:34em; margin:0 0 50px; }
+.sgrid { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start; }
+.steps { padding-block:6vh 14vh; }
+.step { min-height:62vh; display:flex; flex-direction:column; justify-content:center; opacity:.35; transition:opacity .4s; }
+.step.on { opacity:1; }
+.step .n { font-size:clamp(80px,12vw,150px); font-weight:800; line-height:.9; color:transparent; -webkit-text-stroke:1.5px var(--gold); }
+.step h3 { font-size:clamp(28px,3.6vw,44px); margin:10px 0 10px; color:#fff; }
+.step p { font-size:19px; color:#d5d5dd; max-width:24em; margin:0; }
+.sticky { position:sticky; top:12vh; height:76vh; display:grid; place-items:center; }
+.cap { display:none; }
+.sticky .phone { --ry:-8deg; --rx:3deg; max-height:74vh; }
+.scr { opacity:0; transition:opacity .5s; }
+.sticky[data-step="1"] .s1, .sticky[data-step="2"] .s2, .sticky[data-step="3"] .s3, .sticky[data-step="4"] .s4 { opacity:1; }
+.chatbig { display:grid; gap:8px; align-content:end; height:100%; padding-bottom:6px; }
+.bub { background:#2a2a32; color:#fff; border-radius:14px 14px 14px 4px; padding:8px 12px; width:fit-content; max-width:88%; }
+.bub.me { background:var(--emerald); color:#101014; border-radius:14px 14px 4px 14px; margin-inline-start:auto; }
+.scr.s3, .scr.s4 { padding:0; }
+.shopm { height:100%; margin:0; padding:50px 12px 12px; background:linear-gradient(180deg,#15151b,#0c0c10); display:grid; align-content:start; gap:8px; }
+.shopm .sh { font-size:20px; color:#fff; }
+.chp { display:flex; gap:5px; flex-wrap:wrap; } .chp i { font-style:normal; padding:3px 9px; border-radius:999px; background:#2a2a32; color:#d6d6df; font-size:10px; } .chp i.on { background:#ffd84a; color:#2a2200; font-weight:800; }
+.pg { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.pc { background:#17171c; border:1px solid var(--line); border-radius:12px; padding:6px; display:grid; gap:2px; }
+.pc u { display:block; aspect-ratio:1; border-radius:8px; margin-bottom:3px; } .pc span { color:#fff; font-weight:700; font-size:11px; } .pc em { font-style:normal; color:#bcbcc8; font-size:10px; }
+.co { height:100%; display:grid; gap:10px; align-content:center; text-align:center; background:linear-gradient(180deg,#15151b,#0c0c10); margin:0; padding:56px 16px 20px; }
+.co .rw { display:flex; justify-content:space-between; gap:8px; background:#17171c; border:1px solid var(--line); border-radius:12px; padding:9px 12px; font-size:11px; color:#d6d6df; } .co .rw b { color:#fff; }
+.co .it { background:#17171c; border:1px solid var(--line); border-radius:14px; padding:12px; display:flex; gap:10px; align-items:center; text-align:start; }
+.co .th { width:42px; height:42px; border-radius:10px; background:linear-gradient(135deg,#ffffff,#28d17c); flex:none; }
+.co .pay { background:var(--emerald); color:#101014; font-weight:800; border-radius:14px; padding:13px; font-size:14px; }
+.co .ok { width:54px; height:54px; border-radius:50%; background:rgba(52,120,255,.18); display:grid; place-items:center; margin:6px auto 0; }
+.co .ok svg { width:28px; height:28px; stroke:var(--mint); fill:none; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+
+/* bento */
+.bento { padding:90px 0; }
+.bgrid { display:grid; grid-template-columns:repeat(6,1fr); gap:16px; }
+.cardx { position:relative; grid-column:span 2; background:linear-gradient(160deg,rgba(40,209,124,.06),rgba(23,23,28,.7)); border:1px solid var(--line); border-radius:26px; padding:28px 26px; overflow:hidden; min-height:230px; }
+.cardx.w { grid-column:span 3; } .cardx.x { grid-column:span 4; } .cardx.f { grid-column:span 6; min-height:0; }
+.cardx::before { content:""; position:absolute; inset:0; background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(52,120,255,.1),transparent 60%); opacity:0; transition:opacity .3s; }
+.cardx:hover::before { opacity:1; }
+.cardx > * { position:relative; }
+.cardx svg.i { width:34px; height:34px; stroke:var(--mint); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; margin-bottom:46px; display:block; }
+.cardx h3 { margin:0 0 8px; font-size:24px; color:#fff; }
+.cardx p { margin:0; color:#cacad4; font-size:16px; max-width:28em; }
+.big { font-size:clamp(46px,7vw,84px); font-weight:800; color:var(--gold); line-height:1; margin-bottom:12px; }
+
+/* sell + final */
+.sellx { padding:40px 0 110px; }
+.panel { border:1px solid rgba(255,255,255,.16); border-radius:34px; padding:clamp(30px,6vw,70px); background:radial-gradient(90% 120% at 100% 0%,rgba(40,209,124,.07),transparent 60%),rgba(23,23,28,.55); display:grid; grid-template-columns:1.2fr .8fr; gap:34px; align-items:center; }
+.panel ul { list-style:none; padding:0; margin:20px 0 0; display:grid; gap:12px; font-size:18px; }
+.panel li { display:flex; gap:12px; } .panel li::before { content:""; flex:none; margin-top:9px; width:11px; height:11px; transform:rotate(45deg); background:var(--gold); }
+.emblem { display:grid; place-items:center; } .emblem img { width:min(220px,50vw); height:auto; aspect-ratio:1; border-radius:28%; box-shadow:0 0 0 2px rgba(255,255,255,.2),0 0 60px rgba(52,120,255,.12),0 30px 60px rgba(0,0,0,.5); }
+.final { text-align:center; padding:60px 0 120px; }
+.mega { font-size:clamp(54px,15vw,200px); line-height:1; font-weight:800; margin:0 0 20px; letter-spacing:-.03em; color:transparent; -webkit-text-stroke:2px rgba(255,255,255,.4); background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.9) 50%,transparent 65%) 200% 0/250% 100% no-repeat; -webkit-background-clip:text; background-clip:text; }
+html[lang=ar] .mega { letter-spacing:0; }
+.final .cta { justify-content:center; }
+footer { border-top:1px solid var(--line); padding:30px 0 46px; color:#9d9dab; font-size:15px; position:relative; z-index:2; }
+footer .wrap { display:flex; flex-wrap:wrap; gap:14px 28px; justify-content:space-between; align-items:center; }
+footer nav { display:flex; flex-wrap:wrap; gap:6px 22px; } footer a { text-decoration:none; padding:6px 0; } footer a:hover { color:#fff; text-decoration:underline; }
+
+/* motion (only if the visitor allows it) */
+@media (prefers-reduced-motion:no-preference) {
+  .aurora i { animation:drift 18s ease-in-out infinite alternate; } .aurora i:nth-child(2) { animation-duration:23s; } .aurora i:nth-child(3) { animation-duration:27s; }
+  @keyframes drift { to { transform:translate(8vmax,6vmax) scale(1.15); } }
+  .dot { animation:ping 1.6s infinite; } @keyframes ping { 70% { box-shadow:0 0 0 10px rgba(40,209,124,0); } 100% { box-shadow:0 0 0 0 rgba(40,209,124,0); } }
+  h1 .w { opacity:0; transform:translateY(40px) rotate(2deg); animation:up .9s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:calc(var(--i) * 110ms + 150ms); }
+  @keyframes up { to { opacity:1; transform:none; } }
+  .chip { animation:bob 6s ease-in-out infinite; } .c2 { animation-delay:-2s; } .c3 { animation-delay:-4s; }
+  @keyframes bob { 50% { translate:0 -14px; } }
+  .msg { opacity:0; animation:msg 12s infinite; } .msg:nth-child(1) { animation-delay:0s; } .msg:nth-child(2) { animation-delay:2.2s; } .msg:nth-child(3) { animation-delay:4.4s; } .msg:nth-child(4) { animation-delay:6.6s; }
+  @keyframes msg { 0% { opacity:0; transform:translateY(10px); } 6%,86% { opacity:1; transform:none; } 94%,100% { opacity:0; } }
+  .buy em { animation:pulse 1.8s infinite; } @keyframes pulse { 50% { transform:scale(1.1); box-shadow:0 0 0 8px rgba(40,209,124,.25); } }
+  .hearts svg { animation:heart 4s infinite; } .hearts svg:nth-child(2) { animation-delay:1.3s; inset-inline-start:8px; } .hearts svg:nth-child(3) { animation-delay:2.6s; inset-inline-start:2px; }
+  @keyframes heart { 0% { opacity:0; transform:translateY(0) scale(.6); } 15% { opacity:1; } 100% { opacity:0; transform:translateY(-170px) scale(1.2) rotate(14deg); } }
+  .mega { animation:shine 6s linear infinite; } @keyframes shine { to { background-position:-100% 0; } }
+  .rise { opacity:0; translate:0 30px; transition:opacity .7s, translate .7s cubic-bezier(.2,.8,.2,1); } .rise.in { opacity:1; translate:0 0; }
+}
+@media (prefers-reduced-motion:reduce) { .track { animation:none; } .msg { opacity:1; } }
+
+@media (max-width:900px) {
+  .hero { grid-template-columns:1fr; min-height:0; padding-top:10px; } .stage { min-height:560px; }
+  .c1 { inset-inline-start:0; } .c2 { inset-inline-end:0; }
+  .sgrid { grid-template-columns:1fr; gap:0; }
+  .sticky { order:-1; position:sticky; top:0; z-index:4; height:100dvh; margin:0 -22px; padding:18px 22px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; background:none; }
+  .sticky .phone { height:46dvh; width:auto; max-height:none; border-width:7px; border-radius:30px; transform:none; transform-style:flat; flex:none; }
+  .sticky .phone::after { width:50px; height:14px; top:6px; } .sticky .scr { font-size:9px; padding:8px; } .sticky .scr.s3, .sticky .scr.s4 { padding:0; } .sticky .live-top { top:26px; }
+  .sticky .buy { padding:5px; gap:6px; border-radius:10px; } .sticky .buy .th { width:22px; height:22px; border-radius:6px; } .sticky .buy strong { font-size:9px; } .sticky .buy span { font-size:8px; } .sticky .buy em { padding:4px 9px; font-size:9px; animation:none; }
+  .sticky .shopm { padding:30px 8px 8px; gap:5px; } .sticky .shopm .sh { font-size:13px; } .sticky .chp i { font-size:8px; padding:2px 6px; } .sticky .pg { gap:5px; } .sticky .pc { padding:4px; } .sticky .pc span { font-size:8px; } .sticky .pc em { font-size:8px; }
+  .sticky .co { padding:34px 10px 10px; gap:6px; } .sticky .co .it { padding:7px; } .sticky .co .th { width:28px; height:28px; } .sticky .co .ok { width:34px; height:34px; } .sticky .co .ok svg { width:17px; height:17px; } .sticky .co .rw { font-size:8px; padding:5px 8px; } .sticky .co .pay { font-size:10px; padding:8px; }
+  .cap { display:block; width:100%; max-width:430px; text-align:start; min-height:26dvh; }
+  .cap .n { font-size:46px; line-height:1; } .cap h3 { font-size:28px; margin:6px 0 6px; color:#fff; } .cap p { font-size:17px; margin:0; color:#d5d5dd; }
+  .steps { padding-block:0; margin-top:-100dvh; } .step { min-height:80dvh; visibility:hidden; }
+  .bgrid { grid-template-columns:1fr; } .cardx, .cardx.w, .cardx.x, .cardx.f { grid-column:auto; min-height:0; } .cardx svg.i { margin-bottom:22px; }
+  .panel { grid-template-columns:1fr; } .story { padding-top:70px; } .bento { padding:50px 0; }
+}
+
+a.lang{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.about{position:relative;z-index:2;padding:70px 0 10px}
+.about h2{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 14px;color:#fff}
+.about p.def{font-size:clamp(17px,1.6vw,20px);line-height:1.75;color:#d8d8e0;max-width:860px;margin:0}
+.faq{position:relative;z-index:2;padding:70px 0 30px}
+.faq h2{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 22px;color:#fff}
+.faq details{background:rgba(23,23,28,.55);border:1px solid var(--line);border-radius:18px;margin:0 0 12px;padding:0 20px;transition:background .25s,border-color .25s}
+.faq details[open]{background:rgba(23,23,28,.85);border-color:rgba(40,209,124,.5)}
+.faq summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:700;font-size:17px;color:#fff;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:24px;line-height:1;color:var(--gold);transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0;padding:0 0 18px;color:#d5d5dd;line-height:1.75}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+footer .ops{margin-top:6px;color:#a7a7b4;font-size:13px}footer .ops a{padding:0;text-decoration:underline;color:#d4d4de}footer .ops a:hover{color:#fff}
+
+@view-transition{navigation:auto}
+#prog{position:fixed;top:0;inset-inline:0;height:3px;z-index:60;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--mint),var(--gold));pointer-events:none}
+html[dir=rtl] #prog{transform-origin:100% 50%}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.4s}
+#fx.on{opacity:1}
+.aurora{transition:opacity 1.4s}.aurora.off{opacity:0}
+#cur{position:fixed;left:0;top:0;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;background:radial-gradient(closest-side,rgba(52,120,255,.15),transparent);pointer-events:none;z-index:1;opacity:0;transition:opacity .5s;will-change:transform}
+.ow{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}.iw{display:inline-block;will-change:transform}
+.orbit{position:absolute;inset:6% -8%;pointer-events:none;perspective:900px}
+.orbit i{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(40,209,124,.34);transform:rotateX(74deg)}
+.orbit i.b{inset:14%;border-color:rgba(52,120,255,.34)}
+.orbit i b{position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px 3px rgba(40,209,124,.7)}
+.orbit i.b b{top:auto;bottom:-4px;background:var(--mint);box-shadow:0 0 14px 3px rgba(52,120,255,.7)}
+@property --beam{syntax:"<angle>";inherits:false;initial-value:0deg}
+.beam{position:relative}
+.beam::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--beam),transparent 0 62%,var(--mint) 82%,var(--gold) 94%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.bento,.sellx,.faq,.follow,.final{content-visibility:auto;contain-intrinsic-size:auto 720px}
+.follow{position:relative;z-index:2;padding:70px 0 20px;text-align:center}
+.follow h2{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 10px;color:#fff}
+.follow .sub{margin:0 auto 26px;max-width:560px;color:#d5d5dd}
+.soc{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.soc a{display:inline-flex;align-items:center;gap:12px;padding:14px 24px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--cream);font-weight:700;text-decoration:none;transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .25s,background .25s}
+.soc a:hover{transform:translateY(-4px);border-color:var(--gold);background:rgba(40,209,124,.14)}
+.soc svg,.fsoc svg{width:22px;height:22px;fill:currentColor;flex:none}
+.fsoc{display:flex;gap:10px;margin-top:12px}
+.fsoc a{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);color:var(--cream);transition:border-color .25s,color .25s,transform .3s}
+.fsoc a:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-3px)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:12px}
+@media (prefers-reduced-motion:no-preference){
+.hero .pill,.hero .lead,.hero .cta,.hero .note{animation:enter 1s cubic-bezier(.16,1,.3,1) both}
+.hero .pill{animation-delay:.05s}.hero .lead{animation-duration:.55s;animation-delay:.1s}.hero .cta{animation-delay:.7s}.hero .note{animation-delay:.85s}
+@keyframes enter{from{opacity:0;transform:translateY(26px)}}
+.orbit i{animation:orb 26s linear infinite}.orbit i.b{animation-duration:38s;animation-direction:reverse}
+@keyframes orb{to{transform:rotateX(74deg) rotateZ(360deg)}}
+.beam::before{animation:beam 6s linear infinite}
+@keyframes beam{to{--beam:360deg}}
+}
+@media (max-width:900px){.step:last-child{min-height:44dvh}.story{padding-bottom:10px}}
+@media (prefers-reduced-motion:reduce){#prog,#cur,#fx{display:none}}
+
+/* reels: one screen per section (the pinned story keeps its own long scroll: a snap area taller than the screen scrolls freely) */
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+html{scroll-snap-type:y mandatory}
+.screen1{scroll-snap-align:start;max-width:none;padding-inline:max(22px,calc((100% - 1180px)/2 + 22px));overflow-x:clip}   /* clips at the screen edge, not at the 1180px column, so the hero's chips and rings are never cut */
+.marq{height:70px;display:flex;align-items:center}
+.hero{box-sizing:border-box;min-height:calc(100svh - 170px)}
+.about,.bento,.sellx,.follow,.faq,.final{box-sizing:border-box;min-height:100svh;display:flex;flex-direction:column;justify-content:center;scroll-snap-align:start;scroll-snap-stop:always;content-visibility:visible}
+.about>.wrap,.bento>.wrap,.sellx>.wrap,.follow>.wrap,.faq>.wrap,.final>.wrap{width:100%}
+.story{scroll-snap-align:start}
+.about,.follow{padding-block:60px}
+.final{padding-bottom:0}
+.final>footer{margin-top:auto;width:100%;background:var(--bg);position:relative;z-index:2}
+@media (min-width:1000px){.faq .wrap{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}.faq .wrap>h2{grid-column:1/-1}}
+@media (max-width:900px){.about,.follow{padding-block:40px}}
+@media (min-width:901px) and (max-width:1340px){.c2{inset-inline-end:0}.c1{inset-inline-start:-2%}.c3{inset-inline-start:-2%}.orbit{inset:6% -2%}}
+@media (min-width:901px){.bento{padding-block:22px}.bento h2{margin-bottom:4px;font-size:clamp(30px,3.6vw,48px)}.bento .sub{margin-bottom:14px;font-size:17px}.bento .cardx{min-height:112px;padding:14px 20px}.bento .cardx svg.i{margin-bottom:10px;width:28px;height:28px}.bento .cardx h3{font-size:20px;margin-bottom:6px}.bento .cardx p{font-size:15px}.bento .big{font-size:clamp(38px,4.6vw,60px);margin-bottom:4px}.bento .bgrid{gap:12px}}
+</style>
+<link href="/assets/home-mix.css?v=16" rel="stylesheet"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"اربط كاشو مع Claude و ChatGPT","url":"https://appcasho.com/ar/ai-connect.html","inLanguage":"ar","about":{"@type":"Organization","name":"Casho","alternateName":"كاشو","url":"https://appcasho.com/"},"publisher":{"@type":"Organization","name":"Casho","url":"https://appcasho.com/"},"dateModified":"2026-12-24"}</script>
+<style>
+html[lang]{scroll-snap-type:none}
+.guide{max-width:860px;margin:0 auto;padding:110px 20px 60px;position:relative;z-index:2}
+.guide h1{font-size:clamp(34px,6.4vw,60px);line-height:1.1;margin:0 0 12px;color:var(--cream)}
+html[dir=rtl] .guide h1{line-height:1.35}
+.guide h2{font-size:clamp(22px,3.4vw,30px);line-height:1.3;margin:44px 0 12px;color:var(--cream)}
+.guide h3{font-size:18px;margin:0 0 6px;color:var(--cream)}
+.guide p,.guide li{margin:0 0 10px}
+.guide a:not(.btn){text-underline-offset:4px;text-decoration-color:var(--yellow);font-weight:700}
+.guide .lead,.guide .hint,.guide .intro{color:color-mix(in srgb,var(--cream) 74%,transparent)}
+.guide .hint{font-size:15px}
+.guide button{font:inherit;color:var(--cream);cursor:pointer}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0 22px}
+.pick button{text-align:start;padding:20px 22px;border-radius:22px;border:2px solid var(--line);background:color-mix(in srgb,var(--card) 72%,transparent);display:grid;gap:4px;align-content:start}
+.pick b{font-size:21px;line-height:1.35}.pick span{font-size:15px;line-height:1.5;color:color-mix(in srgb,var(--cream) 70%,transparent)}
+.pick [data-mode=search][aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 22%,var(--card))}
+.pick [data-mode=account][aria-pressed=true]{border-color:var(--green);background:color-mix(in srgb,var(--green) 20%,var(--card))}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line);margin:0 0 16px;background:color-mix(in srgb,var(--card) 72%,transparent)}
+.seg button{border:0;background:none;border-radius:999px;padding:0 26px;min-height:44px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--yellow);color:var(--ink)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:20px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 72%,transparent);margin:0}
+.steps li>b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--yellow);color:var(--ink);font-size:15px}
+.steps li>div{flex:1;min-width:0;padding-top:2px}.steps li p{margin:12px 0 0}
+.addr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 2px}
+.addr code{flex:1 1 220px;min-width:0;overflow-wrap:anywhere;padding:10px 14px;border-radius:12px;border:1px dashed var(--line);font-size:14px;line-height:1.5}
+.addr button{min-height:44px;padding:0 22px;border-radius:12px;border:1.5px solid var(--line);background:none;font-weight:800}
+.guide details{border:1px solid var(--line);border-radius:18px;padding:0 18px;margin:12px 0;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.guide summary{cursor:pointer;font-weight:800;padding:14px 0}
+.ask-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.ask-list li{margin:0;max-width:100%}.guide .ask-list+.hint{margin-top:16px}
+.ask-list button{text-align:start;min-height:44px;padding:10px 16px;border-radius:18px;border-end-start-radius:4px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);font-size:15px;line-height:1.5}
+.ask-list button:hover,.addr button:hover{border-color:var(--yellow)}
+.guide button.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 26%,var(--card))}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:34px 0 0}
+.card{padding:22px;border-radius:24px;border:1px solid var(--line);font-size:16px}
+.card ul{padding-inline-start:20px;margin:0}
+.card.g{background:color-mix(in srgb,var(--green) 14%,var(--card))}.card.r{background:color-mix(in srgb,var(--coral) 14%,var(--card))}.card.y{background:color-mix(in srgb,var(--yellow) 14%,var(--card))}
+.help{margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.js .nojs,.pick,.seg{display:none}
+.js .pick{display:grid}.js .seg{display:inline-flex}
+.js .pane:not(.on),.js .app:not(.on){display:none}
+@media (max-width:600px){.pick{gap:10px}.pick button{padding:14px}.pick b{font-size:17px}.pick span{font-size:13px}.cards{grid-template-columns:1fr}.steps li{padding:14px;gap:10px}.steps .btn{width:100%}}
+</style>
+</head>
+<body>
+<div aria-hidden="true" class="aurora"><i></i><i></i><i></i></div><div aria-hidden="true" class="grain"></div><canvas aria-hidden="true" id="bg"></canvas>
+<header class="navpill"><a class="nlogo" href="/ar/" aria-label="Casho"><img alt="كاشو" height="56" src="/assets/logo-ar-dark.webp?v=6" width="138"/></a><nav aria-label="Main"><a href="/ar/#buy">شراء</a><a href="/ar/#sell">بيع</a><a href="/ar/#ask">مساعدك الذكي</a></nav><a class="nlang" href="/ai-connect.html" hreflang="en" lang="en">English</a><button class="nmode" type="button" aria-label="الوضع الفاتح"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button><span class="nsoon">قريباً على آب ستور</span></header>
+<main class="guide">
+<h1>أضف كاشو إلى مساعدك الذكي.</h1>
+<p class="lead">بس اسأل بكلامك. واختر وش تبغى تسوي.</p>
+<div class="pick" role="group" aria-label="وش تبغى تسوي؟">
+<button type="button" data-mode="search" aria-pressed="true"><b>ابحث في كاشو</b><span>للجميع. بدون حساب وبدون تسجيل دخول.</span></button>
+<button type="button" data-mode="account" aria-pressed="false"><b>حسابي</b><span>طلباتك ومبيعاتك ومحفظتك. تسجّل الدخول مرة.</span></button>
+</div>
+<section class="pane" id="pane-search">
+<p class="intro">بحث كاشو يخلي مساعدك الذكي يدوّر في الإعلانات العامة على كاشو: منتجات وسيارات وعقارات وخدمات. بدون حساب وبدون تسجيل دخول. مجاني، ويقرأ فقط.</p>
+<h2>أضفه</h2><div class="seg apps" role="group" aria-label="تطبيق الذكاء الاصطناعي"><button type="button" data-app="claude" aria-pressed="true">Claude</button><button type="button" data-app="chatgpt" aria-pressed="false">ChatGPT</button></div>
+<div class="app" data-for="claude"><h3 class="nojs">Claude</h3><ol class="steps"><li><b>1</b><div>افتح صفحة Casho Search في Claude.<p><a class="btn p" href="https://claude.ai/directory/connectors/casho-search" target="_blank" rel="noopener noreferrer">أضفه إلى Claude</a></p></div></li><li><b>2</b><div>أضفه من هناك. بدون حساب وبدون تسجيل دخول.</div></li><li><b>3</b><div>افتح محادثة واسأل.</div></li></ol><details><summary>أو أضفه بالعنوان</summary><p>في Claude افتح الإضافات أو الموصلات، اضغط <b>Add</b> ثم <b>Add custom connector</b>. سمّه <b>Casho Search</b>، والصق هذا العنوان، واترك طريقة الدخول على <b>No sign-in</b>.</p><div class="addr"><code dir="ltr">https://api.appcasho.com/functions/v1/ai-public</code><button type="button" class="copy" data-copy="https://api.appcasho.com/functions/v1/ai-public">انسخ</button></div></details></div><div class="app" data-for="chatgpt"><h3 class="nojs">ChatGPT</h3><ol class="steps"><li><b>1</b><div>في chatgpt.com افتح <b>Settings</b>، ثم التطبيقات أو الموصلات، وفعّل <b>developer mode</b>.</div></li><li><b>2</b><div>أضف موصلاً جديداً، سمّه <b>Casho Search</b>، والصق هذا العنوان، واختر بدون تسجيل دخول.<div class="addr"><code dir="ltr">https://api.appcasho.com/functions/v1/ai-public</code><button type="button" class="copy" data-copy="https://api.appcasho.com/functions/v1/ai-public">انسخ</button></div></div></li><li><b>3</b><div>افتح محادثة واسأل.</div></li></ol></div>
+<h2>جرّب اسأل</h2><p class="hint">اضغط على السؤال لنسخه.</p><ul class="ask-list"><li><button type="button" class="copy q" data-copy="ابحث في كاشو عن آيفون.">ابحث في كاشو عن آيفون.</button></li><li><button type="button" class="copy q" data-copy="فيه أودي A3 في كاشو؟">فيه أودي A3 في كاشو؟</button></li><li><button type="button" class="copy q" data-copy="ورّني شقق في الرياض على كاشو.">ورّني شقق في الرياض على كاشو.</button></li><li><button type="button" class="copy q" data-copy="دوّر لي فني جوالات في جدة على كاشو.">دوّر لي فني جوالات في جدة على كاشو.</button></li><li><button type="button" class="copy q" data-copy="وش العروض الشغالة في متجر كاشو الآن؟">وش العروض الشغالة في متجر كاشو الآن؟</button></li></ul>
+<p class="hint">تقدر تسأل بالعربي أو الإنجليزي. الأسعار بالريال السعودي.</p>
+<div class="cards"><div class="card g"><h3>وش تشوف</h3><p>كل نتيجة ممكن تعرض صورة الإعلان نفسه وسعره وبعض التفاصيل واسم البائع العام وزر <b>View on Casho</b>. ولو مساعدك ما يعرض البطاقات، تجيك نفس النتائج كنص مع روابط.</p></div><div class="card r"><h3>وش ما يقدر يسوي</h3><ul><li>يشتري أو يدفع أو يزايد أو يحجز أو يغيّر أي شي.</li><li>يشوف أي حساب أو طلب أو رسالة أو محفظة.</li><li>يعرض رقم جوال البائع. للتواصل مع البائع افتح الإعلان في تطبيق كاشو.</li></ul></div></div>
+<h2>لو شي ما اشتغل</h2>
+<details><summary>ما لقى شي</summary><p>جرّب كلمات أقل، أو ابحث بدون اسم المدينة.</p></details>
+<details><summary>الإعلان اختفى</summary><p>انباع، أو أخفاه أو حذفه البائع.</p></details>
+<details><summary>طلعت «slow down»</summary><p>عمليات بحث كثيرة في دقيقة. انتظر نص دقيقة وجرّب مرة ثانية.</p></details>
+<h2>الخصوصية</h2><p>المساعد يرسل لكاشو كلمات البحث والفلاتر اللي يحتاجها لسؤالك، وكاشو يرد بإعلانات عامة. أما تعامل المساعد مع محادثتك فيخضع لشروطه هو. التفاصيل في <a href="/privacy.html">سياسة الخصوصية</a> و<a href="/terms.html">شروط الاستخدام</a>.</p>
+</section>
+<section class="pane" id="pane-account">
+<p class="intro">اربط حسابك في كاشو واسأل عن طلباتك ومبيعاتك ومحفظتك والبائعين اللي تتابعهم والأشياء اللي حفظتها. اختياري ومجاني، وتقدر تفصله أي وقت.</p>
+<h2>اربطه</h2><div class="seg apps" role="group" aria-label="تطبيق الذكاء الاصطناعي"><button type="button" data-app="claude" aria-pressed="true">Claude</button><button type="button" data-app="chatgpt" aria-pressed="false">ChatGPT</button></div>
+<div class="app" data-for="claude"><h3 class="nojs">Claude</h3><ol class="steps"><li><b>1</b><div>افتح Claude، ثم <b>Settings</b> ثم <b>Connectors</b>، واختر <b>Add custom connector</b>.</div></li><li><b>2</b><div>سمّه <b>Casho</b> والصق هذا العنوان.<div class="addr"><code dir="ltr">https://api.appcasho.com/functions/v1/ai-connect</code><button type="button" class="copy" data-copy="https://api.appcasho.com/functions/v1/ai-connect">انسخ</button></div></div></li><li><b>3</b><div>اضغط <b>Connect</b>. تفتح صفحة كاشو: سجّل الدخول بنفس الإيميل أو حساب Google اللي تستخدمه في كاشو، ثم اضغط <b>Allow</b>.</div></li></ol></div><div class="app" data-for="chatgpt"><h3 class="nojs">ChatGPT</h3><ol class="steps"><li><b>1</b><div>افتح إعدادات ChatGPT ثم قسم الموصلات أو التطبيقات (فعّل developer mode لو طلبت باقتك)، وأضف موصلاً جديداً.</div></li><li><b>2</b><div>سمّه <b>Casho</b>، والصق هذا العنوان، واختر تسجيل الدخول <b>OAuth</b>.<div class="addr"><code dir="ltr">https://api.appcasho.com/functions/v1/ai-connect</code><button type="button" class="copy" data-copy="https://api.appcasho.com/functions/v1/ai-connect">انسخ</button></div></div></li><li><b>3</b><div>سجّل الدخول في صفحة كاشو اللي تفتح، واضغط <b>Allow</b>.</div></li></ol></div><p class="hint">وتقدر من تطبيق كاشو تفتح <b>الحساب &gt; اربط الذكاء الاصطناعي</b> وتنسخ العنوان وتشوف الخطوات.</p>
+<h2>جرّب اسأل</h2><p class="hint">اضغط على السؤال لنسخه.</p><ul class="ask-list"><li><button type="button" class="copy q" data-copy="أي طلباتي ما وصلت للآن؟">أي طلباتي ما وصلت للآن؟</button></li><li><button type="button" class="copy q" data-copy="وش رقم تتبع آخر طلب لي؟">وش رقم تتبع آخر طلب لي؟</button></li><li><button type="button" class="copy q" data-copy="كم بعت هذا الأسبوع، وأي طلبات لسه لازم أشحنها؟">كم بعت هذا الأسبوع، وأي طلبات لسه لازم أشحنها؟</button></li><li><button type="button" class="copy q" data-copy="كيف سياراتي وعقاراتي وخدماتي: المشاهدات والمهتمين والحالة؟">كيف سياراتي وعقاراتي وخدماتي: المشاهدات والمهتمين والحالة؟</button></li><li><button type="button" class="copy q" data-copy="أي كوبوناتي انستخدمت، وأي مقايضات تنتظر رد؟">أي كوبوناتي انستخدمت، وأي مقايضات تنتظر رد؟</button></li><li><button type="button" class="copy q" data-copy="وش طالع في محفظتي لآخر 30 يوم؟">وش طالع في محفظتي لآخر 30 يوم؟</button></li><li><button type="button" class="copy q" data-copy="وش في قائمة مهامي اليوم؟">وش في قائمة مهامي اليوم؟</button></li><li><button type="button" class="copy q" data-copy="اعرض الطلبات اللي لازم أشحنها، الأقرب موعداً أولاً.">اعرض الطلبات اللي لازم أشحنها، الأقرب موعداً أولاً.</button></li><li><button type="button" class="copy q" data-copy="أي مزادات تنتهي خلال 24 ساعة؟">أي مزادات تنتهي خلال 24 ساعة؟</button></li><li><button type="button" class="copy q" data-copy="فيه أحد أتابعه في بث مباشر الآن؟">فيه أحد أتابعه في بث مباشر الآن؟</button></li><li><button type="button" class="copy q" data-copy="سعر هذا الجوال نزل مؤخراً؟">سعر هذا الجوال نزل مؤخراً؟</button></li><li><button type="button" class="copy q" data-copy="مين سوّى إعجاب أو علّق على أشيائي هذا الأسبوع؟">مين سوّى إعجاب أو علّق على أشيائي هذا الأسبوع؟</button></li></ul>
+<div class="cards"><div class="card y"><h3>وش يقدر يغيّر</h3><p>ثلاث أشياء صغيرة فقط، ولما تطلبها في المحادثة: متابعة بائع أو إلغاءها، حفظ منتج أو إلغاءه، وجدولة بث في وقت تختاره. وكل تغيير ينكتب في سجل قصير داخل حسابك.</p></div><div class="card r"><h3>وش ما يقدر يسويه أبداً</h3><ul><li>يطلب أو يدفع، أو يغيّر سعر، أو يحرّك فلوس، أو يغيّر بيانات حسابك.</li><li>يشوف رقم جوالك أو عنوان التوصيل أو بيانات البنك أو البطاقة.</li><li>يقرأ حسابات الناس أو محادثاتهم الخاصة. يشوف حسابك أنت فقط.</li></ul></div></div>
+<h2>الفصل</h2><p>من تطبيق كاشو افتح <b>الحساب &gt; اربط الذكاء الاصطناعي</b> واضغط <b>فصل</b> بجنب المساعد. وتقدر تحذف الموصل من إعدادات Claude أو ChatGPT. بعدها ما يقدر المساعد يقرأ حسابك.</p>
+<h2>الخصوصية والأمان</h2><ul><li>المساعد يستلم فقط إجابات الأسئلة اللي تسألها. وكاشو ما يقرأ محادثاتك مع المساعد.</li><li>الربط اختياري. استخدم فقط المساعدين اللي تثق فيهم: تعاملهم مع الإجابات يخضع لشروطهم وسياسة خصوصيتهم.</li><li>التفاصيل في <a href="/privacy.html">سياسة الخصوصية</a> و<a href="/terms.html">شروط الاستخدام</a>.</li><li>قد تحدّ كاشو من الموصل أو توقفه لحماية المستخدمين.</li></ul>
+</section>
+<div class="help"><p>تحتاج مساعدة؟ راسلنا على <a href="mailto:support@appcasho.com">support@appcasho.com</a>. نرد خلال يومي عمل. لا ترسل أبداً كلمات مرور أو أرقام بطاقات.</p></div>
+<p class="sr" id="live" role="status"></p>
+</main>
+<footer class="cf"><div class="wrap">
+<div class="cf-top">
+<div class="cf-brand"><a class="cf-logo" href="/ar/" aria-label="Casho"><img class="lg-d" src="/assets/logo-ar-dark.webp?v=6" alt="كاشو" height="46" width="150"><img class="lg-l" src="/assets/logo-ar-light.webp?v=6" alt="كاشو" height="46" width="150"></a><p>كاشو، سوق إلكتروني للمملكة العربية السعودية: تسوّق، ريلز، بثوث مباشرة، مزادات ومقايضات.</p><p class="cf-mail"><a href="mailto:support@appcasho.com" dir="ltr">support@appcasho.com</a></p><div class="fsoc"><a aria-label="TikTok" href="https://www.tiktok.com/@appcasho" rel="me noopener noreferrer" target="_blank"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"></path></svg></a><a aria-label="Instagram" href="https://www.instagram.com/appcasho" rel="me noopener noreferrer" target="_blank"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.3-3.6a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z" fill-rule="evenodd"></path></svg></a><a aria-label="LinkedIn" href="https://www.linkedin.com/company/appcasho/" rel="me noopener noreferrer" target="_blank"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"></path></svg></a></div></div>
+<nav aria-label="الاستكشاف"><h3>استكشف</h3><ul><li><a href="/ar/#what">ما هو كاشو؟</a></li><li><a href="/ar/#sell">بيع على كاشو</a></li><li><a href="/ar/#faq">أسئلة</a></li></ul></nav>
+<nav aria-label="المساعدة والقانون"><h3>المساعدة والقانون</h3><ul><li><a href="/support.html">الدعم</a></li><li><a href="/terms.html">شروط الاستخدام</a></li><li><a href="/privacy.html">سياسة الخصوصية</a></li><li><a href="/guide-buyer.html">دليل المشتري</a></li><li><a href="/guide-seller.html">دليل البائع</a></li></ul></nav>
+<nav aria-label="عائلة كاشو"><h3>عائلة كاشو</h3><ul><li><a href="https://mrsam.io/ar/">مرسام</a></li><li><a href="https://alsadu.co/">السدو</a></li><li><a href="https://kzarco.com/ar/">الخزينة الريادية</a></li></ul></nav>
+</div>
+<div class="cf-bot"><div class="cf-copy">© <span id="yr">2026</span> كاشو</div><div class="ops">يدير كاشو <a href="https://kzarco.com/ar/">شركة الخزينة الريادية لتقنية المعلومات شخص واحد</a>، المملكة العربية السعودية. ابتكار وتطوير <a href="https://mrsam.io/ar/">مختبر مرسام للذكاء الاصطناعي</a>.</div></div>
+</div><div aria-hidden="true" class="fmark">كاشو</div></footer>
+<script defer src="/assets/casho-bg.js?v=8"></script>
+<script defer src="/assets/ca.js?v=1"></script>
+<script defer src="/assets/home-mix.js?v=7"></script>
+<script>
+(function(){
+var mode="search",app="claude",live=document.getElementById("live");
+function show(){
+  document.querySelectorAll(".pane").forEach(function(p){p.classList.toggle("on",p.id==="pane-"+mode)});
+  document.querySelectorAll(".app").forEach(function(p){p.classList.toggle("on",p.getAttribute("data-for")===app)});
+  document.querySelectorAll("[data-mode]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-mode")===mode)});
+  document.querySelectorAll("[data-app]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-app")===app)});
+}
+function fromHash(){var h=location.hash.slice(1);if(!h)return;mode=h.indexOf("account")===0?"account":"search";app=h.indexOf("chatgpt")>-1?"chatgpt":"claude";show()}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.hasAttribute("data-mode")){mode=b.getAttribute("data-mode");show()}
+  else if(b.hasAttribute("data-app")){app=b.getAttribute("data-app");show()}
+  else if(b.hasAttribute("data-copy")){
+    var t=b.getAttribute("data-copy");
+    var ok=function(){var old=b.textContent;if(b.classList.contains("ok"))return;b.classList.add("ok");b.textContent="تم النسخ";live.textContent="تم النسخ";setTimeout(function(){b.textContent=old;b.classList.remove("ok");live.textContent=""},1400)};
+    var old_way=function(){var x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{if(document.execCommand("copy"))ok()}catch(_){}x.remove()};
+    if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,old_way);else old_way();
+  }
+});
+addEventListener("hashchange",fromHash);show();fromHash();
+var y=document.getElementById("yr");if(y)y.textContent=new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
