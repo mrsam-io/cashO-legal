@@ -494,9 +494,18 @@ const TABS = {
         el("button", { class: "danger", onclick: () => confirm(`${t.b_name} is at fault? Their deposit is kept and ${t.a_name}'s is released.`) && act("admin", { action: "trade_decide", id: t.id, outcome: "b_at_fault" }, "Done") }, `${t.b_name} at fault`),
         el("button", { onclick: () => confirm("Nobody at fault? Both deposits are released.") && act("admin", { action: "trade_decide", id: t.id, outcome: "release" }, "Done: both released") }, "Nobody at fault"))));
     v.append(el("h3", {}, `Deposits Casho kept (${kept.length})`));
-    v.append(el("p", { class: "mut" }, "Pay the compensation to the other seller yourself (bank transfer), if you decide to."));
+    v.append(el("p", { class: "mut" }, "A kept deposit goes to the other seller: transfer it by bank (less the card fee), then press Mark paid."));
+    const pay = (o) => {   // 343
+      if (!o) return null;
+      if (o.paid_at) return el("div", { class: "ok" }, `Sent ${sar(o.paid)} on ${when(o.paid_at)}`);
+      if (o.status !== "captured") return el("div", { class: "mut" }, "Not collected from the card yet: nothing to send.");
+      const send = o.amount - (o.fee || 0);
+      return el("div", {}, el("div", {}, `Send ${sar(send)} to ${o.full_name || "?"} · IBAN ${o.iban || "?"}${o.iban_verified ? "" : " (NOT VERIFIED: verify it in the Sellers tab first)"}`),
+        el("div", { class: "mut" }, o.fee == null ? "The card fee could not be read: check it in Moyasar and send that much less." : `${sar(o.amount)} less the card fee ${sar(o.fee)} (Moyasar's estimate)`),
+        el("button", { class: "primary", onclick: () => confirm(`Have you transferred ${sar(send)} to ${o.full_name}?`) && act("admin", { action: "trade_paid", id: o.id, amount: send }, "Marked as paid") }, "Mark paid"));
+    };
     for (const t of kept) { const who = t.outcome === "a_at_fault" ? [t.a_name, t.a_seller, t.b_name] : [t.b_name, t.b_seller, t.a_name];
-      v.append(el("div", { class: "card" }, el("b", {}, `${t.a_title} ⇄ ${t.b_title}`), el("div", { class: "mut" }, `${who[0]} was at fault: deposit ${dep(t, who[1])}. Other side: ${who[2]}.`),
+      v.append(el("div", { class: "card" }, el("b", {}, `${t.a_title} ⇄ ${t.b_title}`), el("div", { class: "mut" }, `${who[0]} was at fault: deposit ${dep(t, who[1])}. Other side: ${who[2]}.`), pay(t.owed),
         el("div", { class: t.return_by && !t.returned_at && t.return_deadline && new Date(t.return_deadline) < new Date() ? "bad" : "mut" },
           !t.return_by ? "No item to send back." : t.returned_at ? `Item sent back ${when(t.returned_at)}: ${t.return_carrier} ${t.return_tracking}` : `Must send the item back before ${when(t.return_deadline)}${new Date(t.return_deadline) < new Date() ? " (OVERDUE: contact the seller or suspend)" : ""}`))); }
   },
