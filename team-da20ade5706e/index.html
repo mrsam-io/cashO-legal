@@ -672,7 +672,7 @@ const TABS = {
     const { reports } = await call("admin", { action: "reports" });
     v.append(el("p", { class: "mut" }, "Reports from users. Reply to serious ones within 24 hours (Apple expects fast action on abusive content)."));
     if (!reports.length) v.append(el("p", {}, "No open reports."));
-    const label = { seller: "a seller", live: "a live", message: "a live chat message", order_message: "an order message", video: "a product video", review: "a review", comment: "a comment", product: "a product", vehicle: "a vehicle listing", property: "a property listing", property_message: "a property chat message", service: "a service listing", service_message: "a service chat message", vehicle_message: "a vehicle chat message" };
+    const label = { seller: "a seller", live: "a live", message: "a live chat message", order_message: "an order message", video: "a product video", review: "a review", comment: "a comment", product: "a product", vehicle: "a vehicle listing", property: "a property listing", property_message: "a property chat message", service: "a service listing", service_message: "a service chat message", vehicle_message: "a vehicle chat message", wanted: "a Wanted post", wanted_reply: "a reply to a Wanted post" };
     for (const r of reports) {
       const who = `${r.seller_name} (@${r.seller_username})`;
       v.append(el("div", { class: "card" },
@@ -683,6 +683,9 @@ const TABS = {
         r.target_type === "vehicle" && r.vehicle_photo ? el("img", { src: r.vehicle_photo, style: "width:120px;height:120px;object-fit:cover;border-radius:8px;display:block;margin:8px 0" }) : null,
         r.target_type === "vehicle" && !r.vehicle_live ? el("div", { class: "bad" }, `This listing is not live (${r.vehicle_status}).`) : null,
         r.target_type === "video" ? (r.video_url ? el("video", { src: r.video_url, controls: "", playsinline: "", preload: "metadata", style: "max-width:260px;max-height:360px;display:block;margin:8px 0" }) : el("div", { class: "mut" }, "The video was already removed.")) : null,
+        r.target_type === "wanted_reply" && r.wanted_photo ? el("img", { src: r.wanted_photo, style: "width:120px;height:120px;object-fit:cover;border-radius:8px;display:block;margin:8px 0" }) : null,
+        r.target_type === "wanted" && r.wanted_photos?.length ? el("div", { class: "row" }, ...r.wanted_photos.map((src) => el("img", { src, style: "width:120px;height:120px;object-fit:cover;border-radius:8px" }))) : null,
+        r.target_type === "wanted" && r.video_url ? el("video", { src: r.video_url, controls: "", playsinline: "", preload: "metadata", style: "max-width:260px;max-height:360px;display:block;margin:8px 0" }) : null,
         r.note ? el("div", {}, `Reporter's note: ${r.note}`) : null,
         el("div", { class: "mut" }, `By @${r.reporter_username} · ${when(r.created_at)} · ${r.open_against_seller} open report(s) against this person`),
         el("div", {}, `The reported person is ${r.role}.` + (r.is_seller ? " They also have a seller account" + (r.seller_suspended ? " (suspended)." : ".") : " They have no seller account.")),
@@ -698,6 +701,7 @@ const TABS = {
             return [sel, el("label", {}, strike, " strike"),
               el("button", { class: "danger", onclick: () => confirm(`Remove this product (${reasonsP[sel.value]})${strike.checked ? " and give the seller a strike" : ""}? Paid orders that are not shipped yet are refunded.`) && removeProductFlow({ report_id: r.id, reason: sel.value, strike: strike.checked }) }, "Remove product")];
           })() : []),
+          r.target_type === "wanted" || r.target_type === "wanted_reply" ? el("button", { class: "danger", onclick: () => confirm("Remove this from Wanted for good?") && act("admin", { action: "review_report", id: r.id, report_action: "remove_wanted" }, "Removed from Wanted") }, "Remove from Wanted") : null,
           r.target_type === "property" ? el("button", { class: "danger", onclick: () => { const why = prompt("Reason for the seller (they get it by email). The listing fee is kept."); if (!why || !why.trim()) return; act("admin", { action: "review_report", id: r.id, report_action: "remove_property", reason: why.trim() }, "Property listing taken down"); } }, "Take the property listing down") : null,
           r.target_type === "service" ? el("button", { class: "danger", onclick: () => { const why = prompt("Reason for the provider (they get it by email). The listing fee is kept."); if (!why || !why.trim()) return; act("admin", { action: "review_report", id: r.id, report_action: "remove_service", reason: why.trim() }, "Service listing taken down"); } }, "Take the service listing down") : null,
           r.target_type === "vehicle" && r.vehicle_live ? el("button", { class: "danger", onclick: () => { const why = prompt("Reason for the seller (they get it by email). The listing fee is kept."); if (!why || !why.trim()) return; const strike = confirm("Also give the seller a strike?"); act("admin", { action: "review_report", id: r.id, report_action: "remove_vehicle", reason: why.trim(), strike }, "Listing taken down"); } }, "Take down listing") : null,
@@ -726,8 +730,8 @@ const TABS = {
     const { photos } = await call("admin", { action: "flagged_photos" });
     v.append(el("p", { class: "mut" }, "Every listing photo, every picture sent in a private chat, every profile picture and the first frame of every video (item, car, property and 24-hour post) is checked automatically. These looked unsafe to the check (nudity, violence, drugs, alcohol...). Some are fine (for example swimwear or a bottle): press Looks fine. If the photo breaks the rules, remove only that photo (the listing stays, the seller adds another). If too few photos would be left, or the whole listing is the problem, remove the listing."));
     if (!photos.length) v.append(el("p", {}, "No flagged photos."));
-    const kindName = { product: "item", vehicle: "vehicle", property: "property", service: "service", chat: "chat picture", video: "video (first frame)", avatar: "profile picture" };
-    const person = (k) => k === "chat" || k === "video" || k === "avatar";   // 245: not tied to a listing: the choices are remove it or ban the person
+    const kindName = { product: "item", vehicle: "vehicle", property: "property", service: "service", chat: "chat picture", video: "video (first frame)", avatar: "profile picture", wanted: "Wanted picture" };
+    const person = (k) => k === "chat" || k === "video" || k === "avatar" || k === "wanted";   // 245: not tied to a listing: the choices are remove it or ban the person
     for (const p of photos) {
       const live = p.kind === "product" ? p.listing_state === "active" : p.listing_state === "live";
       const done = async () => { await call("admin", { action: "photo_flag", id: p.id, decision: "removed" }); await show(tab); };
@@ -738,7 +742,7 @@ const TABS = {
         el("div", {}, (p.labels || []).map((l) => `${l.parent ? l.parent + " > " : ""}${l.name} ${l.confidence}%`).join(" · ")),
         el("div", { class: "row" },
           el("button", { onclick: () => act("admin", { action: "photo_flag", id: p.id, decision: "cleared" }, "Photo marked as fine") }, "Looks fine"),
-          el("button", { class: "danger", onclick: () => confirm(p.kind === "chat" ? "Remove this picture from the chat? The message stays, the picture is deleted and the sender is emailed." : p.kind === "video" ? "Delete this video (and its 24-hour post if it is one)? The listing stays. The owner is emailed." : p.kind === "avatar" ? "Remove this profile picture? The owner is emailed and can choose a new one." : "Remove only this photo? The listing stays and the seller is emailed to add another.") && act("admin", { action: "photo_remove", id: p.id }, person(p.kind) ? "Removed, owner emailed" : "Photo removed, seller emailed") }, p.kind === "chat" ? "Remove this picture" : p.kind === "video" ? "Delete this video" : p.kind === "avatar" ? "Remove this picture" : "Remove this photo"),
+          el("button", { class: "danger", onclick: () => confirm(p.kind === "chat" ? "Remove this picture from the chat? The message stays, the picture is deleted and the sender is emailed." : p.kind === "video" ? "Delete this video (and its 24-hour post if it is one)? The listing stays. The owner is emailed." : p.kind === "avatar" ? "Remove this profile picture? The owner is emailed and can choose a new one." : p.kind === "wanted" ? "Remove this Wanted picture? A reply goes with its picture; a video is deleted with its first frame. The owner is emailed." : "Remove only this photo? The listing stays and the seller is emailed to add another.") && act("admin", { action: "photo_remove", id: p.id }, person(p.kind) ? "Removed, owner emailed" : "Photo removed, seller emailed") }, p.kind === "chat" ? "Remove this picture" : p.kind === "video" ? "Delete this video" : p.kind === "avatar" || p.kind === "wanted" ? "Remove this picture" : "Remove this photo"),
           person(p.kind) ? el("button", { class: "danger", onclick: () => confirm(`BAN ${p.seller}? They cannot sign in at all.`) && act("admin", { action: "ban_user", user_id: p.seller_id, banned: true }, "Account banned") }, p.kind === "chat" ? "Ban the sender" : "Ban the owner") : live ? el("button", { class: "danger", onclick: async () => {
             if (p.kind === "product") { if (!confirm("Remove this item? Paid orders that are not shipped yet are refunded. The seller is emailed.")) return; if (await removeProductFlow({ product_id: p.listing_id, reason: "offensive", strike: false })) await done(); return; }
             const why = prompt("Reason for the seller (they get it by email). The listing fee is kept."); if (!why || !why.trim()) return;
@@ -993,6 +997,15 @@ const TABS = {
       el("div", { class: "mut" }, "Courier connected: " + (r.provider === "torod" ? "Torod" : r.provider === "mock" ? "TEST mode (fake parcels with TEST- tracking numbers, never use with real customers)" : "none yet")),
       isOwner ? el("div", { class: "row" }, el("button", { class: on ? "danger" : "primary", onclick: () => confirm(on ? "Turn automatic shipping OFF? Sellers will ship by hand." : "Turn automatic shipping ON for every seller?") && act("admin", { action: "shipping_switch", on: !on }, "Saved") }, on ? "Turn OFF" : "Turn ON")) : el("div", { class: "mut" }, "Only the owner can switch it.")));
     v.append(el("div", { class: "card" }, el("b", {}, `Shipments created: ${r.created}`), el("div", { class: "mut" }, `Failed bookings: ${r.failed}`)));
+  },
+
+  async Wanted(v) {   // 355: the Wanted tab of Explore on/off (owner only)
+    const r = await call("admin", { action: "wanted_switch" }), on = r.enabled;
+    v.append(el("div", { class: "card" }, el("b", {}, "Wanted: " + (on ? "ON" : "OFF")),
+      el("div", { class: "mut" }, "When ON, Explore in the app has a Wanted tab: buyers post what they want, sellers reply, only the buyer sees the replies. Turn it ON when there are enough sellers to answer."),
+      el("div", { class: "mut" }, "OFF hides the tab and stops new posts and replies. Nothing is deleted. Reported posts and replies are in Reports."),
+      isOwner ? el("div", { class: "row" }, el("button", { class: on ? "danger" : "primary", onclick: () => confirm(on ? "Turn Wanted OFF for everybody?" : "Turn Wanted ON for everybody?") && act("admin", { action: "wanted_switch", on: !on }, "Saved") }, on ? "Turn OFF" : "Turn ON")) : el("div", { class: "mut" }, "Only the owner can switch it.")));
+    v.append(el("div", { class: "card" }, el("b", {}, `Open posts: ${r.open_posts}`), el("div", { class: "mut" }, `Replies: ${r.replies}`)));
   },
 
   async Music(v) {   // 288: the "From Files" option of the video studio on/off (owner only)
@@ -1705,6 +1718,7 @@ const FIND = [
   ["Ads", "ads advertising banners campaigns"],
   ["Promotions", "promotions promote boost paid promotion"],
   ["Shipping", "shipping automatic torod courier label tracking switch"],
+  ["Wanted", "wanted requests buyers looking for post reply switch explore"],
   ["Music", "music files from files app copyright rights video studio tracks switch"],
   ["Digital", "digital products gift cards files codes vouchers game top-ups switch categories"],
   ["Live video", "live video quality standard basic channel cost aws ivs cheaper"],
@@ -1829,12 +1843,12 @@ $("code").addEventListener("keydown", (e) => { if (e.key === "Enter") $("codeGo"
 async function enter(me) {
   // a helper (a friend) only gets the tabs they are allowed to use; the server checks it again on every call
   isOwner = !!me.owner;
-  const GROUPS = [["Money", ["Dashboard", "Money", "Fees", "Rewards", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades", "Shipping"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Events", "Ads", "Promotions", "Live video", "Music", "Digital"]],
+  const GROUPS = [["Money", ["Dashboard", "Money", "Fees", "Rewards", "Refunds", "Payouts", "Referrals"]], ["Orders", ["Orders", "Claims", "Trades", "Shipping"]], ["Listings", ["Products", "Auctions", "Vehicles", "Properties", "Services", "Events", "Ads", "Promotions", "Live video", "Music", "Digital", "Wanted"]],
     ["People", ["Sellers", "Badges", "Banned", "Messages", "Team"]], ["Safety and support", ["Reports", "Photos", "Tickets", "Suggestions", "Words"]]];
   const placed = new Set(GROUPS.flatMap((g) => g[1]));
   const left = Object.keys(TABS).filter((n) => !placed.has(n) && n !== "Guide" && n !== "Home");
   if (left.length) GROUPS.push(["More", left]);   // a tab nobody grouped yet still shows up
-  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Rewards", "Events", "Team", "Payouts", "Referrals", "Refunds", "Messages", "Ads", "Promotions", "Trades", "Live video", "Music", "Digital", "Shipping"].includes(n));
+  const allowed = (n) => TABS[n] && (me.owner || !["Dashboard", "Money", "Fees", "Rewards", "Events", "Team", "Payouts", "Referrals", "Refunds", "Messages", "Ads", "Promotions", "Trades", "Live video", "Music", "Digital", "Wanted", "Shipping"].includes(n));
   canOpen = allowed;
   document.body.classList.add("in");
   say((me.owner ? "Signed in as the owner." : `Signed in as ${me.name} (helper: everything except the money pages and team).`) + (me.twofa || (me.methods && me.methods.email) ? "" : " Tip: turn on your authenticator code (More > Security)."), "ok");
