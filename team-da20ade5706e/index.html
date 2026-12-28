@@ -397,6 +397,7 @@ const TRADE_CASES = [
 ];
 /** days left to decide, before the card holds run out */
 const tradeDue = (by) => {
+  if (by === undefined) return { text: "Decide within a week of the report", cls: "badge warn", days: null };   // the server does not send the date yet
   if (!by) return { text: "Card holds are gone: a deposit cannot be kept", cls: "badge bad", days: -1 };
   const days = Math.floor((new Date(by) - Date.now()) / 86400e3);
   if (days < 0) return { text: "Card holds may have run out: decide now", cls: "badge bad", days };
