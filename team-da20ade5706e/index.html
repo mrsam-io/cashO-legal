@@ -1006,6 +1006,18 @@ const TABS = {
       el("div", { class: "mut" }, "OFF hides the tab and stops new posts and replies. Nothing is deleted. Reported posts and replies are in Reports."),
       isOwner ? el("div", { class: "row" }, el("button", { class: on ? "danger" : "primary", onclick: () => confirm(on ? "Turn Wanted OFF for everybody?" : "Turn Wanted ON for everybody?") && act("admin", { action: "wanted_switch", on: !on }, "Saved") }, on ? "Turn OFF" : "Turn ON")) : el("div", { class: "mut" }, "Only the owner can switch it.")));
     v.append(el("div", { class: "card" }, el("b", {}, `Open posts: ${r.open_posts}`), el("div", { class: "mut" }, `Replies: ${r.replies}`)));
+    if (!isOwner) return;
+    const q = el("input", { placeholder: "Post number (W-1001) or words from the title" }), list = el("div", {});
+    const find = async () => {
+      const { posts } = await call("admin", { action: "wanted_posts", q: q.value });
+      list.replaceChildren(...(posts.length ? posts.map((p) => el("div", { class: "card" }, el("b", {}, `W-${p.number} · ${p.title}`),
+        el("div", { class: "mut" }, `${p.kind} · up to SAR ${(p.max_halalas / 100).toLocaleString("en")} · ${p.status} · ${new Date(p.created_at).toLocaleDateString()}${p.city ? " · " + p.city : ""}`),
+        p.details ? el("div", {}, p.details) : null,
+        p.status === "removed" ? null : el("div", { class: "row" }, el("button", { class: "danger", onclick: () => confirm(`Remove W-${p.number} for good?`) && act("admin", { action: "wanted_remove", id: p.id }, "Removed") }, "Remove")))) : [el("div", { class: "mut" }, "No post found.")]));
+    };
+    q.addEventListener("keydown", (e) => e.key === "Enter" && find());
+    v.append(el("div", { class: "card" }, el("b", {}, "Find a post"), el("div", { class: "row" }, q, el("button", { class: "primary", onclick: find }, "Search"))), list);
+    await find();
   },
 
   async Music(v) {   // 288: the "From Files" option of the video studio on/off (owner only)
