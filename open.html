@@ -176,14 +176,14 @@
   var APP_STORE_URL = "";   // put the App Store link here when the app is live; until then the button says "coming soon"
   var TAMARA_ON = true, TAMARA_MIN = 10000;   // the "pay in 4" line shows under item prices of 100 SAR or more (same as the app); set TAMARA_ON false to hide it
   var T = {
-    en: { open: "Open in Casho", store: "Download the app", soon: "Coming soon on the App Store", terms: "Terms", priv: "Privacy", from: "from Mrsam", other: "العربية",
+    en: { wanted: "Wanted", upTo: "Up to", closed: "Closed", open: "Open in Casho", store: "Download the app", soon: "Coming soon on the App Store", terms: "Terms", priv: "Privacy", from: "from Mrsam", other: "العربية",
           tagline: "Shop live from sellers in Saudi Arabia. Watch, bid and buy.", bad: "This link is not valid.", item: "Item", video: "Video", car: "Vehicle", auction: "Auction", property: "Property", service: "Service", fromPrice: "From", seller: "Seller",
           sale: "For sale", rent: "For rent", code: "Referral code", codeHint: "Open Casho and enter this code at checkout for a discount.", ask: "Ask the seller for the price", watch: "Watch lives and shop on Casho.",
           barT: "Casho", barS: "Shop live in Saudi Arabia", appT: "See it live on Casho", appP: "Watch sellers go live, chat with them, bid in auctions and pay safely, all in one app.",
           w1: "Watch sellers live", w2: "Secure checkout", w3: "Chat with the seller", desc: "Description", by: "Sold by", view: "View shop",
           tmT: "Pay in 4 payments of ", tmS: "Sharia-compliant, with Tamara", photos: "photos",
           cond: { new: "New", used: "Used", custom: "Made to order", damaged: "Damaged", for_parts: "For parts only", under_construction: "Under construction" }, km: "km", beds: "bedrooms", year: "Year" },
-    ar: { open: "افتح في كاشو", store: "حمّل التطبيق", soon: "قريبًا على App Store", terms: "الشروط", priv: "الخصوصية", from: "من مرسام", other: "English",
+    ar: { wanted: "مطلوب", upTo: "حتى", closed: "مغلق", open: "افتح في كاشو", store: "حمّل التطبيق", soon: "قريبًا على App Store", terms: "الشروط", priv: "الخصوصية", from: "من مرسام", other: "English",
           tagline: "تسوق مباشرة من بائعين في السعودية. شاهد وزايد واشتر.", bad: "هذا الرابط غير صالح.", item: "منتج", video: "فيديو", car: "مركبة", auction: "مزاد", property: "عقار", service: "خدمة", fromPrice: "من", seller: "بائع",
           sale: "للبيع", rent: "للإيجار", code: "رمز الإحالة", codeHint: "افتح كاشو وأدخل هذا الرمز عند الدفع للحصول على خصم.", ask: "اسأل البائع عن السعر", watch: "شاهد البثوث المباشرة وتسوق على كاشو.",
           barT: "كاشو", barS: "تسوق مباشرة في السعودية", appT: "شاهده مباشرة على كاشو", appP: "شاهد البائعين مباشرة، وتحدث معهم، وزايد في المزادات، وادفع بأمان، كل ذلك في تطبيق واحد.",
@@ -252,7 +252,7 @@
   function brand(title, desc) { $("skel").hidden = true; $("view").hidden = true; $("brandcard").hidden = false; if (title) $("bname").textContent = title; if (desc) $("bdesc").textContent = desc; }
   function who(v) { return v.seller_name ? { name: v.seller_name, username: v.seller_username, avatar: v.seller_avatar } : null; }
 
-  var q = new URLSearchParams(location.search), kind = ["p", "s", "v", "c", "h", "w", "r", "l"].find(function (k) { return q.get(k); });
+  var q = new URLSearchParams(location.search), kind = ["p", "s", "v", "c", "h", "w", "r", "l", "q"].find(function (k) { return q.get(k); });
   var id = kind && q.get(kind);
   if (!(kind === "r" || kind === "l" || kind === "s") && id) $("why").hidden = false;
   applyLang();
@@ -280,6 +280,11 @@
              facts: [function (t) { return v.purpose === "rent" ? t.rent : t.sale; }, [v.city, v.district].filter(Boolean).join(" · "), v.area_sqm ? v.area_sqm + " m²" : "",
                      function (t) { return v.bedrooms ? v.bedrooms + " " + t.beds : ""; }, function (t) { return t.cond[v.condition] || ""; }],
              seller: who(v), desc: v.description, photos: v.photos || [] });
+    }).catch(function () { brand(); });
+    else if (kind === "q") rpc("wanted_list", { p_post: id }).then(function (r) {   // a shared Wanted post
+      var w = r && r[0]; if (!w) return brand();
+      show({ chip: "wanted", title: w.title, price: function (t) { return t.upTo + " " + sar(w.max_halalas); },
+             facts: [function (t) { return t.wanted; }, w.city, function (t) { return w.status === "open" ? "" : t.closed; }], desc: w.details, photos: w.photos || [] });
     }).catch(function () { brand(); });
     else if (kind === "l") { $("why").hidden = true; get("lives?id=eq." + id + "&select=title,status,seller_id&limit=1").then(function (r) {
       var l = r && r[0]; if (!l) return brand();
