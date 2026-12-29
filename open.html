@@ -283,8 +283,10 @@
     }).catch(function () { brand(); });
     else if (kind === "q") rpc("wanted_list", { p_post: id }).then(function (r) {   // a shared Wanted post
       var w = r && r[0]; if (!w) return brand();
+      var pics = w.photos && w.photos.length ? w.photos : w.video ? [w.video.replace(/\.mp4$/, "-poster.jpg")] : [];   // a video-only post shows its first frame
       show({ chip: "wanted", title: w.title, price: function (t) { return t.upTo + " " + sar(w.max_halalas); },
-             facts: [function (t) { return t.wanted; }, w.city, function (t) { return w.status === "open" ? "" : t.closed; }], desc: w.details, photos: w.photos || [] });
+             facts: [pics.length ? "" : function (t) { return t.wanted; }, w.city, function (t) { return w.status === "open" ? "" : t.closed; }],   // with a picture the chip already says Wanted
+             desc: w.details, photos: pics });
     }).catch(function () { brand(); });
     else if (kind === "l") { $("why").hidden = true; get("lives?id=eq." + id + "&select=title,status,seller_id&limit=1").then(function (r) {
       var l = r && r[0]; if (!l) return brand();
