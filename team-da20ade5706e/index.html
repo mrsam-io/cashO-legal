@@ -1010,9 +1010,12 @@ const TABS = {
     const q = el("input", { placeholder: "Post number (W-1001) or words from the title" }), list = el("div", {});
     const find = async () => {
       const { posts } = await call("admin", { action: "wanted_posts", q: q.value });
+      const person = (x) => x ? `${x.name || x.username} (@${x.username})` : "?", sar = (h) => "SAR " + (h / 100).toLocaleString("en");
       list.replaceChildren(...(posts.length ? posts.map((p) => el("div", { class: "card" }, el("b", {}, `W-${p.number} · ${p.title}`),
         el("div", { class: "mut" }, `${p.kind} · up to SAR ${(p.max_halalas / 100).toLocaleString("en")} · ${p.status} · ${new Date(p.created_at).toLocaleDateString()}${p.city ? " · " + p.city : ""}`),
         p.details ? el("div", {}, p.details) : null,
+        el("div", {}, "Posted by " + person(p.buyer)),
+        ...(p.replies || []).map((r) => el("div", { class: "mut" }, `Reply from ${person(r.seller)}: ${sar(r.price_halalas)} · ${r.listed ? "listed" : "not listed yet"}${r.status === "accepted" ? " · accepted" : r.status === "removed" ? " · taken back or removed" : ""}`)),
         p.status === "removed" ? null : el("div", { class: "row" }, el("button", { class: "danger", onclick: () => confirm(`Remove W-${p.number} for good?`) && act("admin", { action: "wanted_remove", id: p.id }, "Removed") }, "Remove")))) : [el("div", { class: "mut" }, "No post found.")]));
     };
     q.addEventListener("keydown", (e) => e.key === "Enter" && find());
